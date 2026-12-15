@@ -1,0 +1,64 @@
+:is(.asset-entry,.social-entry-loading,.draft-loading) :is(.crafted-wordmark,.game-wordmark,.athlete-wordmark){
+ position:relative;display:inline-flex;isolation:isolate;align-items:baseline;gap:.035em;white-space:nowrap;font-weight:950;
+ text-shadow:0 .04em #3b3740,0 .11em .22em #0b1b27;
+}
+:is(.crafted-wordmark,.game-wordmark,.athlete-wordmark)>span{position:relative;display:inline-block}
+.crafted-wordmark>span:nth-child(2n){transform:translateY(-.055em) rotate(-4deg)}
+.crafted-wordmark>span:nth-child(3n){transform:rotate(4deg)}
+.crafted-wordmark .wordmark-subtitle{font-size:.58em;margin-inline-start:.12em;letter-spacing:.01em}
+.draft-loading #draft-load-title{display:grid;justify-items:center;margin:0 0 13px}
+.athlete-title-art{display:block;width:min(100%,560px);height:auto;aspect-ratio:1236/285;object-fit:contain}
+.social-entry-loading[data-game-theme=werewolf] .game-wordmark>span:first-child::after{
+ position:absolute;content:"";inset:.18em .06em .04em .15em;transform:rotate(9deg);
+ background:#15243c;
+ clip-path:polygon(4% 21%,67% 2%,29% 34%,6% 39%,17% 58%,88% 23%,48% 58%,18% 73%,37% 86%,100% 56%,72% 82%,38% 93%,35% 85%,17% 72%,14% 56%,4% 38%);
+ filter:drop-shadow(0 -.02em #d9e6ff);
+}
+.social-entry-loading[data-game-theme=avalon] .game-wordmark>span:nth-child(2)::after{
+ content:"";position:absolute;top:-.10em;left:.28em;width:.31em;height:.23em;background:linear-gradient(#ffe6a2,#a86e33);
+ clip-path:polygon(0 5%,28% 42%,49% 2%,72% 42%,100% 5%,85% 90%,15% 90%);
+}
+.social-entry-loading[data-game-theme=cheese-thief] .game-wordmark>span:nth-child(2)::after{
+ content:"";position:absolute;top:.13em;right:-.03em;width:.2em;height:.47em;
+ background:radial-gradient(circle at 72% 16%,#483020 0 24%,transparent 28%),radial-gradient(circle at 53% 55%,#483020 0 27%,transparent 31%),radial-gradient(circle at 85% 86%,#483020 0 19%,transparent 23%);
+}
+.social-entry-loading[data-game-theme=werewords] .game-wordmark>span:last-child::after{
+ content:"";position:absolute;right:-.04em;bottom:-.045em;width:.38em;height:.12em;transform:rotate(-9deg);
+ background:repeating-linear-gradient(#f0dc9c 0 24%,#9f8247 25% 36%);border-radius:40% 15%;
+}
+.asset-entry[data-game-theme=splendor] .crafted-wordmark>span:nth-child(3)::after{
+ content:"";position:absolute;right:.04em;top:-.06em;width:.23em;height:.20em;
+ background:conic-gradient(from 25deg,#baf2cf,#368e80,#8ddcb8,#edffdb,#baf2cf);clip-path:polygon(34% 0,67% 0,100% 38%,51% 100%,0 38%);
+}
+.asset-entry[data-game-theme=power-grid] .crafted-wordmark>span:first-child::after{
+ content:"";position:absolute;left:.45em;top:.15em;width:.27em;height:.48em;
+ background:#ffdf76;filter:drop-shadow(0 .03em #3f4351);clip-path:polygon(59% 0,100% 0,66% 43%,95% 43%,0 100%,34% 52%,12% 52%);
+}
+.asset-entry[data-game-theme=exploding-kittens] .crafted-wordmark>span:last-child::before{
+ content:"";position:absolute;width:.56em;height:.24em;top:.01em;right:.05em;background:#ffd0a5;
+ clip-path:polygon(0 100%,10% 1%,35% 82%,66% 82%,91% 2%,100% 100%);transform:rotate(4deg);
+}
+.asset-entry[data-game-theme=food-chain] .crafted-wordmark::after{
+ content:"";position:absolute;inset:auto .06em -.04em;height:.085em;z-index:-1;
+ background:repeating-linear-gradient(90deg,#ffcdad 0 .10em,#b85b43 .10em .20em);border-radius:.045em;
+}
+@media(max-width:600px){
+ .social-entry-loading h1{font-size:clamp(40px,12vw,55px)}
+ .asset-entry h1{font-size:clamp(39px,10.5vw,51px)}
+}
+
+.athlete-wordmark-inline{
+ display:block;position:static;width:min(100%,360px);height:auto;aspect-ratio:1236/285;object-fit:contain;
+}
+.bar h1 .athlete-wordmark-inline{width:clamp(120px,15vw,176px)}
+.game-entry-title h1 .athlete-wordmark-inline{width:min(100%,330px)}
+.waiting-room[data-waiting-game=magical-athlete] .waiting-hero h1 .athlete-wordmark-inline{
+ position:static;width:min(340px,73vw);height:auto;object-fit:contain;
+}
+#lobby [data-waiting-game=magical-athlete] .waiting-hero h1:has(.athlete-wordmark-inline){transform:none}
+.room-hub-toolbar .room-header-name .athlete-wordmark-inline{width:clamp(116px,11.5vw,152px)}
+
+.asset-entry:is([data-game-theme=splendor],[data-game-theme=power-grid]) h1 .loading-wordmark-art{
+ display:block;width:min(100%,30rem);height:auto;max-height:8rem;object-fit:contain;margin-inline:auto;
+}
+.asset-entry:is([data-game-theme=splendor],[data-game-theme=power-grid]) h1 > [hidden]{display:none}

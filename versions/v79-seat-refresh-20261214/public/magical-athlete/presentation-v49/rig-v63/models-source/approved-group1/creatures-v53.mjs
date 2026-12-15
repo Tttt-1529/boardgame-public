@@ -1,0 +1,1 @@
+import {buildCreature as previous} from './creatures-v52.mjs';import {buildFidelity} from './card-fidelity.mjs';export function buildCreature(id,revision=10){return revision>=10?buildFidelity(id):previous(id,9);}

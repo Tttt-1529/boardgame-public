@@ -1,0 +1,30 @@
+body[data-entry-active="splendor"] .game-entry-title h1[data-splendor-wordmark],
+.waiting-room[data-waiting-game="splendor"] .waiting-hero h1[data-splendor-wordmark],
+.room-hub-toolbar .room-header-name[data-splendor-wordmark],
+body > .topbar .brand small[data-splendor-wordmark] {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+
+[data-splendor-wordmark]::after {
+  content: "";
+  display: block;
+  aspect-ratio: 626 / 154;
+  background: center / contain no-repeat;
+}
+
+[data-splendor-wordmark="entry"]::after {
+  width: min(100%, 374px);
+  background-image: url("entry.webp");
+}
+
+[data-splendor-wordmark="waiting"]::after {
+  width: min(396px, 70vw);
+  background-image: url("waiting.webp");
+}
+
+[data-splendor-wordmark="table"]::after {
+  width: clamp(126px, 12vw, 168px);
+  background-image: url("table.webp");
+}

@@ -1,0 +1,38 @@
+.words-controls{display:grid;gap:.5rem;justify-items:center;text-align:center;padding:.75rem;width:100%;box-sizing:border-box}
+.words-controls p,.words-controls small{margin:0}
+.words-controls .social-buttons,.words-answer-palette{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
+.words-custom-word{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
+.words-custom-word input{min-width:0;max-width:100%}
+.words-judgment-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem;margin:.2rem auto;max-width:9rem}
+.words-judgment,.words-judgment-chips button.words-judgment{display:inline-grid;place-items:center;border-radius:50%;width:1.45rem;height:1.45rem;padding:0;min-height:0;margin:0;font-weight:800;border:1px solid currentColor}
+.words-judgment-chips button[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}
+.words-answer b{margin-right:.22rem;font-size:1.05rem}
+.words-controls button.words-answer,.words-judgment{color:#fff;background:var(--words-mark)}
+.words-answer.yes,.words-judgment.yes{--words-mark:#147543}
+.words-answer.no,.words-judgment.no{--words-mark:#ab2941}
+.words-answer.maybe,.words-judgment.maybe{--words-mark:#1d579f}
+.words-answer.close,.words-judgment.close{--words-mark:#a16a06}
+.words-answer.far,.words-judgment.far{--words-mark:#191b20}
+.words-answer.correct,.words-judgment.correct{--words-mark:#795616}
+.words-mayor-dice{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}
+.words-mayor-dice>div{display:grid;justify-items:center}
+.words-mayor-dice b{font-size:2.1rem;animation:words-roll .35s ease-out}
+@keyframes words-roll{from{transform:rotate(-80deg) scale(.6)}to{transform:none}}
+.custom-role-count{font-variant-numeric:tabular-nums}
+.custom-role-count[data-valid=false]{color:#ffb9a5}
+
+.words-table-stage{min-height:clamp(220px,36vh,380px);align-content:center;gap:12px}
+.words-table-stage>strong{font-size:clamp(17px,2vw,24px);color:var(--ink)}
+.words-table-stage time{font-variant-numeric:tabular-nums;color:var(--gold)}
+.words-mayor-card{width:clamp(70px,12vw,122px);animation:words-mayor-flip .72s ease-out both;transform-style:preserve-3d}
+.words-mayor-card .role-art{aspect-ratio:4/5}
+@keyframes words-mayor-flip{from{transform:perspective(460px) rotateY(-85deg) translateY(7px);opacity:.15}to{transform:none;opacity:1}}
+.words-night-clue{
+ width:min(100%,320px);display:grid;justify-items:center;gap:5px;
+ padding:.8rem .6rem .9rem;border:1px solid #97abc580;border-radius:12px;
+ background:#152b41;color:#ecf7ff;box-shadow:0 8px 23px #0b132668;overflow-wrap:anywhere;
+ animation:public-table-arrival .35s ease-out both;
+}
+.words-night-clue small{color:#bcd5ed;font-size:11px}
+.words-night-clue b{font:750 clamp(16px,3.1vw,30px)/1.3 system-ui,sans-serif;text-align:center}
+@media(prefers-reduced-motion:reduce){.words-mayor-card,.words-night-clue{animation:none}}

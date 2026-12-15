@@ -1,0 +1,1 @@
+export function clockReading(deadline,totalMs,now){const total=totalMs/1000,remaining=total>0?Math.max(0,Math.min(total,Math.ceil((deadline-now)/1000))):0;return{remaining,total,fraction:total>0?remaining/total:0,urgent:deadline-now<=Math.min(20000,totalMs/4)};}

@@ -1,0 +1,38 @@
+// Presentation only: no skills, promotions, availability or private state here.
+const role=(hat,uniform,tool,emblem,rank=0,extra={})=>({hat,uniform,tool,emblem,rank,...extra});
+export const PROFESSIONS={
+ waitress:role('bow','dress','tray','service'),
+ management_trainee:role('hair','shirt','folder','management'),
+ junior_vp:role('hair','suit','folder','management',1),
+ vice_president:role('sidepart','suit','briefcase','management',2),
+ senior_vp:role('sidepart','waistcoat','briefcase','management',3),
+ executive_vp:role('silver','waistcoat','briefcase','management',4),
+ pricing_manager:role('visor','vest','tag','price'),
+ luxuries_manager:role('beret','coat','diamond','luxury',2),
+ discount_manager:role('cap','vest','scissors','discount',1),
+ recruiting_girl:role('bob','shirt','clipboard','people'),
+ recruiting_manager:role('sidepart','suit','clipboard','people',1),
+ hr_director:role('silver','coat','clipboard','people',3),
+ trainer:role('hair','cardigan','book','training',0,{glasses:true}),
+ coach:role('visor','tracksuit','whistle','training',1),
+ guru:role('silver','robe','book','training',3,{glasses:true,beard:true}),
+ new_business_developer:role('hardhat','workwear','blueprint','expansion'),
+ local_manager:role('hardhat','vest','key','restaurant',1),
+ regional_manager:role('hardhat','coat','map','restaurant',3),
+ cfo:role('visor','waistcoat','calculator','finance',3,{glasses:true}),
+ errand_boy:role('cap','shirt','satchel','runner'),
+ cart_operator:role('flat-cap','overalls','gloves','cart',1),
+ truck_driver:role('trucker','jacket','wheel','truck',2),
+ zeppelin_pilot:role('pilot','aviator','goggles','zeppelin',3),
+ marketing_trainee:role('cap','shirt','placard','billboard'),
+ campaign_manager:role('beret','vest','mail','mailbox',1),
+ brand_manager:role('headset','jacket','microphone','radio',2),
+ brand_director:role('pilot','coat','megaphone','airplane',3),
+ kitchen_trainee:role('bandana','apron','spoon','kitchen'),
+ burger_cook:role('toque','apron','spatula','burger',1),
+ burger_chef:role('tall-toque','double-apron','spatula','burger',3),
+ pizza_cook:role('baker','apron','rolling-pin','pizza',1),
+ pizza_chef:role('tall-toque','double-apron','pizza-peel','pizza',3),
+};
+export function profession(kind){return PROFESSIONS[kind]??null;}
+export function appearanceKey(kind){const p=profession(kind);return p?JSON.stringify(p):'customer';}

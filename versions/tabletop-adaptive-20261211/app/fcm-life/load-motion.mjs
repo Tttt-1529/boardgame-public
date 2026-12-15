@@ -1,0 +1,6 @@
+const clamp=t=>Math.max(0,Math.min(1,t)),smooth=t=>{t=clamp(t);return t*t*(3-2*t);},mix=(a,b,t)=>[a[0]+(b[0]-a[0])*smooth(t),a[1]+(b[1]-a[1])*smooth(t)];
+export function headingAt(path,f){const d=path.length*f,i=Math.max(1,path.lengths.findIndex(x=>x>=d)),a=path.points[i-1],b=path.points[i]??a;return Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;}
+export function loadingPose(vehicle,pos,pickup,t,angle=pos.angle){const rad=angle*Math.PI/180,world=(x,y)=>[pos.x+Math.cos(rad)*x-Math.sin(rad)*y,pos.y+Math.sin(rad)*x+Math.cos(rad)*y],start=world(vehicle==='truck'?12:-8,vehicle==='runner'?0:12),source=[pickup.at[0]-6,pickup.at[1]+4],basket=vehicle==='runner'?[pos.x+5,pos.y+2]:world(vehicle==='truck'?-8:14,0),outside=world(vehicle==='truck'?9:-7,18),beside=world(vehicle==='truck'?-8:14,15);let at,phase;
+ if(t<.12){at=mix(start,outside,t/.12);phase='alight';}else if(t<.4){at=mix(outside,source,(t-.12)/.28);phase='walk-to-source';}else if(t<.55){at=source;phase='collect';}else if(t<.82){at=mix(source,beside,(t-.55)/.27);phase='carry-to-vehicle';}else if(t<.94){at=beside;phase='load-vehicle';}else{at=mix(beside,start,(t-.94)/.06);phase='return-to-seat';}
+ return{at,basket,source,phase,walking:['alight','walk-to-source','carry-to-vehicle','return-to-seat'].includes(phase),carrying:t>=.5&&t<.92,loaded:t>=.92};
+}

@@ -1,0 +1,39 @@
+.social-entry-loading[data-game-theme="avalon"] h1[data-avalon-wordmark],
+body[data-entry-active="avalon"] .game-entry-title h1[data-avalon-wordmark],
+.waiting-room[data-waiting-game="avalon"] .waiting-hero h1[data-avalon-wordmark],
+.room-hub-toolbar .room-header-name[data-avalon-wordmark],
+.social-avalon .social-hero h1[data-avalon-wordmark] {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+[data-avalon-wordmark] > .game-wordmark {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+[data-avalon-wordmark]::after {
+  content: "";
+  display: block;
+  aspect-ratio: 554 / 176;
+  background: center / contain no-repeat;
+}
+[data-avalon-wordmark="loading"]::after {
+  width: min(100%, 443px);
+  margin-inline: auto;
+  background-image: url("loading.webp");
+}
+[data-avalon-wordmark="entry"]::after {
+  width: min(100%, 346px);
+  background-image: url("entry.webp");
+}
+[data-avalon-wordmark="waiting"]::after {
+  width: min(355px, 70vw);
+  background-image: url("waiting.webp");
+}
+[data-avalon-wordmark="table"]::after {
+  width: clamp(108px, 12vw, 146px);
+  background-image: url("table.webp");
+}

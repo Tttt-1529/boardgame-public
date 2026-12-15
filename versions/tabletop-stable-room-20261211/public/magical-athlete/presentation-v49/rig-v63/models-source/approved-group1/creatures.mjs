@@ -1,0 +1,1 @@
+import {buildCreature as previous} from './creatures-v55.mjs';import {refineLines} from './line-polish.mjs';export function buildCreature(id,revision=13){const m=previous(id,revision>=13?12:revision);return revision>=13?refineLines(m):m;}

@@ -1,0 +1,33 @@
+.social-entry-loading{
+ min-height:calc(100svh - var(--lobby-nav-height,68px));display:grid;place-items:end center;padding:32px 22px max(8svh,calc(env(safe-area-inset-bottom) + 20px));
+ position:relative;isolation:isolate;overflow:hidden;background:var(--loading-ink);
+ color:#fff6dc
+}
+ .social-loading-canvas,.social-entry-loading::before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.social-loading-canvas{z-index:-2;object-fit:cover;object-position:var(--art-focus) center}
+.social-entry-loading::before{content:"";z-index:-1;background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--loading-ink) 37%,transparent) 61%,var(--loading-ink) 100%)}
+.social-entry-loading section{width:min(100%,550px);min-width:0;text-shadow:0 2px 12px #090e16}
+.social-entry-loading h1{font-size:clamp(36px,8vw,84px);text-align:center;line-height:1.15;margin:0 0 clamp(22px,5vh,40px);color:var(--loading-accent)}
+.social-load-meter{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;font-size:14px;font-weight:700}
+.social-load-meter output{font:800 clamp(20px,4vw,32px)/1 ui-monospace,monospace;color:var(--loading-accent)}
+.social-load-meter progress{grid-column:1/-1;width:100%;height:9px;appearance:none;accent-color:var(--loading-accent);border:0;border-radius:999px;overflow:hidden;background:#ffffff36}
+.social-load-meter progress::-webkit-progress-bar{background:#ffffff36;border-radius:999px}
+.social-load-meter progress::-webkit-progress-value{background:linear-gradient(90deg,#fff6dc,var(--loading-accent));border-radius:999px}
+.social-load-recovery{margin-top:12px}.social-load-recovery p{margin:0 0 8px}
+.social-load-recovery button{margin-right:8px;padding:8px 14px;border:1px solid var(--loading-accent);border-radius:7px;background:var(--loading-accent);color:var(--loading-ink);font-weight:700}
+.game-wordmark{display:inline-flex;align-items:baseline;white-space:nowrap;letter-spacing:.05em;font-weight:900}
+.game-wordmark>span{display:inline-block}
+:is([data-game-theme=werewolf],.social-werewolf,[data-waiting-game=werewolf]) :is(.game-wordmark,.waiting-hero h1,.judge-title){font-family:STKaiti,KaiTi,"Noto Serif SC",serif;letter-spacing:.065em}
+:is([data-game-theme=werewolf],.social-werewolf) .game-wordmark>span:nth-child(1){transform:rotate(-7deg) translateY(.045em)}
+:is([data-game-theme=werewolf],.social-werewolf) .game-wordmark>span:nth-child(3){transform:rotate(4deg);font-size:1.09em}
+:is([data-game-theme=avalon],.social-avalon,[data-waiting-game=avalon]) :is(.game-wordmark,.waiting-hero h1,.judge-title){font-family:"Songti SC","Noto Serif SC",SimSun,serif;letter-spacing:.12em}
+:is([data-game-theme=avalon],.social-avalon) .game-wordmark>span:nth-child(2){font-size:1.14em}
+:is([data-game-theme=cheese-thief],.social-cheese-thief,[data-waiting-game=cheese-thief]) :is(.game-wordmark,.waiting-hero h1,.judge-title){font-family:"Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:-.06em;font-weight:950}
+:is([data-game-theme=cheese-thief],.social-cheese-thief) .game-wordmark>span:nth-child(odd){transform:translateY(-.07em) rotate(-5deg)}
+:is([data-game-theme=cheese-thief],.social-cheese-thief) .game-wordmark>span:nth-child(even){transform:translateY(.025em) rotate(4deg)}
+:is([data-game-theme=werewords],.social-werewords,[data-waiting-game=werewords]) :is(.game-wordmark,.waiting-hero h1,.judge-title){font-family:STKaiti,KaiTi,"Songti SC",serif;letter-spacing:.075em}
+:is([data-game-theme=werewords],.social-werewords) .game-wordmark>span:nth-child(4){transform:translateY(.045em) rotate(5deg)}
+.social-entry-loading .game-wordmark{text-shadow:0 .03em #4a3540,0 .095em .2em #101724}
+.social-table .social-hero h1 .game-wordmark{color:inherit}
+.role-art .role-art-fallback{display:grid;place-items:center;height:100%;min-height:2em;color:#f5dfac;background:linear-gradient(150deg,#374b63,#18253a);text-align:center;padding:4px}
+@media(max-width:700px){.social-entry-loading{--lobby-nav-height:56px}}

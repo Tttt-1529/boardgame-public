@@ -1,0 +1,14 @@
+.pg-fuel-token > svg.pg-resource-art {
+  width: calc(var(--token) - 2px);
+  height: calc(var(--token) - 2px);
+}
+.pg-fuel-token.hybrid > svg.pg-resource-art {
+  width: calc(var(--token) * .75 - 3px);
+  height: calc(var(--token) * .75 - 3px);
+}
+.pg-fuel-token.empty > svg.pg-resource-art {
+  filter: grayscale(1);
+}
+.pg-fuel-token.empty:not(.spent) > svg.pg-resource-art {
+  opacity: .82;
+}

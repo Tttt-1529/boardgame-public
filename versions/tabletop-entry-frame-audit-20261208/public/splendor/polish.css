@@ -1,0 +1,176 @@
+.gem{background:radial-gradient(circle at 28% 17%,#ffffffa0,transparent 58%),var(--gem);box-shadow:inset 0 -2px 0 #00000009,inset 0 1px 0 #ffffffbb}
+:is(.game-app,#modal-body) .card-art{height:51px;border:1px solid #cfbd9445;background:var(--card-bg);border-radius:6px;margin:0}
+.development-scene{color:var(--card-accent);width:100%;height:100%;display:block}
+.card-art>span{background:#fff9e5d9;border-radius:3px;top:auto;bottom:4px;right:4px;padding:2px 4px;font-size:8px}
+.game-app .dev-card{background:linear-gradient(140deg,#fffef8,#faf3e3);box-shadow:0 3px 0 #c5cbb7,0 5px 12px #35522d0a}
+.game-app .market{background:radial-gradient(ellipse at 45% 20%,#edf1e0,#dce6cf);border:1px solid #c3cfae;box-shadow:inset 0 0 0 5px #ffffff3b}
+.game-app .noble{position:relative;background:linear-gradient(130deg,#fff5db,#f2e4c0)}
+.noble-heading .noble-seal{width:21px;height:25px;flex-shrink:0}
+.noble-heading strong{margin-right:auto!important}
+.game-app .hand-dock{box-shadow:0 -6px 30px #304b2314,inset 0 4px 0 #fffdf8}
+.bonus-up .wallet-bonus{animation:bonus-collect 1s ease both}
+.just-dealt{animation:gem-card-deal .55s ease both}
+.embedded .topbar{padding:7px 18px;justify-content:flex-end}.embedded .topbar>.brand,.embedded .topbar nav>a,.embedded .site-footer{display:none}
+.embedded #app.game-app{padding-bottom:240px}
+@keyframes bonus-collect{0%{transform:translateY(5px);opacity:.5}45%{transform:translateY(-3px);color:#8b6a28;text-shadow:0 0 10px #e0c47d}100%{transform:none;opacity:1}}
+@keyframes gem-card-deal{from{opacity:.2;transform:perspective(400px) rotateY(-20deg) translateY(-7px)}to{opacity:1;transform:none}}
+@media(max-width:600px){:is(.game-app,#modal-body) .card-art{height:43px}.game-app .dev-card{min-height:195px}.game-app .noble .noble-seal{width:17px;height:22px}.embedded .topbar{padding:5px 12px}}
+.game-app .dev-card{overflow:hidden}
+/* Keep the printed price readable. Only the discounted numeral is crossed out. */
+:is(.game-app,#modal-body) .card-prices{align-items:flex-start;gap:4px;min-height:46px}
+.price-item{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.price-original{position:relative;text-decoration:none;line-height:1.1}
+s.price-original::after{content:'';position:absolute;height:1.5px;background:#a84d3c;left:-2px;right:-2px;top:50%;transform:rotate(-30deg)}
+.price-actual{display:flex;align-items:baseline;justify-content:center;gap:2px;white-space:nowrap;color:#315638;font-variant-numeric:tabular-nums}
+.price-actual small{font-size:8px;font-weight:400;line-height:1.3}
+.price-actual b{font-size:12px;line-height:1.3}
+@media(max-width:370px){:is(.game-app,#modal-body) .card-prices{gap:3px}.price-actual small{font-size:7px}.price-actual b{font-size:11px}}
+.game-app .dev-card::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,#ffffff00 35%,#ffffff80 50%,transparent 65%);transform:translateX(-140%);pointer-events:none}
+.game-app .dev-card:hover::after{transition:transform .5s ease;transform:translateX(140%)}
+.game-app .pinned-card{box-shadow:0 0 0 2px #c1a167,0 4px 10px #8e6b2b12}
+.pin-control{margin:8px 0 0;width:100%;font-size:11px!important;color:#987b3c!important;border:1px dashed #d8c89c!important;background:#fbf4e1!important;min-height:35px!important}
+.hand-plan{grid-column:1/-1;border-top:1px solid #dcd4bd;padding-top:7px;display:flex;align-items:center;gap:12px;font-size:11px;color:#8a703a;flex-wrap:wrap}
+.hand-plan>span:first-child{font-weight:650}
+.hand-plan>span:nth-child(2){margin-left:auto;background:#f6ecd2;padding:4px 7px;border-radius:5px}
+.hand-plan .text-button{min-height:28px!important;font-size:10px}
+.just-dealt{animation:gem-card-deal .55s ease both}
+.resource-up .gem{animation:gem-collect .65s ease both}
+.resource-down .gem{animation:gem-pay .65s ease both}
+.bonus-up .wallet-bonus{animation:bonus-collect 1s ease both}
+.game-app .purchase-forecast{position:relative;overflow:hidden}
+.game-app .purchase-forecast::after{content:'✧';position:absolute;right:-3px;bottom:-12px;font-size:65px;color:#c3d2a15c;line-height:1;pointer-events:none}
+body:has(.hand-plan) .site-footer{padding-bottom:230px}
+body:has(.hand-plan) #toast{bottom:210px}
+@keyframes splendor-deal{from{opacity:.5;translate:0 -8px;rotate:-1deg}to{opacity:1;translate:0 0;rotate:0deg}}
+@keyframes gem-collect{0%{translate:0 -8px;scale:.85}45%{translate:0 2px;scale:1.14;filter:drop-shadow(0 0 8px #adc483)}100%{translate:0 0;scale:1;filter:none}}
+@keyframes gem-pay{40%{scale:.85;opacity:.5}100%{scale:1;opacity:1}}
+@keyframes bonus-rise{40%{color:#a37b25;scale:1.12;text-shadow:0 0 9px #c8a44766}100%{scale:1;color:inherit}}
+@media(max-width:600px){.hand-plan{font-size:10px;gap:5px;padding-top:5px}.hand-plan>span:nth-child(2){font-size:9px;padding:3px 5px}.hand-plan>span:first-child{font-size:9px}.hand-plan .text-button{font-size:9px;min-height:27px!important;padding:3px}.friend-bar{margin-top:4px}.friend-bar>div:last-child{width:100%;justify-content:flex-end}}
+
+/* Resources belong to the page, never a clipped frame viewport. */
+html{scroll-padding-bottom:0}
+#app.game-app,.embedded #app.game-app{padding-bottom:20px!important}
+.game-app .hand-dock{position:static;left:auto;bottom:auto;transform:none;width:100%;max-width:none;grid-template-columns:145px minmax(0,1fr) 230px;margin:0 0 14px;border:1px solid #cbd6be;border-radius:12px;box-shadow:none;backdrop-filter:none}
+.game-app .control-stack{position:static}
+.game-app .action-panel.is-open{position:static!important;max-height:none!important;overflow:visible!important;inset:auto!important;box-shadow:none}
+.game-app .action-panel .action-title,.game-app .action-cta{position:static!important}
+.game-app .events{max-height:none;overflow:visible}
+.game-app .reserve-rail:has(>p){min-height:0}
+body:has(.hand-dock) #toast{bottom:18px}
+@media(max-width:900px){.game-app .hand-dock{grid-template-columns:115px minmax(0,1fr);gap:10px;padding:12px}.game-app .hand-reserves{grid-column:1/-1}}
+@media(max-width:600px){.game-app .hand-dock{grid-template-columns:1fr;padding:10px}.game-app .hand-score{border:0}.game-app .hand-reserves{grid-column:1}.game-app .wallet-color>span:first-child{flex-direction:column}.game-app .wallet-color small{font-size:9px}.game-app .hand-reserves .reserve-rail{display:flex}}
+
+/* A single page: market at left, supply and the player's guild at right. */
+.game-app .workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.game-app .table-main,.game-app .right-sidebar{display:block;min-width:0}
+.game-app .control-stack{display:grid;grid-template-columns:1fr;gap:14px;position:static}
+.game-app .right-sidebar:has(.action-panel.is-open) .bank-panel,.game-app .bank-panel{display:block;margin:0;padding:16px}
+.game-app .bank-panel .mode-tabs{margin:0 0 8px}
+.game-app .bank-panel .bank-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:auto;grid-row:auto;gap:8px}
+.game-app .bank-token{--chip:#e7eee4;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:112px;padding:7px 3px 9px;gap:5px;border:1px solid transparent;background:#f4f5ed;border-radius:12px;transition:background .15s,border-color .15s}
+.game-app .bank-token.selected{padding:7px 3px 9px;border-color:#8d783f;background:#fcf2d5;outline:1px solid #d1ba7a}
+.game-app .bank-token:disabled{opacity:.5}
+.bank-token[data-color=white],.gem-chip-stack[data-color=white]{--chip:#edf0e8;--chip-edge:#aab8b5}
+.bank-token[data-color=blue],.gem-chip-stack[data-color=blue]{--chip:#89b4cb;--chip-edge:#4d789b}
+.bank-token[data-color=green],.gem-chip-stack[data-color=green]{--chip:#9fbda6;--chip-edge:#527b66}
+.bank-token[data-color=red],.gem-chip-stack[data-color=red]{--chip:#dcaaa0;--chip-edge:#b06c65}
+.bank-token[data-color=black],.gem-chip-stack[data-color=black]{--chip:#718077;--chip-edge:#3c5149}
+.bank-token[data-color=gold],.gem-chip-stack[data-color=gold]{--chip:#e2c686;--chip-edge:#ac8744}
+.bank-token .bank-remaining{font:600 21px Georgia,serif;color:#344d42;line-height:1}
+.bank-token>b{font-size:10px;font-weight:500}
+.gem-chip-stack{width:58px;height:58px;position:relative;display:block;margin:2px auto 1px;isolation:isolate}
+.chip-layer{position:absolute;width:49px;height:42px;left:4px;bottom:calc(var(--chip-index)*3px);border-radius:50%;border:1px solid var(--chip-edge);background:var(--chip);box-shadow:inset 0 -4px 0 #00000016,inset 0 -5px 0 #ffffff50;z-index:var(--chip-index)}
+.chip-face{position:absolute;left:4px;bottom:calc((var(--layers) - 1)*3px);z-index:8}
+.bank-token .chip-face .gem{width:49px;height:42px;border-radius:50%;border:1px solid var(--chip-edge);background:radial-gradient(ellipse at 35% 18%,#ffffff8c,transparent 60%),var(--chip);box-shadow:inset 0 0 0 4px #ffffff3b;transform:none;padding:0}
+.bank-token .chip-face .gem svg{width:25px;height:25px;stroke-width:1.6;color:#274c4b}
+.bank-token[data-color=black] .gem svg{color:#f8f3db}
+.empty-stack{opacity:.45}
+.empty-stack .chip-layer{border-style:dashed}
+.game-app .bank-panel .take-selection{min-height:24px;grid-column:auto;margin:5px 0;font-size:11px}
+.game-app .bank-panel>.full{grid-column:auto;min-height:40px}
+.game-app .bank-help{grid-column:auto;margin:8px 0 0}
+.game-app .bank-token .pick-badge{right:1px;top:1px;bottom:auto;font-size:9px;min-width:23px;padding:3px 4px;background:#526d49;color:#fff7e4;border-radius:5px}
+.game-app .hand-dock.guild-panel{position:static;display:block;transform:none;left:auto;bottom:auto;width:100%;max-width:none;margin:0;border:1px solid #ccd7c3;border-radius:14px;padding:16px;background:#fffdf8;z-index:auto;box-shadow:0 3px 16px #35502b08;backdrop-filter:none}
+.guild-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e4e8dd;padding-bottom:10px}
+.guild-heading h2{font-size:16px;margin:0 0 4px;font-weight:650}
+.guild-heading>div>span{font-size:11px;color:#708071}
+.guild-heading>strong{font:600 34px Georgia,serif;color:#30543c;white-space:nowrap}
+.guild-heading>strong small{font:12px Arial,sans-serif;color:#829181}
+.guild-overview{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:10px;color:#708071;padding:7px 0 11px}
+.game-app .guild-overview .text-button{padding-left:0}
+.guild-panel .wallet-heading{font-size:11px;margin:0 0 5px}
+.guild-panel .wallet-heading small{font-size:10px;color:#7a8775}
+.guild-panel .wallet-grid{display:grid;grid-template-columns:1fr;gap:0}
+.guild-panel .wallet-color{display:flex;flex-direction:row;justify-content:space-between;align-items:center;padding:7px 0;border:0;border-top:1px solid #eef0e7;gap:8px}
+.game-app .guild-panel .wallet-label{display:flex;flex-direction:row;gap:10px;align-items:center}
+.guild-panel .wallet-label small{font-size:12px;color:#4f6654}
+.guild-panel .wallet-color .gem{width:36px;height:33px;font-size:14px}
+.guild-panel .wallet-bonus{min-width:34px;text-align:center}
+.guild-panel .wallet-bonus>b{display:inline-block;font-size:13px;color:#436149;border-radius:6px;background:#edf1e7;padding:5px 8px;margin:0;font-weight:600}
+.wild-tag{font-size:10px;color:#9c7c3e;background:#f8f0da;padding:5px 7px;border-radius:5px}
+.guild-panel .hand-reserves{border-left:0;border-top:1px solid #dce3d4;margin-top:9px;padding:12px 0 0}
+.guild-panel .hand-reserves .reserve-rail{display:flex;min-height:0}
+.game-app .guild-panel .reserve-mini .gem{display:inline-flex}
+.guild-panel .hand-plan{margin-top:9px;gap:5px}
+.guild-panel .hand-plan>span:nth-child(2){margin:0}
+.reservation-preview{height:120px;overflow:hidden;border-radius:8px;margin:8px 0}
+.game-app .reservation-preview .development-scene{height:100%;width:100%}
+:is(.game-app,#modal-body) .card-art{height:85px;border-radius:7px;flex-shrink:0}
+:is(.game-app,#modal-body) .dev-card{min-height:221px}
+.game-app .card-art>span{font-size:8px;background:#fff9e5df;right:5px;bottom:5px}
+.game-app .market{background:linear-gradient(145deg,#e7eddf,#dae5ce)}
+.game-app .action-panel{margin:0}
+.game-app .turn-options{display:none}
+@media(max-width:1150px) and (min-width:981px){.game-app .workspace{grid-template-columns:minmax(0,1fr) 290px;gap:12px}.game-app .dev-card{padding:8px;min-height:215px}.game-app .bank-panel,.game-app .hand-dock.guild-panel{padding:12px}}
+@media(max-width:980px){.game-app .workspace{display:flex;flex-direction:column;gap:12px}.game-app .table-main,.game-app .right-sidebar,.game-app .control-stack{display:contents}.game-app .bank-panel{order:0;width:100%;padding:12px}.game-app .action-panel{order:1;width:100%}.game-app .nobles-panel{order:2;width:100%;margin:0}.game-app .market{order:3;width:100%;margin:0}.game-app .guild-panel{order:4;width:100%}.game-app .bank-panel .bank-row{grid-template-columns:repeat(6,minmax(0,1fr))}.game-app .bank-token{min-height:102px}.game-app .bank-panel .take-selection{min-height:22px}.game-app .right-sidebar:has(.action-panel.is-open) .bank-panel{display:block}}
+@media(max-width:600px){.game-app .bank-token{min-height:96px;border-radius:8px;gap:3px}.game-app .bank-panel .bank-row{gap:3px}.gem-chip-stack{width:42px;height:52px}.chip-layer,.bank-token .chip-face .gem{width:38px;height:32px;left:1px}.chip-face{left:1px}.bank-token .chip-face .gem svg{width:21px;height:21px}.bank-token .bank-remaining{font-size:18px}.bank-token>b{font-size:9px}.game-app .hand-dock.guild-panel{padding:14px}.game-app .guild-panel .wallet-label{flex-direction:row}.game-app .tier-row{grid-template-columns:repeat(2,minmax(0,1fr))}.game-app .tier-deck{grid-column:1/-1}:is(.game-app,#modal-body) .card-art{height:90px}.game-app .dev-card{min-height:223px}}
+
+/* Held, spendable chips and permanent card discounts have distinct silhouettes. */
+.owned-chip{display:inline-block;position:relative;width:53px;height:56px;flex:none;vertical-align:middle;font-variant-numeric:tabular-nums}
+.owned-chip .gem-chip-stack{width:53px;height:53px;margin:0}
+.owned-chip .chip-layer{width:44px;height:34px;left:3px;bottom:calc(var(--chip-index)*3px)}
+.owned-chip .chip-face{left:3px;bottom:calc((var(--layers) - 1)*3px + 2px)}
+.owned-chip .chip-face .gem{width:44px!important;height:34px!important;border-radius:50%;margin:0!important}
+.owned-chip .chip-face .gem svg{width:22px;height:22px}
+.owned-chip-count{position:absolute;right:0;top:0;z-index:12;display:grid;place-items:center;min-width:23px;height:23px;padding:0 3px;border-radius:50%;background:#fffdf4;border:1px solid #b0bfa9;color:#253f31;box-shadow:0 2px 3px #254b3020;font-size:13px;line-height:1}
+.no-chips{opacity:.4}.no-chips .chip-face{opacity:.65}
+.discount-card{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:3px;min-width:43px;height:29px;border:1px solid #b8c7ad;border-radius:4px;background:linear-gradient(135deg,#fffefa,#edf1e5);box-shadow:2px 2px 0 #d2dbc8;flex:none;color:#476044;font-variant-numeric:tabular-nums}
+.discount-card::before{content:'';position:absolute;top:3px;left:4px;width:7px;height:2px;background:#b7c5ac}
+.discount-card .gem{background:none;box-shadow:none;border:0;width:20px!important;height:22px!important;padding:0!important;margin:0!important}
+.discount-card .gem[data-color=black]{color:#3c5149}.discount-card .gem svg{width:16px;height:16px}.discount-card>b{font-size:12px;white-space:nowrap}.no-discount{opacity:.45}
+.guild-panel .wallet-color{min-height:60px}.guild-panel .wallet-label{gap:9px!important}.guild-panel .wallet-bonus{background:none}.guild-panel .wallet-bonus .discount-card>b{padding:0;background:none}
+.opponent-resources{display:flex!important;flex-wrap:wrap;align-items:center;gap:5px!important;padding:9px 0 8px;border-bottom:1px solid #e4eadc}
+.opponent-resources>span:first-child{width:100%;font-size:10px;letter-spacing:.04em;color:#7e8c78}
+.opponent-resources .discount-card{min-width:37px;height:25px}.opponent-resources .discount-card>b{font-size:10px}
+.opponent-chips{display:block!important;padding:8px 0 2px}.opponent-chips>span{display:flex;justify-content:space-between;font-size:10px;color:#60775e;margin-bottom:4px}.opponent-chips>span small{font-size:10px}
+.opponent-chip-stacks{display:flex;justify-content:space-between;align-items:flex-end;gap:3px}.owned-chip.compact{width:35px;height:42px}.compact .gem-chip-stack{width:35px;height:42px}.compact .chip-layer{width:29px;height:24px;left:1px;bottom:calc(var(--chip-index)*2px)}.compact .chip-face{left:1px;bottom:calc((var(--layers) - 1)*2px + 2px)}.compact .chip-face .gem{width:29px!important;height:24px!important}.compact .chip-face .gem svg{width:15px;height:15px}.compact .owned-chip-count{min-width:19px;height:19px;top:0;right:0;font-size:11px}
+.inventory-held{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.inventory-held>small{font-size:11px;color:#697d64}.resources:has(.owned-chip){align-items:flex-end;gap:16px}
+.motion-lifted-source{visibility:hidden!important}.motion-actor{outline:2px solid #c3a369;outline-offset:3px;box-shadow:0 0 24px #d6bd7040!important}
+.splendor-motion-layer{position:fixed;inset:0;z-index:8000;pointer-events:none;overflow:hidden;contain:strict}
+.splendor-cartoon-hand,.splendor-flying-chip,.splendor-flying-card{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity;transform-origin:center center}
+.splendor-cartoon-hand{width:112px;height:140px;z-index:4;filter:drop-shadow(0 6px 5px #203d2b24)}.splendor-cartoon-hand>svg{width:100%;height:100%;display:block}.motion-name{position:absolute;bottom:5px;left:9px;right:9px;overflow:hidden;text-overflow:ellipsis;text-align:center;white-space:nowrap;font-size:11px;font-weight:650;color:#fffdf0;text-shadow:0 1px 2px #243c2d}
+.splendor-flying-card{width:96px;z-index:3;filter:drop-shadow(0 8px 8px #263b3440)}.splendor-flying-card .dev-card{width:96px!important;height:140px!important;min-height:140px!important;padding:7px!important;border-radius:9px;overflow:hidden;box-sizing:border-box;background:#fffbed}.splendor-flying-card .card-art{height:55px!important}.splendor-flying-card .card-prices,.splendor-flying-card .card-footer,.splendor-flying-card .card-hint{display:none!important}.splendor-flying-card .card-top strong{font-size:22px}.motion-card-back{width:96px;height:140px;border:5px solid #d8c391;border-radius:10px;outline:1px solid #a18e65;box-sizing:border-box;background:repeating-linear-gradient(45deg,#315b4d 0,#315b4d 6px,#3e6c5c 6px,#3e6c5c 8px);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#e7d49f;box-shadow:inset 0 0 0 2px #bba46f}.motion-card-back>span{font-size:50px;line-height:1.1}.motion-card-back>b{font-size:16px;letter-spacing:4px}
+.splendor-flying-chip{width:48px;height:54px;z-index:5;filter:drop-shadow(0 5px 4px #244b312b)}.splendor-flying-chip .gem-chip-stack{width:48px;height:50px;margin:0}.splendor-flying-chip .chip-layer,.splendor-flying-chip .chip-face .gem{width:43px;height:33px;left:1px}.splendor-flying-chip .chip-face{left:1px}.splendor-flying-chip>b{position:absolute;right:-3px;top:0;background:#fffcf1;border:1px solid #aebca4;border-radius:50%;min-width:20px;height:20px;text-align:center;font:700 12px/19px system-ui;color:#274231}
+.motion-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Refill appears after the travelling card lands; avoid a second entrance. */
+.game-app .just-dealt{animation:none}.game-app[data-animation-busy=true] .turn-light{box-shadow:0 0 0 4px #c9b46d28}
+@media(max-width:600px){.opponent-resources .discount-card{min-width:31px;gap:1px}.opponent-resources{gap:4px!important}.opponent-chip-stacks{gap:2px}.owned-chip.compact{width:32px}.compact .gem-chip-stack{width:32px}.compact .chip-layer{width:27px}.compact .chip-face .gem{width:27px!important}.guild-panel .wallet-color{min-height:60px}.splendor-cartoon-hand{width:104px;height:128px}}
+/* A table-facing grip, with independent thumb/index motion rather than a palm
+   sliding over all the pieces. The public turn window includes the full path. */
+.splendor-cartoon-hand.topdown-hand{width:126px;height:140px;z-index:6;transform-origin:41px 35px;filter:drop-shadow(3px 7px 5px #243c302b)}
+.topdown-hand .hand-thumb{transform-origin:72px 116px}.topdown-hand .hand-index{transform-origin:72px 95px}.topdown-hand .hand-rest-fingers{transform-origin:114px 100px}
+.topdown-hand .motion-name{bottom:2px;left:47px;right:24px;font-size:9px;font-weight:600}
+.splendor-flying-card{height:140px}.motion-card-turn,.motion-card-front,.motion-card-reverse{position:absolute;inset:0;width:96px;height:140px}.motion-card-reverse{display:none}
+.splendor-flying-card .card-bottom,.splendor-flying-card .card-cost-label{display:none!important}
+.splendor-flying-chip[hidden],.splendor-flying-card[hidden]{display:none!important}
+.opponent-chip-stacks{min-height:52px;gap:4px}.owned-chip.compact{width:42px;height:52px}.compact .gem-chip-stack{width:42px;height:52px}.compact .chip-layer{width:36px;height:29px;bottom:calc(var(--chip-index)*2.5px)}.compact .chip-face{bottom:calc((var(--layers) - 1)*2.5px + 2px)}.compact .chip-face .gem{width:36px!important;height:29px!important}.compact .chip-face .gem svg{width:19px;height:19px}.compact .owned-chip-count{min-width:22px;height:22px;font-size:12px}
+.opponent-strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+@media(max-width:600px){.opponent-chip-stacks{gap:2px}.owned-chip.compact,.compact .gem-chip-stack{width:38px}.compact .chip-layer,.compact .chip-face .gem{width:33px!important}.splendor-cartoon-hand.topdown-hand{width:126px;height:140px}}
+@media(max-width:600px){.opponent{flex-basis:285px}}
+
+/* Two-layer poker grip: tokens sit between the dorsum and thumb/index. */
+.splendor-cartoon-hand.topdown-hand{width:128px!important;height:176px!important;transform-origin:64px 67px;z-index:4;filter:drop-shadow(3px 6px 4px #243c3028)}
+.splendor-cartoon-hand.grip-occlusion{z-index:7;filter:none}.splendor-cartoon-hand>svg{width:128px;height:176px}.topdown-hand .motion-name{left:52px;right:3px;bottom:14px;font-size:9px}
+.splendor-flying-chip{z-index:5}.splendor-flying-chip .chip-layer{box-shadow:inset 0 0 0 2px #fff8,0 1px #283b2f88}.splendor-refill-card{z-index:3}.splendor-refill-card[hidden]{display:none!important}
+.noble-portrait{display:block;width:64px;height:69px;flex:none;margin:0 auto 5px;filter:drop-shadow(0 2px 2px #68472220)}.noble-heading .noble-seal{width:19px;height:23px}.noble-heading{gap:3px}.noble{position:relative;background:linear-gradient(145deg,#fffdf5,#f1ead9)!important}.noble.eligible{box-shadow:inset 0 0 0 1px #cfb36e,0 0 15px #c8ac4830}
+@media(max-width:600px){.noble-portrait{width:45px;height:49px}}

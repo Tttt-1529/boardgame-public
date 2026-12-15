@@ -1,0 +1,85 @@
+.social-table .public-table-light {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(74vh, 46rem);
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--table-light, #efc984);
+  background: radial-gradient(ellipse at 50% 14%, color-mix(in srgb, currentColor 19%, transparent), transparent 65%);
+  animation: public-table-arrival 740ms ease-out both;
+}
+.social-werewolf { --table-light: #d99d6c; }
+.social-werewolf.is-night { --table-light: #8b9ce1; }
+.social-avalon { --table-light: #e4be74; }
+.social-cheese-thief { --table-light: #ffca72; }
+.social-cheese-thief.is-night { --table-light: #9392e5; }
+.social-werewords { --table-light: #7cdbc8; }
+.social-table .public-table-light i {
+  position: absolute;
+  inset: 18% auto auto 50%;
+  width: min(58vw, 39rem);
+  aspect-ratio: 2.5;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  animation: public-light-spread 980ms ease-out both;
+}
+.social-table .public-table-light i:nth-child(2) { animation-delay: 120ms; }
+.social-table .public-table-light i:nth-child(3) { animation-delay: 240ms; }
+.social-avalon .public-table-light i { border-radius: 20% 45%; }
+.social-cheese-thief .public-table-light i { border-style: dotted; }
+.social-werewords .public-table-light i { border-radius: 10%; border-inline-color: transparent; }
+.social-table .social-control-dock { font-variant-numeric: tabular-nums; }
+@keyframes public-table-arrival { from { opacity: 0; } to { opacity: 1; } }
+@keyframes public-light-spread {
+  from { transform: translateX(-50%) scale(.7); opacity: .35; }
+  to { transform: translateX(-50%) scale(1.25); opacity: 0; }
+}
+.social-table .public-table-light[data-beat="vote"] i { width: min(40vw, 32rem); border-block-style: dashed; }
+.social-avalon .public-table-light[data-beat="quest"] i { border-radius: 50% 50% 10% 10%; }
+.social-werewords .public-table-light[data-beat="riddle"] i { width: min(64vw, 43rem); border-inline: 2px solid currentColor; }
+.social-table .paired-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,420px);margin-inline:auto;align-items:stretch}
+.social-table .paired-choice>button{box-sizing:border-box;min-width:0!important;width:100%!important;min-height:46px;margin:0!important;padding:9px 7px;line-height:1.2;text-align:center;white-space:normal;border-width:1px;border-radius:12px;display:grid;place-items:center}
+.social-table .sheriff-candidate .seat-face{outline:2px solid #f8cf7a;outline-offset:2px;box-shadow:0 0 17px #ffc15360}
+.sheriff-candidate-label{position:absolute;z-index:5;right:2px;top:2px;border-radius:5px;background:#f4ce75;color:#231b0e;padding:2px 6px;font:750 11px/1.25 system-ui}
+.wolf-seat-picks{position:absolute;z-index:7;display:flex;flex-wrap:wrap;justify-content:end;gap:3px;right:1px;top:1px;max-width:92px;pointer-events:none}
+.wolf-claw{display:grid;grid-template-columns:16px auto;align-items:center;gap:2px;background:#581c32;color:#ffdccb;border:1px solid #f78ea9;border-radius:6px;padding:2px 3px}
+.wolf-claw svg{width:16px;height:16px;fill:#ff9daf}.wolf-claw b{font:800 11px/1 system-ui}
+.wolf-team-choice strong{color:#ffa9bd}
+.social-table .night-judge-stage{align-self:center;justify-self:center;display:grid;place-items:center;min-width:0}
+.night-judge-panel{width:min(100%,370px);margin:auto;display:grid;justify-items:center;gap:9px;padding:14px;background:radial-gradient(ellipse,#5a60945c,transparent 72%);color:#e4e9ff;text-align:center}
+.night-judge-panel>span{font-size:35px;color:#c8d4fc;line-height:1}.night-judge-panel strong{font-size:clamp(15px,2.4vw,25px);animation:public-table-arrival .42s ease-out both}
+.night-judge-panel time{font-size:12px;color:#c1ccef}.night-judge-panel time b{font-size:15px;font-variant-numeric:tabular-nums}
+.social-table .sheriff-withdraw-dock{display:flex;align-items:center;justify-content:flex-end;padding:8px 12px;margin-bottom:8px;border-bottom:1px solid #9daed539}
+.social-table .sheriff-withdraw-dock>button{min-width:85px;min-height:40px;margin:0;color:#efced6}
+.social-table .sheriff-withdraw-dock .paired-choice{margin-inline:auto 0;width:min(100%,290px)}
+.social-table .sheriff-withdrawn .sheriff-candidate-label{background:#38283c;color:#f8dce6;border:1px solid #dab0c2}
+.private-seer-result{padding:5px 10px;border:1px solid #b7ccff88;border-radius:7px;background:#17294f;color:#f3f6ff}
+
+.social-table .seat-number.tone-unknown{color:#f0efe9;background:#344054;border-color:#697386}
+.social-table .social-table-controls {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  margin:0 auto;
+  padding:8px 0 16px;
+}
+.social-table .social-center:has(.social-table-controls[data-finished="true"]) .table-stage {
+  flex:0;
+  min-height:0;
+}
+.social-table .social-table-controls[data-finished="true"] {
+  margin-block-start:clamp(95px,34vh,320px);
+}
+.social-table .social-table-controls .room-replay-center {
+  margin:0 !important;
+  flex:0 0 auto;
+}
+.social-table .social-voice-rail{position:relative;z-index:2;width:max-content;margin:8px auto 14px}
+.social-table .social-voice-rail>.social-room-voice{position:relative;inset:auto;margin:0}
+.social-table:has(.social-voice-rail){padding-block-end:24px}
+@media(max-width:650px){.social-table .social-voice-rail{margin-block:6px 10px}}

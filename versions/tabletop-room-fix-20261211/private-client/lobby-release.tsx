@@ -1,0 +1,11 @@
+import '../app/table-presence.css';
+import '../app/game-layout.css';
+import '../app/globals.css';
+import '../app/fcm.css';
+import '../app/lobby.css';
+import {createRoot} from 'react-dom/client';
+import {PlayerProfile} from '../app/player-profile';
+import GamesNav from '../app/games-nav';
+import GameLobby from '../app/game-lobby';
+document.documentElement.dataset.sitePage='lobby';
+createRoot(document.getElementById('root')!).render(<PlayerProfile><GamesNav/><GameLobby/></PlayerProfile>);

@@ -1,0 +1,378 @@
+import {tableChatTheme} from './table-chat-theme.mjs';
+
+const emojis={
+ 'magical-athlete':['🏁','🎲','🏆','💨'],'sports':['🏁','🎲','🏆','💨'], 'cheese-thief':['🧀','🐭','🐾','🌙'],
+ werewolf:['🌙','🐺','🔮','🧪'],avalon:['⚔️','🛡️','👑','✨'],werewords:['📜','🔮','💡','🌙'],
+ 'exploding-kittens':['🐾','😼','💣','🧶'],holdem:['♠️','♥️','💰','😎'],splendor:['💎','👑','🪙','✨'],
+ 'power-grid':['⚡','🔌','🏭','💡'],'food-chain':['🍔','🍕','🥤','🍟'],'island-trade':['⛵','🧭','🏝️','⚓'],
+ 'guild-workshop':['⚒️','🪙','🧰','✨'],'valley-rail':['🚂','🚉','⛏️','⛰️'],'card-chaos':['🃏','💥','🎯','✨'],
+ 'sichuan-mahjong':['🀄','🍵','💰','👏'],richman:['💰','🏠','🎲','🤝']
+};
+export const node=(tag,text='',className='')=>{
+ const el=document.createElement(tag);
+ el.textContent=text;el.className=className;
+ return el;
+};
+export function button(text,click){
+ const el=node('button',text);el.type='button';el.onclick=click;return el;
+}
+export const watchStorage=number=>'room-audience:'+number;
+export function enterSpectator({number,token}){
+ if(!/^\d{6,9}$/.test(number)||!/^[a-f0-9]{48,64}$/.test(token))return;
+ sessionStorage.setItem(watchStorage(number),token);
+ window.top.location.assign('/room-watch.html?room='+number);
+}
+export async function roomAudience(fetcher,number,token,op='',body,query=''){
+ const response=await fetcher('/api/room-hub/audience'+(op?'/'+op:'')+'?number='+number+query,{
+  headers:{Authorization:'Bearer '+token,...(body&&{'Content-Type':'application/json'})},
+  ...(body&&{method:'POST',body:JSON.stringify(body)}),
+ });
+ const packet=await response.json();
+ if(!response.ok)throw Object.assign(Error(packet.error??'房间操作失败'),{status:response.status});
+ return packet;
+}
+export function createLobbyChat(send,theme=null){
+ const section=node('section','','audience-chat'),title=node('h3','房间聊天'),list=node('ol','','audience-messages');
+ list.setAttribute('aria-label','聊天消息');
+ list.setAttribute('role','log');list.tabIndex=0;
+ const form=node('form','','audience-chat-form'),field=node('input'),error=node('p','','audience-error');
+ const emojiMenu=node('details','','audience-emoji-menu'),emojiToggle=node('summary','☺'),icons=node('div','','audience-emojis');
+ emojiToggle.setAttribute('aria-label','表情');
+ emojiMenu.append(emojiToggle,icons);
+ error.setAttribute('role','status');field.maxLength=180;field.placeholder='输入消息';field.setAttribute('aria-label','输入消息');
+ field.autocomplete='off';field.enterKeyHint='send';
+ const submit=node('button','发送');submit.type='submit';
+ form.append(emojiMenu,field,submit);
+ if(!theme)section.append(title);
+ section.append(list,form,error);
+ const replies=node('div','','table-chat-replies'),readOnly=node('p','等待发言','table-chat-listen');
+ if(theme){
+  for(const text of theme.replies)replies.append(button(text,()=>{field.value=text;field.focus();}));
+  section.append(replies,readOnly);
+ }
+ let game='',signature='';
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const message=field.value.trim();
+  if(!message||submit.disabled)return;
+  error.textContent='';submit.disabled=true;
+  try{await send(message);field.value='';}
+  catch(e){error.textContent=e.message;}
+  finally{submit.disabled=false;}
+ };
+ function update(kind,messages){
+  if(kind!==game){game=kind;icons.replaceChildren(...(theme?.emojis??emojis[game]??['👏','🎲','✨','🤝']).map(emoji=>button(emoji,()=>{
+   if(field.value.length+emoji.length<=field.maxLength)field.value+=emoji;
+   emojiMenu.open=false;field.focus();
+  })));}
+  const next=messages.map(m=>m.id).join(':');
+  if(signature===next)return;signature=next;
+  const following=list.scrollHeight-list.clientHeight-list.scrollTop<24,previousTop=list.scrollTop;
+  list.replaceChildren(...messages.map(m=>{
+   const line=node('li'),name=node('b',m.name);line.append(name,node('span',m.text));return line;
+  }));
+  if(following)list.scrollTop=list.scrollHeight;
+  else list.scrollTop=previousTop;
+ }
+ function writeState(canSend){
+  if(form.hidden===canSend)form.hidden=!canSend;
+  if(replies.hidden===canSend)replies.hidden=!canSend;
+  if(readOnly.hidden!==canSend)readOnly.hidden=canSend;
+  if(!canSend){emojiMenu.open=false;field.value='';error.textContent='';}
+ }
+ return {section,update,writeState};
+}
+function createTableChat(fetcher){
+ let details,composer,ctx=null,seen=null,cursor=null,lastMetaId=null,request=null,timer=null;
+ let tick;
+ function reset(){
+  clearTimeout(tick);clearInterval(timer);
+  timer=null;ctx=null;seen=null;cursor=null;lastMetaId=null;request=null;
+  details?.remove();details=null;composer=null;
+ }
+ function same(state){return ctx?.number===state.number&&ctx?.key===state.key&&ctx?.auth===state.auth;}
+ function badge(){
+  const unread=!!cursor&&cursor!==seen;
+  if(details&&details.dataset.unread!==String(unread))details.dataset.unread=String(unread);
+ }
+ function apply(state,packet){
+  if(!same(state)||packet.access.key!==state.key)return;
+  cursor=packet.access.lastId;
+  if(details.open)seen=cursor;
+  composer.update(state.game,packet.chat);
+  badge();
+ }
+ async function load(){
+  if(!ctx||!details.open||request)return;
+  const state=ctx;
+  const work=roomAudience(fetcher,state.number,state.auth,'tablechat');
+  request=work;
+  try{apply(state,await work);}catch{}
+  finally{if(request===work)request=null;}
+ }
+ function openPanel(theme,game){
+  details=node('details','','table-chat');
+  details.dataset.pattern=theme.pattern;
+  for(const name of ['ink','surface','accent'])details.style.setProperty('--chat-'+name,theme[name]);
+  const summary=node('summary');
+  const mark=node('span',theme.mark,'table-chat-mark');
+  mark.setAttribute('aria-hidden','true');
+  summary.append(mark,node('span',theme.title,'table-chat-title'),node('span','','table-chat-unread'));
+  composer=createLobbyChat(async text=>{
+   const state=ctx;
+   const packet=await roomAudience(fetcher,state.number,state.auth,'tablechat',{text,key:state.key});
+   apply(state,packet);
+  },theme);
+  composer.update(game,[]);
+  details.append(summary,composer.section);
+  details.ontoggle=()=>{
+   if(details?.open){seen=cursor;badge();void load();}
+  };
+  details.onkeydown=event=>{
+   if(event.target.closest('input,button,summary'))event.stopPropagation();
+   if(event.key==='Escape'&&details.open){event.stopPropagation();details.open=false;summary.focus();}
+  };
+  timer=setInterval(load,2300);
+ }
+ function update(table,auth,target){
+  const access=table?.tableChat,theme=tableChatTheme(table?.game);
+  if(!target||!auth||!theme||!access||access.until&&access.until<=Date.now()){
+   if(ctx)reset();
+   return;
+  }
+  if(!same({...access,number:table.number,auth})){
+   reset();
+   ctx={number:table.number,game:table.game,auth,key:access.key};
+   openPanel(theme,table.game);
+  }
+  if(details.parentElement!==target)target.prepend(details);
+  const changed=lastMetaId!==access.lastId;
+  if(changed)cursor=lastMetaId=access.lastId;
+  composer.writeState(access.canSend);
+  badge();
+  if(changed&&details.open)void load();
+  if(access.until){
+   clearTimeout(tick);
+   tick=setTimeout(reset,Math.max(0,access.until-Date.now()));
+  }
+ }
+ return {update,reset};
+}
+function createSeatBubbles(){
+ const active=new Map();
+ let latest=null,board,timer;
+ function paint(nextBoard=board){
+  if(nextBoard!==board)board?.querySelectorAll('.waiting-chat-bubble').forEach(bubble=>bubble.remove());
+  board=nextBoard;
+  clearTimeout(timer);
+  const now=performance.now();
+  for(const [id,bubble] of active)if(bubble.expires<=now)active.delete(id);
+  for(const tile of board?.querySelectorAll('.waiting-seat[data-waiting-seat]')??[]){
+   const current=tile.querySelector('.waiting-chat-bubble'),next=active.get(tile.dataset.waitingSeat);
+   if(current?.dataset.messageId===next?.id)continue;
+   current?.remove();
+   if(!next)continue;
+   const bubble=node('div','','waiting-chat-bubble');
+   bubble.dataset.messageId=next.id;bubble.setAttribute('aria-hidden','true');
+   bubble.append(node('span',next.text));
+   tile.append(bubble);
+  }
+  if(active.size){
+   const expires=Math.min(...Array.from(active.values(),bubble=>bubble.expires));
+   timer=setTimeout(paint,Math.max(0,expires-now));
+  }
+ }
+ function update(messages,sent=false){
+  const newMessages=latest?messages.filter(m=>m.at>latest.at||m.at===latest.at&&!latest.ids.has(m.id)):sent?messages.slice(-1):[];
+  const expires=performance.now()+5000;
+  for(const m of newMessages)active.set(m.sender,{id:m.id,text:m.text,expires});
+  const at=Math.max(latest?.at??0,...messages.map(m=>m.at));
+  const ids=at===latest?.at?latest.ids:new Set();
+  for(const m of messages)if(m.at===at)ids.add(m.id);
+  latest={at,ids};
+ }
+ function reset(){
+  latest=null;active.clear();paint(null);
+ }
+ return {update,paint,reset};
+}
+export function createAudienceControls(fetcher){
+ let table,auth,section,settings,status,list,roster,rosterLabel,rosterNames,seatRoster,seatNames,chat,message,clock,busy=false,last='',chatEpoch=0;
+ const bubbles=createSeatBubbles();
+ const playingChat=createTableChat(fetcher);
+ const supportedModes=[['blind','闭眼视角'],['god','上帝视角']];
+ function action(op,data){
+  if(busy||!table||!auth)return;
+  busy=true;message.textContent='';
+  void roomAudience(fetcher,table.number,auth,op,data).then(packet=>{
+   if(packet.spectator){enterSpectator(packet.spectator);return;}
+   if(packet.audience)table={...table,audience:packet.audience};
+   repaint();
+  }).catch(error=>{message.textContent=error.message;}).finally(()=>{busy=false;});
+ }
+ function mount(){
+  if(section)return section;
+  section=node('section','','audience-panel');
+  settings=node('div','','audience-settings');
+  status=node('div','','audience-status');
+  list=node('div','','audience-vacancies');
+  message=node('p','','audience-error');message.setAttribute('role','status');
+  chat=createLobbyChat(async text=>{
+   const {number,game}=table,credential=auth;
+   const items=await roomAudience(fetcher,number,credential,'chat',{text});
+   if(table?.number!==number||table.game!==game||auth!==credential||!table.audience.lobby)return;
+   chatEpoch++;
+   chat.update(table.game,items.chat);
+   bubbles.update(items.chat,true);
+   repaint();
+  });
+  roster=node('details','','audience-roster');
+  rosterLabel=node('summary');
+  rosterNames=node('ul','','audience-roster-names');
+  roster.append(rosterLabel,rosterNames);
+  seatRoster=node('details','','audience-roster');
+  seatNames=node('ul','','audience-roster-names');
+  seatRoster.append(node('summary','在座玩家'),seatNames);
+  section.append(roster,seatRoster,settings,status,list,message,chat.section);
+  return section;
+ }
+ function documents(){
+  const frames=[...document.querySelectorAll('iframe')].flatMap(frame=>{
+   try{return frame.getClientRects().length&&frame.contentDocument?.body?[frame.contentDocument]:[];}
+   catch{return [];}
+  });
+  return [...frames,document];
+ }
+ function visible(doc,selector){
+  return [...doc.querySelectorAll(selector)].find(element=>element.getClientRects().length);
+ }
+ function layoutSeats(){
+  const docs=documents(),slots=table.audience.slots;
+  if(table.game==='food-chain'&&!table.audience.lobby){
+   const rivals=visible(document,'.game-shell .workspace > .info-panel:has(.fcm-rivals-title)');
+   if(rivals)return {target:rivals,after:true,unused:[],dock:'board'};
+  }
+  if(table.game==='splendor'&&!table.audience.lobby){
+   const tableRoot=docs.map(doc=>visible(doc,'#app:has(.atelier-workspace)')).find(Boolean);
+   if(tableRoot)return {target:tableRoot,after:true,unused:[],dock:'gems'};
+  }
+  if(table.game==='exploding-kittens'&&!table.audience.lobby){
+   const catTools=docs.map(doc=>visible(doc,'.cat-table-tools')).find(Boolean);
+   if(catTools)return {target:catTools,after:false,unused:[],dock:'cats'};
+  }
+  const waiting=docs.map(doc=>visible(doc,'.waiting-room[data-waiting-game="'+CSS.escape(table.game)+'"] .waiting-table')).find(Boolean);
+  if(waiting&&table.audience.lobby){
+   const children=[...waiting.querySelectorAll('.waiting-seats > li')];
+   const open=slots.flatMap((p,i)=>p?[]:[i]);
+   for(const tile of children){
+    const empty=tile.classList.contains('waiting-empty');
+    const index=empty?open.shift():slots.findIndex(p=>p?.id===tile.dataset.waitingSeat);
+    if(!Number.isInteger(index)||index<0)continue;
+    tile.style.order=String(index);
+    if(!empty)continue;
+    tile.setAttribute('aria-label',(index+1)+'号空位');
+    const canMove=table.audience.canMove;
+    tile.classList.toggle('audience-take-target',canMove);
+    if(canMove){
+     tile.tabIndex=0;tile.setAttribute('role','button');
+     tile.onclick=()=>action('seat',{slot:index+1});
+     tile.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();tile.click();}};
+    }else{tile.removeAttribute('tabindex');tile.removeAttribute('role');tile.onclick=null;tile.onkeydown=null;}
+   }
+   return {target:waiting,after:false,unused:open};
+  }
+  const anchors=[
+   ['.social-voice-rail','voice'],['.arena #scores','athletics'],
+   ['.cat-physical-scene','cats'],['.poker-table','board'],
+   ['.presence-network-board','board'],['.board-panel,.board-shell','board'],
+   ['.it-board,.island-board,.euro-board,.mj-table','board'],
+  ];
+  const board=docs.flatMap(doc=>anchors.map(([selector,dock])=>({target:visible(doc,selector),dock}))).find(item=>item.target);
+  const main=docs.map(doc=>visible(doc,'.eu-page,.mj-page,.it-page,main,[role="main"],#app')).find(Boolean);
+  return {target:board?.target??main,after:!!board,dock:board?.dock??'board',unused:slots.flatMap((p,i)=>p?[]:[i])};
+ }
+ function place(target,after){
+  if(after?target.nextElementSibling===section:section.parentElement===target)return;
+  const doc=target.ownerDocument;
+  if(doc!==document&&!doc.head.querySelector('link[href^="/room-audience.css"]')){
+   const sheet=doc.createElement('link');sheet.rel='stylesheet';sheet.href='/room-audience.css';doc.head.append(sheet);
+  }
+  if(after)target.after(section);else target.append(section);
+ }
+ function moderationRows(people,op,label){
+  return people.map(person=>{
+   const row=node('li');row.append(node('span',person.name));
+   if(table.host){
+    const remove=button('踢出',()=>action(op,{playerId:person.id}));
+    remove.setAttribute('aria-label',label+' '+person.name);
+    row.append(remove);
+   }
+   return row;
+  });
+ }
+ function repaint(){
+  if(!table?.audience||!auth||!mount())return;
+  const a=table.audience,{target,after,unused,dock}=layoutSeats();
+  if(!target)return;
+  place(target,after);
+  if(dock)section.dataset.tableDock=dock;
+  playingChat.update(table,auth,table.audience.lobby?null:section);
+  const waiting=target.matches('.waiting-table')?target:null;
+  waiting?.classList.add('waiting-social-tools');
+  const chatSlot=waiting?.closest('.waiting-body')??section;
+  if(chat.section.parentElement!==chatSlot)chatSlot.append(chat.section);
+  bubbles.paint(waiting);
+  section.classList.toggle('audience-playing',!a.lobby);
+  if(chat.section.hidden===a.lobby)chat.section.hidden=!a.lobby;
+  const otherSeats=a.settled&&table.host?a.slots.filter(person=>person&&!person.host):[];
+  const next=JSON.stringify({number:table.number,host:table.host,mode:a.mode,names:a.watchers,otherSeats,canMove:a.canMove,lobby:a.lobby,unused});
+  if(next===last)return;last=next;
+  settings.replaceChildren();
+  list.replaceChildren();
+  roster.hidden=a.lobby&&!a.watchers.length;
+  rosterLabel.textContent='观战 '+a.watchers.length;
+  rosterNames.replaceChildren(...(a.watchers.length?moderationRows(a.watchers,'kick-watch','踢出观众'):[node('li','暂无观众')]));
+  seatRoster.hidden=!otherSeats.length;
+  seatNames.replaceChildren(...moderationRows(otherSeats,'kick-seat','踢出在座玩家'));
+  if(!a.lobby){
+   status.textContent='';message.textContent='';
+   return;
+  }
+  settings.append(node('strong','观战席'));
+  if(table.host){
+   const picker=node('select');picker.setAttribute('aria-label','观战权限');
+   for(const [value,text] of supportedModes){const opt=node('option',text);opt.value=value;picker.append(opt);}
+   picker.value=a.mode;picker.onchange=()=>action('mode',{mode:picker.value});settings.append(picker);
+  }
+  if(a.canMove)settings.append(button('进入观战席',()=>action('watch',{})));
+  status.textContent=a.mode==='god'?'可见手牌、身份及私密语音':'';
+  list.replaceChildren(...unused.map(i=>{
+   const b=button((i+1)+'号空位',()=>action('seat',{slot:i+1}));b.disabled=!a.canMove;return b;
+  }));
+ }
+ async function poll(){
+  if(!table?.audience?.lobby||!auth)return;
+  const {number,game}=table,credential=auth,epoch=chatEpoch;
+  try{
+   const packet=await roomAudience(fetcher,number,credential);
+   if(number!==table?.number||game!==table.game||credential!==auth||!table.audience.lobby)return;
+   table={...table,audience:packet.audience};
+   if(epoch===chatEpoch){
+    chat.update(game,packet.chat);
+    bubbles.update(packet.chat);
+   }
+   repaint();
+  }catch{}
+ }
+ function update(model,token){
+  if(model?.number!==table?.number||model?.game!==table?.game){
+   last='';clearInterval(clock);clock=null;chatEpoch++;bubbles.reset();
+   if(chat)chat.update(model?.game??'',[]);
+  }else if(table?.audience?.lobby&&!model?.audience?.lobby)bubbles.reset();
+  table=model;auth=token;
+  if(!table){section?.remove();chat?.section.remove();playingChat.reset();return;}
+  repaint();
+  if(!clock&&table.audience&&auth){void poll();clock=setInterval(poll,1800);}
+ }
+ return {update};
+}

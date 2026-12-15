@@ -1,0 +1,23 @@
+// Classic edition, not Recharged. Rule/table provenance: docs/POWER-GRID.md.
+export const RESOURCES=['coal','oil','garbage','uranium'];
+export const NAMES={coal:'煤炭',oil:'石油',garbage:'垃圾',uranium:'铀',hybrid:'煤／油混合',green:'环保／聚变'};
+export const PHASES={auction:'电厂竞拍',resources:'采购资源',building:'建设城市',bureaucracy:'发电结算',finished:'对局结束'};
+export const PAYMENT=[10,22,33,44,54,64,73,82,90,98,105,112,118,124,129,134,138,142,145,148,150];
+export const CONFIG={2:{regions:3,remove:8,plants:4,step2:10,end:21},3:{regions:3,remove:8,plants:3,step2:7,end:17},4:{regions:4,remove:4,plants:3,step2:7,end:17},5:{regions:5,remove:0,plants:3,step2:7,end:15},6:{regions:5,remove:0,plants:3,step2:6,end:14}};
+export const REFILL={2:[[3,2,1,1],[4,2,2,1],[3,4,3,1]],3:[[4,2,1,1],[5,3,2,1],[3,4,3,1]],4:[[5,3,2,1],[6,4,3,2],[4,5,4,2]],5:[[5,4,3,2],[7,5,3,3],[5,6,5,2]],6:[[7,5,3,2],[9,6,5,3],[6,7,6,3]]};
+export const PLANTS=Object.fromEntries([
+ [3,'oil',2,1],[4,'coal',2,1],[5,'hybrid',2,1],[6,'garbage',1,1],[7,'oil',3,2],[8,'coal',3,2],[9,'oil',1,1],[10,'coal',2,2],[11,'uranium',1,2],[12,'hybrid',2,2],[13,'green',0,1],[14,'garbage',2,2],[15,'coal',2,3],[16,'oil',2,3],[17,'uranium',1,2],[18,'green',0,2],[19,'garbage',2,3],[20,'coal',3,5],[21,'hybrid',2,4],[22,'green',0,2],[23,'uranium',1,3],[24,'garbage',2,4],[25,'coal',2,5],[26,'oil',2,5],[27,'green',0,3],[28,'uranium',1,4],[29,'hybrid',1,4],[30,'garbage',3,6],[31,'coal',3,6],[32,'oil',3,6],[33,'green',0,4],[34,'uranium',1,5],[35,'oil',1,5],[36,'coal',3,7],[37,'green',0,4],[38,'garbage',3,7],[39,'uranium',1,6],[40,'oil',2,6],[42,'coal',2,6],[44,'green',0,5],[46,'hybrid',3,7],[50,'green',0,6]
+].map(([id,type,fuel,power])=>[id,{id,type,fuel,power}]));
+export const REGIONS=[{id:'north',name:'北部',color:'#258b8f'},{id:'west',name:'西部',color:'#b84d71'},{id:'southwest',name:'西南',color:'#327aa8'},{id:'east',name:'中东部',color:'#a78521'},{id:'south',name:'南部',color:'#875cb3'},{id:'northeast',name:'东北',color:'#ad7443'}];
+// Independently laid-out network diagram; map component data still needs physical-board review.
+export const CITIES=[
+ ['FL','弗伦斯堡','north',310,35],['KI','基尔','north',335,115],['HA','汉堡','north',340,210],['CU','库克斯港','north',215,160],['BR','不来梅','north',225,255],['WH','威廉港','north',95,210],['HN','汉诺威','north',340,325],
+ ['OS','奥斯纳布吕克','west',185,330],['MU','明斯特','west',160,405],['DU','杜伊斯堡','west',45,470],['ES','埃森','west',150,490],['DO','多特蒙德','west',245,450],['DD','杜塞尔多夫','west',70,550],['KA','卡塞尔','west',355,435],
+ ['AA','亚琛','southwest',40,630],['KO','科隆','southwest',160,605],['TR','特里尔','southwest',75,740],['WI','威斯巴登','southwest',260,685],['FR','法兰克福','southwest',365,635],['SA','萨尔布吕肯','southwest',170,810],['MA','曼海姆','southwest',290,780],
+ ['FU','富尔达','east',450,555],['ER','埃尔福特','east',480,440],['HL','哈雷','east',570,350],['LE','莱比锡','east',630,440],['DR','德累斯顿','east',745,485],['WU','维尔茨堡','east',440,715],['NU','纽伦堡','east',560,790],
+ ['ST','斯图加特','south',320,890],['FB','弗赖堡','south',190,980],['KN','康斯坦茨','south',320,1060],['AU','奥格斯堡','south',455,965],['RE','雷根斯堡','south',610,890],['MN','慕尼黑','south',575,1035],['PA','帕绍','south',750,965],
+ ['LU','吕贝克','northeast',475,155],['SC','什未林','northeast',575,235],['RO','罗斯托克','northeast',600,115],['TO','托尔格洛','northeast',745,185],['BE','柏林','northeast',695,295],['MD','马格德堡','northeast',480,325],['FO','奥得河畔法兰克福','northeast',795,380]
+].map(([id,name,region,x,y])=>({id,name,region,x,y}));
+export const EDGES=[
+ ['FL','KI',4],['KI','HA',8],['KI','LU',4],['HA','LU',6],['HA','SC',8],['HA','CU',11],['HA','BR',11],['HA','HN',17],['CU','BR',8],['BR','WH',11],['WH','OS',14],['BR','OS',11],['BR','HN',10],['OS','HN',16],['OS','MU',7],['OS','KA',20],['MU','ES',6],['MU','DO',2],['DU','ES',0],['ES','DO',4],['ES','DD',2],['DD','AA',9],['DD','KO',4],['AA','KO',7],['AA','TR',19],['KO','TR',20],['KO','WI',21],['KO','DO',10],['DO','KA',18],['DO','FR',20],['HN','KA',15],['HN','MD',15],['HN','ER',19],['KA','ER',15],['KA','FU',8],['KA','FR',13],['FR','FU',8],['FR','WI',0],['FR','WU',13],['WI','TR',18],['WI','SA',10],['WI','MA',11],['TR','SA',11],['SA','MA',11],['SA','ST',17],['MA','ST',6],['MA','WU',10],['ST','WU',12],['ST','AU',15],['ST','FB',16],['ST','KN',16],['FB','KN',14],['KN','AU',17],['AU','WU',19],['AU','NU',18],['AU','RE',13],['AU','MN',6],['MN','RE',10],['MN','PA',14],['RE','PA',12],['RE','NU',12],['WU','NU',8],['WU','FU',11],['WU','ER',20],['NU','ER',21],['FU','ER',13],['ER','HL',6],['ER','LE',6],['ER','DR',19],['HL','LE',0],['HL','MD',11],['HL','BE',17],['LE','DR',13],['LE','FO',21],['DR','FO',16],['FO','BE',6],['BE','MD',10],['BE','TO',15],['BE','SC',18],['MD','SC',16],['SC','TO',19],['SC','RO',6],['SC','LU',6],['RO','TO',19]
+];

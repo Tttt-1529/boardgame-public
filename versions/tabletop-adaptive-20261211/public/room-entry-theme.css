@@ -1,0 +1,234 @@
+
+/* The scene sits behind the game entrance. The table uses the game's own layout. */
+body[data-entry-active] {
+  --entry-paper: #fffaf1;
+  --entry-muted: #ded7cc;
+  --entry-title: color-mix(in srgb,var(--entry-accent) 52%,#fff7e5);
+  --entry-edge: color-mix(in srgb, var(--entry-accent) 31%, transparent);
+  --entry-surface: linear-gradient(155deg, color-mix(in srgb, var(--entry-ink) 93%, white), var(--entry-ink));
+  isolation: isolate;
+  position: relative;
+  min-height: 100dvh;
+  color: var(--entry-title);
+  background: var(--entry-ink);
+}
+body[data-entry-active] > .site-menu {
+  background: color-mix(in srgb,var(--entry-ink) 82%,#0d1117);
+  box-shadow: 0 1px 0 var(--entry-edge);
+}
+body[data-entry-active] .site-menu :is(.site-brand-mark,.site-player-avatar) { background: var(--entry-accent); }
+
+.game-entry-scene {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.game-entry-landscape {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--entry-focus) center;
+  animation: entry-art-in 620ms ease-out both;
+}
+
+.game-entry-scene::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, var(--entry-ink), color-mix(in srgb, var(--entry-ink) 85%, transparent) 27%, transparent 66%),
+              linear-gradient(0deg, color-mix(in srgb, var(--entry-ink) 73%, transparent), transparent 37%, transparent 80%, #070a0e50);
+}
+
+.game-entry-scene i {
+  position: absolute;
+  z-index: 1;
+  width: 4px;
+  aspect-ratio: 1;
+  top: 58%;
+  left: 68%;
+  border-radius: 50%;
+  background: var(--entry-accent);
+  box-shadow: 0 0 12px 2px var(--entry-accent);
+  opacity: 0;
+  animation: entry-glint 7s ease-in-out infinite;
+}
+
+.game-entry-scene i:nth-of-type(2) { top: 43%; left: 84%; animation-delay: -2s; }
+.game-entry-scene i:nth-of-type(3) { top: 70%; left: 77%; animation-delay: -4s; }
+[data-entry-style="city"] .game-entry-scene i { width: 3px; border-radius: 1px; animation-duration: 5s; }
+[data-entry-style="night"] .game-entry-scene i { box-shadow: 0 0 18px 3px var(--entry-accent); animation-duration: 10s; }
+[data-entry-style="play"] .game-entry-scene i { width: 6px; border-radius: 2px; animation-duration: 6s; }
+
+body[data-entry-active] [data-entry-path] { background: transparent !important; }
+body[data-entry-active] [data-entry-layout] {
+  box-sizing: border-box;
+  display: block;
+  width: min(100%, 1560px);
+  max-width: none;
+  min-height: calc(100dvh - 62px);
+  margin: 0 auto;
+  padding: clamp(42px, 8vh, 98px) clamp(22px, 7vw, 118px) 48px;
+}
+body[data-entry-active] :is([data-entry-layout].workspace, [data-entry-layout].social-table, [data-entry-layout].eu-page) { padding-inline: clamp(22px, 7vw, 118px); }
+
+body[data-entry-active] [data-entry-panel] {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(100%, 450px);
+  min-width: 0;
+  margin: 0;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--entry-edge);
+  border-radius: 23px;
+  color: var(--entry-paper);
+  background: var(--entry-surface);
+  box-shadow: 0 22px 70px #07090d4f;
+  animation: entry-panel-in 360ms ease-out both;
+}
+body[data-entry-active="power-grid"] .pg-setup > [data-entry-panel].pg-panel { background: var(--entry-surface); border-color: var(--entry-edge); }
+body[data-entry-active] .game-entry-title { display: grid; gap: 9px; margin: 0 0 22px; }
+body[data-entry-active] .game-entry-title::before {
+  width: 34px;
+  border-top: 2px solid var(--entry-accent);
+  content: '';
+}
+body[data-entry-active] .game-entry-title h1 {
+  margin: 0;
+  color: var(--entry-title);
+  font: 800 clamp(32px, 4.1vw, 58px)/1.09 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+body[data-entry-style="relic"] .game-entry-title h1,
+body[data-entry-style="night"] .game-entry-title h1 { font-family: "Noto Serif CJK SC", "Songti SC", SimSun, serif; }
+body[data-entry-active] .game-entry-title p { margin: 0; color: var(--entry-accent); font-size: 13px; font-weight: 650; }
+body[data-entry-active] :is([data-entry-panel], [data-entry-layout] > .pg-guide) :is(label, p, li, small, span) { color: inherit; }
+body[data-entry-active] [data-entry-panel] :is(input, select, textarea) {
+  min-height: 42px;
+  padding-inline: 11px;
+  border: 1px solid var(--entry-edge);
+  border-radius: 8px;
+  color: var(--entry-paper);
+  background: #0a0b104d;
+  color-scheme: dark;
+}
+body[data-entry-active] [data-entry-panel] input::placeholder { color: var(--entry-muted); opacity: .8; }
+body[data-entry-active] [data-entry-panel] :is(button, summary) {
+  min-height: 42px;
+  border: 1px solid var(--entry-edge);
+  border-radius: 9px;
+  color: var(--entry-paper);
+  background: color-mix(in srgb, var(--entry-ink) 81%, var(--entry-accent));
+  font-weight: 700;
+  transition: color 140ms, background-color 140ms, border-color 140ms, transform 140ms;
+}
+body[data-entry-active] [data-entry-panel] :is(button, summary):hover:not(:disabled) { border-color: var(--entry-accent); }
+body[data-entry-active] [data-entry-panel] button:not(:disabled):active { transform: translateY(1px); }
+body[data-entry-active] [data-entry-panel] :is(button.primary, button.pg-primary, button.th-main-button, button.wide[type="submit"], form button[type="submit"], form button:not([type]), [data-mode].selected, #begin, .eu-primary, .mj-primary) {
+  background: var(--entry-accent);
+  border-color: var(--entry-accent);
+  color: #171b20;
+}
+body[data-entry-active] [data-entry-panel] button:disabled { opacity: .62; }
+body[data-entry-active] [data-entry-panel] :is(summary,button,input,select):focus-visible { outline: 2px solid var(--entry-accent); outline-offset: 3px; }
+
+body[data-entry-active] :is(header.pg-header, header.masthead, header.it-header, header.social-hero, header.eu-hero, header.mj-page-header, .social-world, .th-lobby-hero, .landing-title, .welcome-copy) { display: none !important; }
+body[data-entry-active] [data-entry-panel] > :is(h2, .eyebrow, .pg-notice) { display: none; }
+body[data-entry-active] :is([data-entry-panel].it-lobby, [data-entry-panel].eu-setup, [data-entry-panel].social-entry) > div > :is(h2,p,.entry-moon) { display: none; }
+body[data-entry-active] .control-panel[data-entry-panel] > :is(h1,p.muted) { display: none; }
+body[data-entry-active] .workspace[data-entry-layout] > :is(.board-panel,.info-panel) { display: none; }
+body[data-entry-active] .th-lobby-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; }
+body[data-entry-active] .th-lobby-panel { padding: 0; border: 0; background: none; box-shadow: none; }
+body[data-entry-active] .th-lobby-panel > h2 { display: none; }
+body[data-entry-active="holdem"] .th-lobby-panel > .th-main-button { width: 100%; }
+body[data-entry-active="holdem"] .th-lobby-rules { padding: 0; border: 0; background: transparent; }
+body[data-entry-active="holdem"] .th-lobby-rules > summary { display: flex; align-items: center; padding: 8px 12px; list-style: none; }
+body[data-entry-active="holdem"] .th-lobby-rules > summary::-webkit-details-marker { display: none; }
+body[data-entry-active] .entry-grid { display: block; }
+body[data-entry-active] .entry-grid .panel { padding: 0; border: 0; box-shadow: none; background: none; }
+body[data-entry-active] .entry-grid .panel > h2 { display: none; }
+body[data-entry-active] .entry-grid .entry-aside { margin-top: 12px; }
+body[data-entry-active] .entry-grid .entry-aside > p { margin-bottom: 0; }
+body[data-entry-active] :is(.it-lobby,.eu-setup)[data-entry-panel] > aside { padding: 0; margin: 12px 0 0; background: transparent; color: inherit; }
+body[data-entry-active] .table-local-option { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--entry-edge); }
+body[data-entry-active] .table-local-option > small { display: none; }
+body[data-entry-active="magical-athlete"] :is(.arena, .bar h1) { display: none !important; }
+body[data-entry-active="magical-athlete"] #camera { display: none; }
+body[data-entry-active="magical-athlete"] main > aside { width: min(100%,450px); padding: 0; border: 0; box-shadow: none; }
+body[data-entry-active="magical-athlete"] [data-entry-panel] .tabs { margin-bottom: 14px; }
+body[data-entry-active="magical-athlete"] main > aside > .roster { margin-top: 9px; }
+body[data-entry-active="richman"] .sitebar .brand > span { display: none; }
+body[data-entry-active="card-chaos"] [data-entry-panel] > #setup { width: 100%; padding: 0; border: 0; background: transparent; }
+body[data-entry-active="sichuan-mahjong"] .mj-welcome-art { display: none; }
+body[data-entry-active="sichuan-mahjong"] .mj-welcome[data-entry-panel] > span { display: none; }
+body[data-entry-active="sichuan-mahjong"] .game-entry-title { justify-items: center; }
+body[data-entry-active] .social-entry .room-join { margin-top: 10px; }
+
+body[data-entry-active] :is(.entry-guide,.th-lobby-rules,.multiplayer-help) { color: var(--entry-paper); margin-top: 12px; }
+body[data-entry-active] [data-entry-layout] > .entry-guide { width: min(100%,450px); }
+body[data-entry-active] details.entry-guide { padding: 0; border: 0; background: transparent; }
+body[data-entry-active] details.entry-guide > summary {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--entry-edge);
+  border-radius: 8px;
+  background: var(--entry-ink);
+  cursor: pointer;
+  list-style: none;
+}
+body[data-entry-active] details.entry-guide > summary::after { content: '+'; }
+body[data-entry-active] details.entry-guide[open] > summary::after { content: '−'; }
+body[data-entry-active] details.entry-guide[open] > :not(summary) {
+  padding: 12px;
+  border: 1px solid var(--entry-edge);
+  border-radius: 8px;
+  background: var(--entry-ink);
+}
+body[data-entry-active] details.entry-guide a { color: var(--entry-accent); }
+body[data-entry-active] details.entry-guide :is(p,li) { color: var(--entry-muted); }
+body[data-entry-active] details.entry-guide .pg-guide li { border-color: var(--entry-edge); }
+body[data-entry-active] details.entry-guide .pg-guide li::before { color: var(--entry-accent); }
+body[data-entry-active] details.entry-guide .pg-guide b { color: var(--entry-title); }
+body[data-entry-active] details.entry-guide .pg-win {
+  background: color-mix(in srgb,var(--entry-accent) 13%,var(--entry-ink));
+  color: var(--entry-title);
+}
+body[data-entry-active] details.entry-guide .pg-win p { color: var(--entry-title); }
+
+.room-join>summary { display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:8px 12px;color:inherit;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:9px;cursor:pointer;font-weight:700;list-style:none }
+.room-join>summary::-webkit-details-marker,.entry-guide>summary::-webkit-details-marker { display:none }
+.room-join>summary::after { content:'+';font-size:1.15em }
+.room-join[open]>summary::after { content:'−' }
+.room-join[open]>summary { margin-bottom:8px }
+.room-join>form { margin:0 }
+#room-setup .room-join form { padding:0;border:0 }
+.room-closed-notice { grid-column:1/-1;margin:4px 0 10px;font-weight:650 }
+
+@keyframes entry-panel-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes entry-art-in { from { opacity: .35; } to { opacity: 1; } }
+@keyframes entry-glint { 0%,100% { opacity: 0; transform: translate(-8px,8px); } 40% { opacity: .55; } 75% { opacity: .15; transform: translate(12px,-18px); } }
+
+@media (max-width: 700px) {
+  .game-entry-scene { position: absolute; height: clamp(250px, 78vw, 465px); }
+  .game-entry-scene::after { background: linear-gradient(0deg, var(--entry-ink), transparent 55%), linear-gradient(180deg,#090d1144,transparent 48%); }
+  body[data-entry-active] [data-entry-layout],
+  body[data-entry-active] :is([data-entry-layout].workspace, [data-entry-layout].social-table, [data-entry-layout].eu-page) {
+    padding: clamp(114px, 41vw, 230px) 15px 30px;
+  }
+  body[data-entry-active] [data-entry-panel] { width: 100%; max-width: 460px; margin-inline: auto; padding: 18px; border-radius: 18px; }
+  body[data-entry-active] [data-entry-layout] > .entry-guide { width: min(100%,460px); margin-inline: auto; }
+  body[data-entry-active] .game-entry-title { margin-bottom: 15px; }
+  body[data-entry-active="magical-athlete"] main > aside { margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-entry-landscape, .game-entry-scene i, body[data-entry-active] [data-entry-panel] { animation: none; }
+}

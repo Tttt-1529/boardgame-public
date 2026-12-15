@@ -1,0 +1,2 @@
+export function rms(samples){if(!samples.length)return 0;let sum=0;for(const n of samples)sum+=n*n;return Math.sqrt(sum/samples.length);}
+export function soundDetector(){let consecutive=0,lastSound=-Infinity;return{sample(samples,now){const level=rms(samples);consecutive=level>=0.018?consecutive+1:0;if(consecutive>=3)lastSound=now;return{level,audible:now-lastSound<1500};},heard(now){return now-lastSound<1500;}};}

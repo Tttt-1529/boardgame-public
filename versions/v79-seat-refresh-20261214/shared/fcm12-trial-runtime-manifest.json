@@ -1,0 +1,213 @@
+{
+  "generation": 12,
+  "sourceAcceptance": "fcm12-site65-local-acceptance-controls-and-freeze-20261024",
+  "offlineQualified": true,
+  "websiteTimingQualified": false,
+  "manualTrial": true,
+  "files": [
+    {
+      "path": "engine/fcm12-qualified/engine/ai-actions.mjs",
+      "sha256": "b8981d80d33eb10d00eb64cfea96d43945f9482553dbb7bb371ec7aa9afe91d9"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-basic.mjs",
+      "sha256": "b1d12d80dcc999c7e5a70d862f2f21efcd61ec0bd81757d5fa18e20687ac777a"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-bounded-fallback.mjs",
+      "sha256": "5e63b35f8d43103fc391ec0b05a88c6765c2b0aa685e3c4f7d5e6e4ade877134"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-development.mjs",
+      "sha256": "1044d3d5d6569cc63c0058bd8b7138be543747a65d3ae2f324e84877f029076d"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-economy.mjs",
+      "sha256": "e9b448149f8a2db8192271d294ecf57ece291b1b1941c35fbf80b66ee5a660f0"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-joint-economy.mjs",
+      "sha256": "b5a56006c843704ca88063ab4b645b1278b21856859fb9914cbc28d706076361"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-kitchen.mjs",
+      "sha256": "4bbac6d37a64161ba5a4d36243033bd2effb40f312a1723e58a906e523e06eb2"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-market.mjs",
+      "sha256": "3ceb1eb2e4fef2336e8f8da3b8ca18c2cb03953a9f4934667d5c90b18bd75a8d"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-observation.mjs",
+      "sha256": "5127118ef47d0dfd4aa17c9bd6f17eb4d11b174d9fca3dc0994bdae965795eab"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-parallel.mjs",
+      "sha256": "534b74900c4bf059ba1d1b21d3e30b72403e080e6d9025604b873acd5615f6de"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-payroll.mjs",
+      "sha256": "02a9977d511cc6e4baca13cbda49e8f7fd709bde46b95f53b2eb6c07891e91bb"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-planning-budget.mjs",
+      "sha256": "a10449528f1dd08a1f1a3db3542dfa55978ca26501199f8040713e3f2b488e49"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-sales.mjs",
+      "sha256": "4e2f8e0ee0840d6623f01b6d1ec22c071bd9bcbcf997b93fae580f1e99dd8d68"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-schedules.mjs",
+      "sha256": "6b3adc4093ec51d8ff257d34524aa20960a76428d96b21e47d37cf637797e7c0"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-search.mjs",
+      "sha256": "9b0552ce0dcdeb0abe9496f6f1b31af35ba74702efd56d133ab87432380657f6"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-strategy.mjs",
+      "sha256": "5e275d2fc1bf08ab1098e1b0bd7ef00e9a5b8925ffedbbb0b001b2a60a2e84bc"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-training-plans.mjs",
+      "sha256": "e1f10fb35bcfe5366e3ea7f07a0683e1c0ae7f9659d8c3a6a338039d3992109c"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-value.mjs",
+      "sha256": "d6496c7878af687e8b1d52d37e093493342c9300104c792817bd7737f2eb4d76"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/ai-work-plan.mjs",
+      "sha256": "4e0c896cf1f9edaee4293c6cdceccb118336f55a4c35d3a248ea8ed834975cb6"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/board.mjs",
+      "sha256": "bdbe00dafd5c2fc9f513cffe6309b57114798a8d344ea35e7ce0f60ef553e005"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/catalog.mjs",
+      "sha256": "c92f5432883578c1aec3bccaab369d4ac8fda8e3a8ac18bf44733b32869005de"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/game.mjs",
+      "sha256": "b457244338759a760bf7291febe27a6c81b4271ea5ddb0e12154462ee22c9a51"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/learning/features.mjs",
+      "sha256": "fd94603dccee5f6c2bbf063e347a191bc1523419f5f48237a6e887364353508e"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/learning/gates.mjs",
+      "sha256": "69b579abd7935de26b433a06ef7becf459f2d5c684458dce778759c27ae34811"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/learning/models.mjs",
+      "sha256": "662b9a8df0738b1556beabbe444480ffd298ef76dea663804b941a7dde6028e8"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/learning/network.mjs",
+      "sha256": "24eb438824636455ec157eaa5e7f941c116fa8189e284805904e048183ed21ee"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/learning/policy-profiles.mjs",
+      "sha256": "9501eaa3ca3cdcf924cb2397b3d2c5a502b91053f730f18a59e9137d46ef5906"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/learning/value.mjs",
+      "sha256": "81eac28a07245783c60165be584362fbd4a6b6a0f7704ab5259ed2f8af024c2a"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/map-tiles.mjs",
+      "sha256": "205f118ea0c3bad7d336c726dd63b4b3c78536a2b257ab20f7d0996f300e6744"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/marketing-tiles.mjs",
+      "sha256": "166af471dcac36fdd30d445e9a44acd5ce11f4e5b4a984115de4841502aa9a8a"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/power-grid/china.mjs",
+      "sha256": "e0d0780cd3094f6b62e3270bbc940296b7df7542fb7d535a4a87e62dac633177"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/power-grid/data.mjs",
+      "sha256": "5752020b9161a675903f78dfabbec9a849c0f828b31c2f680b26040f75e8079e"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/power-grid/game.mjs",
+      "sha256": "45d0c03236795de7a43ea279a6b9992b48ca060fdd4712155ed95612c7fa5d4b"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/power-grid/maps.mjs",
+      "sha256": "909a91bb41c0c7b46bf40051de443702fe02c7339866afbf4630422b0106acba"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/power-grid/north-america.mjs",
+      "sha256": "90d989ebac4480bca164d59895ffa35513c8cfe29ef8db17915441593aae6ed6"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/dinner.mjs",
+      "sha256": "4a1037867edf8ac583bb9c8c6562e28dce0b3991edeb849ade6ea8d3add6f0c0"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/employees.mjs",
+      "sha256": "296a349c6e7b57779c488202c9b1c5af9a4664c4a7918dd5a6dab3cc846cfd46"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/expansion.mjs",
+      "sha256": "fa66fa39e6902dda0b99cb4889d2a880a3d852f7f378ea8d556d834f08906d0f"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/inventory.mjs",
+      "sha256": "4b3e3d969935874b577d00a7259fd9b00133e6f48ebb168762a48b2ec4300c7a"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/marketing.mjs",
+      "sha256": "cdc95fbf782ec08d8df6a2ca59bd3d4fdb183f0284eec4384e00ffc7f7153514"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/milestones.mjs",
+      "sha256": "b128c246275e38c60f88fa296e14925fa80c60c2a593fb567ddbbb5b018f9ccd"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/payroll.mjs",
+      "sha256": "f3f6774fa4121f9e2f58ef59cc823ed1ac989745144979690af32be87d60346a"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/production.mjs",
+      "sha256": "86f164be50600cfd30e6d22f525f8c6bf3598be55ebc254c4eef0ecd0976c4ae"
+    },
+    {
+      "path": "engine/fcm12-qualified/engine/rules/support.mjs",
+      "sha256": "bc76ea458995002408ea7a0f7ab651d2bede8707cc60aac4124c6bfe74938619"
+    },
+    {
+      "path": "engine/fcm12-qualified/pair-credit-model.mjs",
+      "sha256": "e7c0770d8a7ad954bed6a8138d4bbb47aab0647ce2e17f904e2535e0906b26f4"
+    },
+    {
+      "path": "engine/fcm12-qualified/public-pair-score.mjs",
+      "sha256": "5b0d2dea0538275dae339120f63abde0dfa3e328bbb25901b649c84f588f72a4"
+    },
+    {
+      "path": "engine/fcm12-qualified/public-work-alternatives.mjs",
+      "sha256": "621d6cf7bff64b7d551572dae0cfa92148a382e3dd8b9b41732cb2df87aeb72f"
+    },
+    {
+      "path": "engine/fcm12-qualified/qualified-model.mjs",
+      "sha256": "4bbf077dd67b4b01fb09f0321f295574b4fe60748e02b5e1cca20f86b5620ec1"
+    },
+    {
+      "path": "engine/fcm12-qualified/runtime-entry.mjs",
+      "sha256": "636b0a411c1dcbdf6110b3c0bda990a5ec084d7b2cde994fa8c7d17ae60ee779"
+    },
+    {
+      "path": "engine/fcm12-qualified/whole-work-turn.mjs",
+      "sha256": "c43388e00f463bcef5ec6cd2656ff089a7ff25491e15f92999877a51019f7400"
+    },
+    {
+      "path": "engine/fcm12-qualified/work-action-features.mjs",
+      "sha256": "30e13127f58e9d4357b61c27b891707cfd71ec9de037f9b1a4285a0105972aa2"
+    }
+  ]
+}

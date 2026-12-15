@@ -1,0 +1,17 @@
+/* One document scrollbar; dialogs retain their own bounded scroll area. */
+html[data-game-layout=clean],html[data-game-layout=clean] body{min-height:100%;height:auto;overflow-y:visible}
+.games-nav{padding:8px 18px!important;gap:10px!important;min-height:48px;flex-wrap:wrap;align-items:center}
+.games-nav .nav-brand{font-size:16px!important;margin-right:auto}.games-nav .nav-category>summary{padding:6px!important;font-size:12px!important}.nav-current{display:none}
+.games-nav .nav-replay,.games-nav .nav-profile{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:6px;font:inherit;font-size:12px;color:inherit;cursor:pointer;white-space:nowrap}
+.games-nav .nav-replay svg{width:15px;height:15px}.game-frame-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1600px;margin:auto;padding:12px 24px 8px}.game-frame-toolbar h1{font-size:22px;line-height:1.3;margin:0}.game-frame-toolbar>div{display:flex;gap:8px}.game-frame-toolbar button{font:inherit;font-size:12px;border:1px solid #c9d6c8;border-radius:8px;background:#fffdf6;color:#264d3b;padding:7px 12px;cursor:pointer}
+.game-frame-layout{min-width:0}.table-game-frame{height:auto;min-height:0;background:transparent}
+html[data-game-layout=clean] :is(.th-header,.pg-header,.mj-page-header,.it-header,.eu-hero,.social-hero,.masthead){padding-top:12px;padding-bottom:12px;margin-bottom:12px;min-height:0}
+html[data-game-layout=clean] :is(.th-header h1,.pg-header h1,.mj-page-header h1,.it-header h1,.eu-hero h1,.social-hero h1){font-size:23px;margin:0}
+html[data-game-layout=clean] :is(.th-page,.mj-page,.it-page,.eu-page,.social-table){padding-top:12px}
+html[data-game-layout=clean] :is(.game-shell .control-panel,.game-shell .info-panel){max-height:none!important;overflow-y:visible!important;position:static!important}
+html[data-game-layout=clean] :is(.log,.pg-log,.eu-log>div,.it-log>div,.th-log>div,.mj-log-panel>div,.sm-log>div,.social-log,.social-chat-log){height:auto!important;max-height:none!important;overflow-y:visible!important}
+html[data-game-layout=clean] .pg-map-scroll{max-height:none;overflow-y:hidden;overflow-x:auto}
+html[data-game-layout=clean] :is(.th-header>div>span,.pg-header .eyebrow,.mj-page-header>div>span,.it-header>div>span,.eu-overline,.eu-mode,.social-hero .eyebrow,.social-hero>p,.eu-hero>div>p,.it-header>div>p,.th-header>div>p){display:none}
+html[data-game-layout=clean] :is(.game-shell .board-heading .eyebrow,.game-shell .info-panel>.eyebrow){display:none}
+html[data-game-layout=clean] :is(.game-shell>footer,.pg-footer,.th-page>footer,.mj-page>footer,.it-page>footer,.eu-page>footer){display:none}
+@media(max-width:680px){.games-nav{padding:7px 10px!important;gap:5px!important}.games-nav .nav-brand{width:auto;font-size:14px!important}.games-nav .nav-category>summary{font-size:11px!important}.games-nav .nav-replay,.games-nav .nav-profile{font-size:11px;padding:5px}.game-frame-toolbar{padding:10px 12px 6px}.game-frame-toolbar h1{font-size:20px}.game-frame-toolbar button{padding:6px 10px}}

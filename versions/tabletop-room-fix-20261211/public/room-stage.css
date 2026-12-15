@@ -1,0 +1,14 @@
+@import url("/tabletop-responsive.css");
+/* Older compiled power-grid pages still render the former development notice. */
+div.pg-notice,[data-room-omit],.game-history,.social-bottom:has(.social-log),.social-log,.race-log,#log-panel.log-panel,#feedback{display:none!important}
+html .audience-panel.audience-playing{
+ position:relative;z-index:3;justify-content:end;align-self:end;justify-self:end;
+ margin:8px clamp(6px,1.4vw,18px) 12px auto;
+}
+.audience-panel.audience-playing[data-table-dock=athletics]{margin-right:clamp(12px,4vw,48px)}
+.audience-panel.audience-playing[data-table-dock=voice]{margin-right:clamp(10px,4vw,54px)}
+.audience-panel.audience-playing[data-table-dock=gems]{margin-right:clamp(10px,3vw,28px)}
+.cat-table-tools>.audience-panel.audience-playing[data-table-dock=cats]{margin:0}
+.audience-playing[data-table-dock=board]{grid-column:1/-1}
+.audience-playing .audience-roster summary{min-height:30px;box-sizing:border-box}
+.audience-playing .table-chat>.audience-chat{width:min(330px,calc(100vw - 120px))}

@@ -1,0 +1,30 @@
+
+:root{
+ color-scheme:dark;font:16px/1.55 system-ui,"Microsoft YaHei UI",sans-serif;
+ background:#102720;color:#fff0d7;
+}
+body{
+ margin:0;box-sizing:border-box;min-height:100dvh;
+ display:grid;align-items:center;padding:clamp(28px,8vw,130px);
+ background:linear-gradient(90deg,#0d251dbf 0%,#0d251d80 50%,transparent),
+  url("/site-design-v1/tabletop-hero.webp") center / cover no-repeat;
+}
+main{
+ width:min(100%,26rem);box-sizing:border-box;padding:clamp(23px,5vw,38px);
+ border:1px solid #c7aa678c;border-radius:22px;background:#122820eb;
+ box-shadow:0 20px 70px #0719117b;
+}
+h1{margin:0 0 1.2rem;font-size:clamp(25px,4vw,34px);font-weight:800;letter-spacing:.01em}
+form{display:grid;gap:.65rem}
+label{color:#f8e6be;font-size:14px;font-weight:700}
+input,button{box-sizing:border-box;min-height:45px;padding:.65rem .85rem;border-radius:10px;font:inherit}
+input{min-width:0;border:1px solid #94a88e;background:#213c32;color:#fff4da}
+button{border:1px solid #d4ac62;background:#ecc981;color:#21392e;font-weight:800;cursor:pointer;margin-top:4px}
+button:hover{background:#f8d9a0}
+button:disabled{opacity:.65;cursor:wait}
+:is(input,button):focus-visible{outline:2px solid #f6d994;outline-offset:3px}
+#status{margin:0;color:#ffdac4;font-size:14px}
+#status:empty{display:none}
+@media(max-width:600px){
+ body{justify-items:center;padding:22px 14px;background:linear-gradient(0deg,#0e281f 0%,#10272079 65%),url("/site-design-v1/tabletop-hero-mobile.webp") center top / cover no-repeat}
+}

@@ -1,0 +1,30 @@
+/* Public day/night state stays unchanged; all four tables retain a dark palette. */
+.social-table.scene-day,.social-table.scene-lobby{--ink:#e8e7e5;--muted:#a9b8c2;--gold:#d5b986;--panel:#1c2939ed;--line:#c5b18235;--glow:#d5b98644;--scene-top:#34475b;--scene-bottom:#111b29;color-scheme:dark}
+.social-avalon.scene-day,.social-avalon.scene-lobby{--panel:#203534ed;--gold:#c6c99c;--scene-top:#38534c;--scene-bottom:#152c2c}
+.social-cheese-thief.scene-day,.social-cheese-thief.scene-lobby{--panel:#3a3040ed;--gold:#f0c991;--scene-top:#645048;--scene-bottom:#2b2638}
+.social-werewords.scene-day,.social-werewords.scene-lobby{--panel:#2c2b45ed;--gold:#c3b9ea;--scene-top:#454263;--scene-bottom:#202139}
+.social-table.scene-day input,.social-table.scene-day select,.social-table.scene-lobby input,.social-table.scene-lobby select{background:#101c2bbd}
+.social-table.scene-day select option,.social-table.scene-lobby select option{background:#223246;color:var(--ink)}
+.social-table.scene-day .social-panel,.social-table.scene-lobby .social-panel,.social-table.scene-day .social-lobby,.social-table.scene-lobby .social-lobby,.social-table.scene-day .social-action,.social-table.scene-day .social-control-dock,.social-table.scene-day .social-personal-tools,.social-table.scene-day .social-modal,.social-table.scene-lobby .social-modal{background:var(--panel);color:var(--ink);box-shadow:0 12px 36px #0002}
+.social-table.scene-day .social-modal p,.social-table.scene-lobby .social-modal p{color:var(--muted)}
+.social-table.scene-day .social-seat-entry,.social-table.scene-lobby .social-seat-entry{background:#ffffff04}
+.social-table.scene-day .social-seat-entry.speaking{background:#d3bd8010;box-shadow:none;border-color:#ccb57533}
+.social-table:where(.scene-day,.scene-lobby) .seat-number{background:#1a2638;color:var(--gold)}
+.social-table.scene-day .judge-cue,.social-table.scene-lobby .judge-cue,.social-table.scene-day .private-role-mark,.social-table.scene-lobby .private-role-mark{color:var(--gold)}
+.social-table .world-sun{opacity:.14;box-shadow:0 0 70px 20px #ffdd9518}.social-table .world-night .world-sun{opacity:0}
+.social-table .world-landscape{color:#1d353d;opacity:.28}.social-table .world-night .world-landscape{color:#142334;opacity:.8}
+/* Red belongs to the vehicle selection, yellow belongs only to an uncast vote. */
+.social-table.social-avalon .social-seat-entry.task-active{border-color:#ed6f7952;background:#a9324315;box-shadow:none;animation:none;opacity:1}
+.social-table.social-avalon .social-seat-entry.task-active .seat-face{box-shadow:none}
+.social-table.social-avalon .task-active .seat-face::after{content:'';position:absolute;inset:-10px;border:3px solid #fa707d;border-radius:19px;box-shadow:0 0 12px #ed526370;pointer-events:none;z-index:2}
+.social-table.social-avalon .team-proposed .seat-face::after{animation:av8-car-ring 1.2s ease-in-out infinite}
+.social-table.social-avalon .team-confirmed .seat-face::after{animation:none}
+.social-table.social-avalon .social-seat-entry.vote-pending{border-color:#e6c56b38;background:#e3c4720b;filter:none;opacity:1}
+.social-table.social-avalon .social-seat-entry.task-active.vote-pending{border-color:#ed6f7952;background:#a9324315}
+.social-table.social-avalon .social-seat-entry.vote-pending .seat-face,.social-table.social-avalon .social-seat-entry.vote-pending .seat-caption{filter:none}
+.social-table.social-avalon .team-vote-clock .avatar-clock{inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);z-index:3}
+.social-table.social-avalon .team-vote-clock .avatar-clock .clock-progress{stroke:#f3ca64}
+.social-table.social-avalon .team-vote-clock .avatar-clock[data-remaining="0"] .clock-progress{stroke:none}
+.social-table.social-avalon .team-vote-clock .avatar-clock .clock-track{stroke:#756843;opacity:.3}
+@keyframes av8-car-ring{0%,100%{box-shadow:0 0 8px #ed526345}50%{box-shadow:0 0 19px #ed5263ad}}
+@media(max-width:650px){.social-table.social-avalon .task-active .seat-face::after{inset:-8px;border-width:2.5px;border-radius:17px}}

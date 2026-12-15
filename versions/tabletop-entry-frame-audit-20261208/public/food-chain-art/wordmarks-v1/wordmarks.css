@@ -1,0 +1,26 @@
+
+body[data-entry-active="food-chain"] .game-entry-title h1[data-food-chain-wordmark],
+.waiting-room[data-waiting-game="food-chain"] .waiting-hero h1[data-food-chain-wordmark],
+.room-hub-toolbar .room-header-name[data-food-chain-wordmark] {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+[data-food-chain-wordmark]::after {
+  content: "";
+  display: block;
+  aspect-ratio: 850 / 166;
+  background: center / contain no-repeat;
+}
+[data-food-chain-wordmark="entry"]::after {
+  width: min(100%, 465px);
+  background-image: url("entry.webp");
+}
+[data-food-chain-wordmark="waiting"]::after {
+  width: min(465px, 73vw);
+  background-image: url("waiting.webp");
+}
+[data-food-chain-wordmark="table"]::after {
+  width: clamp(154px, 14vw, 200px);
+  background-image: url("table.webp");
+}

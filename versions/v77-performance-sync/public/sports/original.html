@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#112b37">
+  <title>骰子运动会 · 桌游大全</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="./rally-v33/board.css">
+</head>
+<body>
+<header class="bar"><a href="/">‹ 桌游大厅</a><h1>骰子运动会</h1><button id="view" type="button" disabled>镜头 · 全图</button></header>
+<main class="layout">
+  <section class="stage" aria-label="立体赛道">
+    <canvas id="board" aria-label="掷骰格子赛道"></canvas>
+    <div class="map-label"><span id="course"></span><strong id="map-name"></strong></div>
+    <div class="legend" aria-label="格子效果"><span class="legend-boost">↑ 加速 2 格</span><span class="legend-mud">− 水洼退 2 格</span><span class="legend-star">★ 收集星星</span><span class="legend-relay" id="relay-legend" hidden>⇉ 接力助追</span></div>
+    <div id="headline" class="headline" aria-live="polite" hidden></div>
+  </section>
+  <aside class="panel">
+    <section id="setup">
+      <h2>好友房</h2>
+      <form id="sports-start-choice" class="room-form">
+        <label for="sports-creator">玩家昵称</label>
+        <div><input id="sports-creator" maxlength="20" required placeholder="你的昵称"><button id="sports-create" type="submit">创建好友房</button></div>
+      </form>
+      <form id="sports-find" class="room-form">
+        <label for="sports-find-code">加入朋友的房间</label>
+        <div><input id="sports-find-code" maxlength="10" required autocomplete="off" placeholder="输入房间号"><button id="sports-find-submit" type="submit">加入</button></div>
+      </form>
+      <h2 class="local-heading">本机组队</h2>
+      <p>每队招募两名选手，每场派一人。前两场轮换，决赛任选。三场积分相同则比星星。</p>
+      <label for="players">同屏人数</label>
+      <select id="players"><option value="1">1 人 + 3 台电脑</option><option value="2">2 人 + 2 台电脑</option><option value="3">3 人 + 1 台电脑</option><option value="4">4 人同屏</option></select>
+      <button id="begin" class="primary begin" type="button" disabled>开始选队</button>
+    </section>
+    <p id="sports-room-message" class="room-message" role="status" hidden></p>
+    <form id="sports-form" class="room-form" hidden>
+      <h2>加入运动会</h2>
+      <label for="sports-name">玩家昵称</label>
+      <div><input id="sports-name" maxlength="20" required placeholder="你的昵称"><button id="sports-join" type="submit">入座</button></div>
+    </form>
+    <section id="sports-room-lobby" hidden></section>
+    <div id="sports-room-controls" class="room-membership sports-room-controls" hidden>
+      <button id="room-leave" type="button">退出房间</button>
+      <button id="room-resume-seat" type="button" hidden>接回操作</button>
+      <button id="room-rematch" type="button" hidden>再来一局</button>
+    </div>
+    <section id="lineup">
+      <h3 id="selection-title">选手预览</h3>
+      <p id="selection-note"></p>
+      
+      <div class="cast-pager" id="cast-pager" hidden>
+        <button type="button" id="cast-prev" aria-label="上一组角色">‹</button>
+        <span id="cast-position" aria-live="polite"></span>
+        <button type="button" id="cast-next" aria-label="下一组角色">›</button>
+      </div>
+      <div id="cast" class="cast" role="group" aria-label="选手名册"></div>
+      <p id="starter-skill" class="skill-caption"></p>
+      <button id="select-athlete" class="primary" type="button" hidden></button>
+    </section>
+    <section id="match" hidden>
+      <p id="sports-clock" class="sports-clock" hidden aria-live="off"></p>
+      <div id="play-heading">
+        <div class="turn-card"><h2 id="turn"></h2><span id="points" class="dice-readout" aria-label="当前骰点"></span></div>
+        <p id="status" class="status" aria-live="polite"></p>
+      </div>
+      <div class="actions" id="actions">
+        
+        <button id="roll" class="primary" type="button">掷骰</button>
+        <button id="fixed-step" class="secondary" type="button" hidden>定步行进</button>
+        <details id="swap-tools" class="swap-tools" hidden>
+          <summary>隔空换位</summary>
+          <div id="swap-seats"></div>
+        </details>
+        <div id="forecast" class="forecast" hidden><button id="guess-odd" class="secondary" type="button">猜单并掷骰</button><button id="guess-even" class="secondary" type="button">猜双并掷骰</button></div>
+        <div id="number-forecast" class="number-forecast" aria-label="猜骰点后掷骰" role="group" hidden>
+          <span>选一个点数并掷骰</span>
+          <div><button class="secondary" type="button" aria-label="猜 1 点并掷骰" data-guess="1">1</button><button class="secondary" type="button" aria-label="猜 2 点并掷骰" data-guess="2">2</button><button class="secondary" type="button" aria-label="猜 3 点并掷骰" data-guess="3">3</button><button class="secondary" type="button" aria-label="猜 4 点并掷骰" data-guess="4">4</button><button class="secondary" type="button" aria-label="猜 5 点并掷骰" data-guess="5">5</button><button class="secondary" type="button" aria-label="猜 6 点并掷骰" data-guess="6">6</button></div>
+        </div>
+        <button id="reroll" class="secondary" type="button" hidden>弹簧重掷</button>
+        <button id="move" class="primary" type="button" hidden>走棋</button>
+        <button id="skill" class="secondary" type="button" hidden></button>
+        <button id="next" class="primary" type="button" hidden></button>
+      </div>
+      <h3>队伍积分</h3><ul id="roster" class="roster"></ul>
+      <details id="recap"><summary>回合记录</summary><ol id="history"></ol></details>
+    </section>
+    <a class="comparison-link" href="./comparison.html?v=33">原版与原创技能对照 ↗</a>
+  </aside>
+</main>
+<script type="module" src="./rally-v33/board-game.mjs"></script>
+</body>
+</html>
+

@@ -1,0 +1,4 @@
+/* Preserve the home site's player strip without letting the table's aspect
+   ratio impose an intrinsic grid width on narrow screens. */
+@media(max-width:1150px){.mj-layout{grid-template-columns:minmax(0,1fr)}.mj-table-wrap,.mj-table-stage{width:100%;min-width:0;max-width:100%}}
+@media(max-width:680px){.mj-table-stage{aspect-ratio:auto}.mj-cinematic-stage .mj-own-hand .mj-tile{width:clamp(20px,6vw,33px);height:clamp(33px,9vw,52px)}.mj-page-header{gap:10px}.mj-page-header>div:first-child{min-width:0}.mj-page-header>div+div{flex-shrink:0}}

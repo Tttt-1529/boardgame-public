@@ -1,0 +1,215 @@
+:root{--cat-deck-back:#285463 url("./deck-back.svg") center/100% 100% no-repeat;--cat-back-edge:#fff0d2}
+.kitten-game .cat-draw-station .physical-draw-pile,.kitten-game .opponent-card-fan i,
+.blind-take-fan button,.cat-overhand-cards .cat-shuffle-sheet,.cat-swap-backs i,
+.cat-dealt-back,.cat-travel-back,.cat-peek-back,.draw21-back,.insert22-back,.cat-insert22-deck-top i,.cat-transfer-back{
+ background:var(--cat-deck-back);border-color:var(--cat-back-edge);font-size:0
+}
+.blind-take-fan button>small{position:absolute;bottom:6px;padding:2px 5px;border-radius:6px;background:#203f50;color:#fff0cf}
+.kitten-game .cat-draw-station .physical-draw-pile>b{bottom:1px;font-size:clamp(10px,2vw,14px);padding:1px 5px;background:#203f50;color:#fff0cf}
+.cat-transfer-layer{position:fixed;inset:0;z-index:96;pointer-events:none}
+.cat-transfer-route{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:7px 12px;border:1px solid #ead29e;border-radius:999px;background:#203f50;color:#fff2d9;font-size:13px;box-shadow:0 4px 12px #281b2f38;white-space:nowrap}
+.cat-transfer-route span{overflow:hidden;text-overflow:ellipsis;max-width:27vw}
+.cat-transfer-route b{color:#f6dca5}
+.cat-transfer-paw,.cat-transfer-card{position:absolute;transform:translate(-50%,-50%) rotate(var(--tilt,0deg))}
+.cat-transfer-paw{width:clamp(45px,8vw,85px);transform:translate(-45%,-25%) rotate(-18deg);filter:drop-shadow(1px 2px 2px #55362466)}
+.cat-transfer-paw svg{width:100%}
+.cat-transfer-card{width:clamp(43px,7.5vw,76px);aspect-ratio:100/143;filter:drop-shadow(0 5px 6px #27322a7d);perspective:240px}
+.cat-transfer-back,.cat-transfer-face{position:absolute;inset:0;box-sizing:border-box;border:3px solid var(--cat-back-edge);border-radius:7px;backface-visibility:hidden;transition:transform .12s ease-out}
+.cat-transfer-face{display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;overflow:hidden;background:#fff5dc;color:#352b2b;transform:rotateY(180deg);font-size:clamp(9px,1.5vw,12px);line-height:1.15;text-align:center;padding:3px}
+.cat-transfer-face .cat-art{width:100%;height:auto;max-height:100%}
+.cat-transfer-card.show-face .cat-transfer-back{transform:rotateY(-180deg)}
+.cat-transfer-card.show-face .cat-transfer-face{transform:rotateY(0deg)}
+.physical-cat-seat[data-transfer-end] .physical-cat-avatar{outline:2px solid #a27049;outline-offset:3px}
+.physical-cat-seat[data-transfer-end=target] .physical-cat-avatar{outline-color:#327873}
+.cat-physical-scene .physical-cat-seat.active>b{color:#174a40}
+.cat-physical-scene .physical-risk{font-variant-numeric:tabular-nums}
+.kitten-game .cat-physical-scene .physical-risk{display:flex;gap:4px;align-items:center;justify-content:center;min-height:27px;background:#fffaecb8}
+.cat-table-stat{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:24px;padding:2px 5px;border-radius:7px;background:#e8d9bd88;color:#3e5d55;font-weight:800}
+.cat-table-stat svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.cat-table-stat b{font-variant-numeric:tabular-nums}
+.cat-picking-gift .cat-own-hand-zone .fan-card:is(:hover,:focus-visible){outline:2px solid #e7bb76;outline-offset:1px}
+.cat-picking-gift .give-message{border:1px solid #ffd7a1;border-radius:12px;background:#614836;color:#fff1d3;padding:8px 12px}
+@media(max-width:480px){.cat-table-stat{min-width:19px;padding:2px 3px}.cat-table-stat svg{width:12px;height:12px}}
+.fan-card[data-transfer-end=source-card]{outline:2px solid #c48b52;outline-offset:2px}
+.fan-card[data-transfer-end=target-card]{outline:2px solid #709f90;outline-offset:2px}
+.cat-transfer-paw{z-index:1}
+.cat-transfer-paw svg,.cat-insert22-paw svg{display:block;width:100%;height:100%}
+.cat-transfer-route{z-index:2}
+
+
+/* One printed back for deck, concealed opening hand and every moving card. */
+.kitten-game .hand-concealed .fan-card,.cat-dealt-back,.cat-travel-back,.cat-peek-back,
+.draw21-back,.insert22-back,.cat-insert22-deck-top i,.cat-transfer-back{
+ background:#285463 url("./deck-back.svg") center/100% 100% no-repeat!important;border-color:var(--cat-back-edge)!important
+}
+.cat-dealt-back{overflow:hidden}
+.cat-back-image{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.cat-dealt-back:has(.cat-back-image){background:#285463!important;padding:0}
+.cat-flight-layer{position:fixed;inset:0;pointer-events:none;z-index:100}
+.cat-flight-card{position:absolute;box-sizing:border-box;border:3px solid #fff0d2;border-radius:7px;overflow:hidden;background:#285463;filter:drop-shadow(0 5px 4px #152f2755)}
+.cat-flight-card img{display:block;width:100%;height:100%;object-fit:fill}
+.cat-flight-card.cat-observed-draw-card{border:0;overflow:visible;background:transparent}
+.cat-flight-front{display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(#fffaf0,#f0deba);border-top:4px solid var(--accent);color:#36534b;font-size:clamp(9px,2vw,14px)}
+.cat-flight-front .cat-art{width:87%;height:76%}
+.cat-flight-front b{white-space:nowrap}
+.cat-flight-paw{position:absolute;z-index:2;filter:drop-shadow(0 5px 4px #15241e44)}
+.cat-flight-paw svg,.cat-draw21-paw svg,.cat-transfer-paw svg,.cat-insert22-paw svg{display:block;width:100%!important;height:100%!important;overflow:visible}
+.cat-flight-paw .paw-thumb,.cat-draw21-paw .paw-thumb,.cat-transfer-paw .paw-thumb,.cat-insert22-paw .paw-thumb{animation:none}
+.cat-flight-count{position:absolute;z-index:3;transform:translate(-50%,-50%);background:#203f50;color:#fff0cf;border:1px solid #d9b979;border-radius:12px;padding:3px 8px;font:700 12px system-ui;white-space:nowrap}
+.cat-transfer-paw{z-index:3}
+.cat-insert22-paw{z-index:5}
+
+.cat-transfer-rotor{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.cat-transfer-rotor .cat-transfer-back,.cat-transfer-rotor .cat-transfer-face{transition:none}
+.cat-transfer-rotor .cat-transfer-back{transform:rotateY(0)}
+.cat-transfer-rotor .cat-transfer-face{transform:rotateY(180deg)}
+.cat-transfer-card .cat-transfer-face{font-size:clamp(10px,1.7vw,15px)}
+.cat-transfer-card .cat-transfer-face .cat-art{height:100%;max-height:140px}
+.fan-card[data-transfer-slot]{visibility:hidden;pointer-events:none}
+
+@property --cat-clock-sweep {
+ syntax: "<angle>";
+ inherits: true;
+ initial-value: 360deg;
+}
+.physical-cat-avatar:has(> .cat-avatar-countdown) { position: relative; overflow: visible; }
+.cat-avatar-countdown {
+ --cat-clock-color: #ffcf45;
+ position: absolute;
+ inset: -7px;
+ border-radius: 50%;
+ pointer-events: none;
+ box-shadow: 0 0 0 1px #563b263d;
+ transition: --cat-clock-sweep .24s linear;
+}
+.cat-avatar-countdown::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ border-radius: inherit;
+ background: conic-gradient(var(--cat-clock-color) var(--cat-clock-sweep), #47332770 0);
+ mask-image: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+}
+.cat-avatar-countdown.is-urgent { --cat-clock-color: #ed564a; }
+.kitten-game .cat-avatar-countdown .cat-seat-clock {
+ right: -2px;
+ bottom: -1px;
+ width: 22px;
+ height: 22px;
+ border: 2px solid var(--cat-clock-color);
+ background: #4a372d;
+ color: #fff9ed;
+ font: 700 11px/1 system-ui, sans-serif;
+ font-variant-numeric: tabular-nums;
+}
+.kitten-game .cat-own-hand-zone .fan-card.counter-unavailable {
+ filter: grayscale(1);
+ opacity: .58;
+ cursor: default;
+ pointer-events: none;
+}
+.kitten-game .cat-own-hand-zone .fan-card.can-counter {
+ left: calc(50% + var(--counter-index) * clamp(48px, 18vw, 112px));
+ transform: translate(-50%, -25px);
+ z-index: calc(var(--fan-z) + 100) !important;
+ border-color: #de9c30;
+ box-shadow: 0 0 0 2px #ffdf76, 0 5px 14px #5c301a75;
+}
+.kitten-game .cat-own-hand-zone .fan-card.can-counter:is(:hover, :focus-visible) {
+ transform: translate(-50%, -35px);
+ box-shadow: 0 0 0 3px #ffdf76, 0 7px 18px #5c301a84;
+}
+.cat-own-hand-zone .section-title.cat-reaction-heading {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 5px;
+ padding-inline: 0;
+ position: relative;
+ z-index: 160;
+}
+.cat-effect-source, .physical-cat-seat[data-effect-role="source"] {
+ --cat-effect-ink: #214e44;
+ --cat-effect-fill: #d7ebe1;
+ --cat-effect-ring: #507c6d;
+}
+.cat-effect-target, .physical-cat-seat[data-effect-role="target"] {
+ --cat-effect-ink: #812e3c;
+ --cat-effect-fill: #f8dcd8;
+ --cat-effect-ring: #ac5260;
+}
+.cat-effect-context {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: center;
+ gap: 3px 5px;
+ max-width: min(100%, 560px);
+ margin: 0;
+ padding: 5px 9px;
+ border: 1px solid #d5b48b;
+ border-radius: 12px;
+ background: #fff7e7;
+ color: #4f382d;
+ font-size: clamp(11px, 2.9vw, 13px);
+ line-height: 1.4;
+ text-align: center;
+ box-shadow: 0 3px 9px #59342322;
+}
+.cat-effect-context > b,
+.cat-physical-scene .physical-cat-seat[data-effect-role] > b {
+ background: var(--cat-effect-fill);
+ color: var(--cat-effect-ink);
+}
+.cat-effect-context > b {
+ max-width: 100%;
+ padding: 1px 6px;
+ border-radius: 6px;
+ overflow-wrap: anywhere;
+}
+.cat-effect-status {
+ padding-inline: 5px;
+ border-radius: 6px;
+ background: #ecdfcd;
+ color: #614638;
+ font-size: .9em;
+}
+.cat-physical-scene .physical-cat-seat[data-effect-role] .physical-cat-avatar {
+ border-color: var(--cat-effect-ring);
+}
+.cinematic-cat-table:has(.cat-effect-context) :is(.physical-risk, .physical-discard-button) {
+ right: 9%;
+}
+.cinematic-cat-table:has(.cat-effect-context) .physical-risk {
+ left: auto;
+ transform: none;
+}
+@media (max-width: 650px) {
+ .cinematic-cat-table:has(.cat-effect-context) .physical-risk {
+  right: 4%;
+  bottom: 12%;
+ }
+}
+.cat-own-hand-zone .cat-pass-reaction {
+ min-height: 34px;
+ margin-inline: auto;
+ border: 1px solid #b6987a;
+ border-radius: 10px;
+ padding: 5px 18px;
+ background: #fff6e5;
+ color: #604a36;
+ font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+ .cat-avatar-countdown { transition: none; }
+}
+
+.cat-game-finished .physical-cat-seat.eliminated:has(> .seat-ready-badge) {
+ filter:none;
+ opacity:1;
+}
+.cat-game-finished .physical-cat-seat.eliminated:has(> .seat-ready-badge) > :not(.seat-ready-badge) {
+ filter:grayscale(1);
+ opacity:.5;
+}

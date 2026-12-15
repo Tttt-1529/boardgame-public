@@ -1,0 +1,11 @@
+import '../public/room-hub-client.mjs';
+import '../app/game-layout.css';
+import React,{Suspense,lazy} from 'react';
+import {createRoot} from 'react-dom/client';
+import {PlayerProfile} from '../app/player-profile';
+import GamesNav from '../app/games-nav';
+import './globals.css';import './fcm.css';import './lobby.css';
+const path=location.pathname.replace(/\/$/,'');
+document.documentElement.dataset.gameLayout='clean';
+const Page=path==='/holdem'?lazy(()=>import('../app/holdem/page')):path==='/sichuan-mahjong'?lazy(()=>import('../app/sichuan-mahjong/page')):lazy(()=>import('./kittens-entry'));
+createRoot(document.getElementById('root')!).render(<PlayerProfile><GamesNav/><Suspense fallback={<p style={{padding:32}}>正在打开牌桌…</p>}><Page/></Suspense></PlayerProfile>);

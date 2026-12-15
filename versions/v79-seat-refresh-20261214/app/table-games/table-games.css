@@ -1,0 +1,5 @@
+.table-game-shell.splendor{--pg:#456958}.table-game-shell.exploding-kittens{--pg:#765665}
+.table-game-shell .pg-header h1>svg{width:29px;height:29px}
+.table-local-option{border-top:1px solid #e1e8e2;padding-top:16px;margin-top:25px}.table-local-option small{display:block;color:#6c7d73;font-size:12px;margin-top:8px}
+.table-game-frame{display:block;width:100%;height:calc(100dvh - 100px);min-height:640px;border:0;background:#f5f2e8}
+@media(max-width:760px){.table-game-frame{height:calc(100dvh - 115px);min-height:560px}.table-game-shell .pg-header{padding:16px;gap:10px}.table-game-shell .pg-header h1{font-size:25px}}

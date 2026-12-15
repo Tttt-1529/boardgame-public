@@ -1,0 +1,1 @@
+export function replayModel(r){if(!r?.membership?.lobby||r.membership.away||!r.game)return null;const self=r.seats.find(p=>p.id===r.myId);if(!self)return null;return{host:r.host===r.myId,ready:!!self.ready,canStart:r.membership.canStart!==false,waiting:r.seats.filter(p=>(p.human||!p.ai)&&p.id!==r.host&&!p.ready&&!p.away).length};}

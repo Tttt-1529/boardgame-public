@@ -1,0 +1,39 @@
+.social-entry-loading[data-game-theme="werewolf"] h1[data-werewolf-wordmark],
+body[data-entry-active="werewolf"] .game-entry-title h1[data-werewolf-wordmark],
+.waiting-room[data-waiting-game="werewolf"] .waiting-hero h1[data-werewolf-wordmark],
+.room-hub-toolbar .room-header-name[data-werewolf-wordmark],
+.social-werewolf .social-hero h1[data-werewolf-wordmark] {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+[data-werewolf-wordmark] > .game-wordmark {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+[data-werewolf-wordmark]::after {
+  content: "";
+  display: block;
+  aspect-ratio: 528 / 188;
+  background: center / contain no-repeat;
+}
+[data-werewolf-wordmark="loading"]::after {
+  width: min(100%, 430px);
+  margin-inline: auto;
+  background-image: url("loading.webp");
+}
+[data-werewolf-wordmark="entry"]::after {
+  width: min(100%, 350px);
+  background-image: url("entry.webp");
+}
+[data-werewolf-wordmark="waiting"]::after {
+  width: min(365px, 70vw);
+  background-image: url("waiting.webp");
+}
+[data-werewolf-wordmark="table"]::after {
+  width: clamp(110px, 10.8vw, 146px);
+  background-image: url("table.webp");
+}

@@ -1,0 +1,25 @@
+/* Counter, map frame and service ticket use the existing restaurant illustrations. */
+.game-shell:has(.fcm-living-map) .board-panel{background:#fffcf1;border-color:#cec8a9}
+.game-shell:has(.fcm-living-map) .board-heading h2{color:#274e40;font-weight:800;letter-spacing:.045em}
+.game-shell:has(.fcm-living-map) .phase-strip{gap:4px}
+.game-shell:has(.fcm-living-map) .phase-strip span{border-radius:7px;color:#50675c}
+.game-shell:has(.fcm-living-map) .phase-strip .current{color:#fff5df;background:#285647;box-shadow:inset 0 -2px #163a2f}
+.game-shell:has(.fcm-living-map) .fcm-living-map{border:1px solid #8d9e78;border-radius:13px;background:#e1e7cc;box-shadow:inset 0 0 0 4px #f3f4db,0 5px 13px #284b3221}
+.game-shell:has(.fcm-living-map) .control-panel .stats{background:#f1efdd;border:1px solid #ddd4b5;border-radius:10px;padding:7px 4px}
+.game-shell:has(.fcm-living-map) .control-panel .stats .stat b{font-variant-numeric:tabular-nums;color:#215043}
+.game-shell:has(.fcm-living-map) .fcm-life-controls{background:#f5f0dc;padding:5px 8px;border:1px solid #d9cfaa;border-radius:9px;gap:5px;min-width:0}
+.game-shell:has(.fcm-living-map) .fcm-life-controls .life-status{max-width:none;min-width:0;color:#416251;font-weight:750}
+.game-shell:has(.fcm-living-map) .fcm-life-controls[data-service]:not([data-service=idle]){background:#254d3d;border-color:#254d3d}
+.game-shell:has(.fcm-living-map) .fcm-life-controls[data-service]:not([data-service=idle]) .life-status{color:#fff0cb}
+.game-shell:has(.fcm-living-map) .fcm-life-controls[data-service=dinner] .life-status i{background:#f3c56f;box-shadow:0 0 0 4px #f3c56f39}
+.game-shell:has(.fcm-living-map) .life-action-wait{min-height:94px;border:1px dashed #a59b70;border-left:4px solid #bd8b42;background:#faf1d8}
+.game-shell:has(.fcm-living-map) .fcm-living-map[data-city-life=dinner]{box-shadow:inset 0 0 0 4px #f1dfaf,0 8px 19px #3646313d}
+@media(max-width:540px){
+ .game-shell:has(.fcm-living-map) .control-panel .stats .stat b{font-size:clamp(16px,5vw,24px)}
+ .game-shell:has(.fcm-living-map) .fcm-life-controls{flex-wrap:wrap;align-items:center}
+ .game-shell:has(.fcm-living-map) .fcm-life-controls>.life-status{min-height:30px}
+}
+.game-shell:has(.fcm-living-map) .control-panel .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-shell:has(.fcm-living-map) .control-panel .stats .stat{min-width:0}
+.game-shell:has(.fcm-living-map) .control-panel .stats .stat b{font-size:clamp(16px,2.2vw,23px);letter-spacing:-.025em;overflow-wrap:anywhere}
+@media(max-width:540px){.game-shell:has(.fcm-living-map) .control-panel .stats .stat b{font-size:clamp(16px,5vw,23px)}}

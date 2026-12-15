@@ -1,0 +1,126 @@
+/* One physical payload; committed objects only appear once it lands. */
+.cat-presence-layer .cat-cue{--sx:50%;--sy:86%;--tx:50%;--ty:42%}
+.cat-presence-paw{position:absolute;width:100px;height:155px;left:var(--sx);top:var(--sy);transform-origin:50% 40%;animation:cat-presence-deliver var(--ms) cubic-bezier(.22,.65,.25,1) var(--delay) both}
+.cat-transport-payload{position:absolute;left:var(--sx);top:var(--sy);width:86px;height:123px;animation:cat-presence-deliver-card var(--ms) cubic-bezier(.22,.65,.25,1) var(--delay) both;z-index:3}
+.cat-transport-payload .cat-travel-face{position:absolute;inset:0;transform:none;box-sizing:border-box;width:86px;height:123px;animation:none!important}
+.cat-travel-face+.cat-travel-face{translate:9px -4px;rotate:7deg}
+.cat-travel-back,.cat-dealt-back{display:grid;place-items:center;box-sizing:border-box;width:86px;height:123px;border:4px solid #f7e9cb;border-radius:8px;background:repeating-linear-gradient(45deg,#284e5f 0 4px,#3a6370 4px 7px);color:#e8cf94;font:normal 31px Georgia;box-shadow:0 6px 8px #082b2255}
+.cue-draw .cat-presence-paw,.cue-steal .cat-presence-paw{animation-name:cat-presence-pick}
+.cue-draw .cat-transport-payload,.cue-steal .cat-transport-payload{animation-name:cat-presence-pick-card}
+.cat-dealt-back{position:absolute;left:var(--dx);top:var(--dy);animation:cat-presence-deal var(--deal-flight,620ms) ease-in-out var(--deal-delay) both;width:65px;height:93px;font-size:25px}
+.cat-swap-carrier{position:absolute;width:1px;height:1px;left:var(--sx);top:var(--sy);animation:cat-presence-swap var(--ms) ease-in-out var(--delay) both}.cat-swap-carrier.two{animation-name:cat-presence-swap-back}.cat-swap-hand{position:absolute;left:-50px;top:-48px;animation:cat-caption var(--ms) var(--delay) both}.cat-swap-backs{position:absolute;inset:0;animation:cat-presence-transfer-visible var(--ms) var(--delay) both}.cat-swap-backs>i{position:absolute;left:calc((var(--n) - 2)*10px);top:-20px;width:58px;height:83px;display:grid;place-items:center;background:#315868;border:3px solid #f3dfb7;border-radius:6px;transform:translate(-50%,-50%) rotate(calc((var(--n) - 2)*8deg));color:#e9d29b;font-style:normal}
+.cat-presence-pop{position:absolute;left:50%;top:42%;color:#ffe6a1;font:900 45px Georgia;transform:translate(-50%,-50%);text-shadow:0 4px #9c5140;animation:cat-big-pop var(--ms) var(--delay) both}
+.cat-presence-layer .cat-riffle-cards{left:var(--dx);top:var(--dy)}.cat-presence-layer .cat-shuffle-paw{left:var(--dx);top:var(--dy)}
+.kitten-game .table-play-card.just-played{animation:none}
+@keyframes cat-presence-deliver{0%{left:var(--sx);top:calc(var(--sy) + 70px);opacity:0;transform:translate(-50%,-40%) rotate(-9deg)}24%{left:var(--sx);top:var(--sy);opacity:1;transform:translate(-50%,-40%) rotate(-4deg)}76%{left:var(--tx);top:var(--ty);opacity:1;transform:translate(-50%,-40%) rotate(7deg)}100%{left:var(--sx);top:calc(var(--sy) + 70px);opacity:0;transform:translate(-50%,-40%) rotate(-9deg)}}
+@keyframes cat-presence-deliver-card{0%,23.999%{opacity:0;left:var(--sx);top:var(--sy);transform:translate(-50%,-50%) rotate(-4deg)}24%{opacity:1;left:var(--sx);top:var(--sy)}75.999%{opacity:1;left:var(--tx);top:var(--ty);transform:translate(-50%,-50%) rotate(var(--land-angle,3deg))}76%,100%{opacity:0;left:var(--tx);top:var(--ty);transform:translate(-50%,-50%) rotate(var(--land-angle,3deg))}}
+@keyframes cat-presence-pick{0%{left:var(--sx);top:calc(var(--sy) + 60px);opacity:0;transform:translate(-50%,-40%) rotate(-8deg)}15%{opacity:1}40%{left:var(--tx);top:var(--ty);transform:translate(-50%,-40%) rotate(8deg)}82%{left:var(--sx);top:var(--sy);opacity:1;transform:translate(-50%,-40%) rotate(-5deg)}100%{left:var(--sx);top:calc(var(--sy) + 60px);opacity:0;transform:translate(-50%,-40%)}}
+@keyframes cat-presence-pick-card{0%,39.999%{left:var(--tx);top:var(--ty);opacity:0;transform:translate(-50%,-50%) rotate(8deg)}40%{left:var(--tx);top:var(--ty);opacity:1}81.999%{left:var(--sx);top:var(--sy);opacity:1;transform:translate(-50%,-50%) rotate(-5deg)}82%,100%{left:var(--sx);top:var(--sy);opacity:0;transform:translate(-50%,-50%)}}
+@keyframes cat-presence-deal{0%{left:var(--dx);top:var(--dy);opacity:0;transform:translate(-50%,-50%) rotate(-9deg)}1%{opacity:1}99.999%{left:var(--ex);top:var(--ey);opacity:1;transform:translate(-50%,-50%) rotate(0)}100%{left:var(--ex);top:var(--ey);opacity:0;transform:translate(-50%,-50%)}}
+@keyframes cat-presence-swap{0%,24%{left:var(--sx);top:var(--sy)}76%,100%{left:var(--tx);top:var(--ty)}}@keyframes cat-presence-swap-back{0%,24%{left:var(--tx);top:var(--ty)}76%,100%{left:var(--sx);top:var(--sy)}}@keyframes cat-presence-transfer-visible{0%,23.999%,76%,100%{opacity:0}24%,75.999%{opacity:1}}
+@media(max-width:750px){.cat-transport-payload,.cat-transport-payload .cat-travel-face,.cat-travel-back{width:70px;height:103px}.cat-dealt-back{width:55px;height:80px}}
+.cat-physical-scene:has(.cue-shuffle) .physical-draw-pile{visibility:hidden}
+/* Preserve the real fan order. Lifting a card never brings it in front of its right neighbour. */
+.kitten-game .cat-own-hand-zone .fan-card{z-index:var(--fan-z)!important}
+.kitten-game .cat-own-hand-zone .fan-card:hover,.kitten-game .cat-own-hand-zone .fan-card:focus-visible,.kitten-game .cat-own-hand-zone .fan-card.is-selected,.kitten-game .cat-own-hand-zone .fan-card.is-pair.pair-0,.kitten-game .cat-own-hand-zone .fan-card.is-pair.pair-1{left:calc(50% + var(--fan-index) * var(--fan-step));top:calc(31px + var(--fan-y));transform:translate(-50%,-62%) rotate(var(--fan-angle));z-index:var(--fan-z)!important;box-shadow:0 0 0 2px #f0d181,1px 9px 0 #baa987,2px 14px 16px #162e2860}
+.kitten-game .cat-own-hand-zone .hand-inspector{bottom:235px;z-index:15;pointer-events:none}.kitten-game .cat-own-hand-zone .hand-inspector button{pointer-events:auto}
+.kitten-game .cat-selecting-target .cat-own-hand-zone{z-index:26}
+.cat-target-shade{position:absolute;inset:0;width:100%;height:100%;z-index:20;border:0!important;border-radius:45%;background:#091e244d!important;padding:0!important;cursor:default}
+.cat-selecting-target .physical-cat-seat:not(.is-targetable):not(.own-seat){opacity:.6}
+.cat-selecting-target .physical-cat-seat.is-targetable{z-index:25}.cat-selecting-target .is-targetable .physical-cat-avatar{padding:0;cursor:pointer;outline:3px solid #f3db88;outline-offset:5px;box-shadow:0 0 0 10px #e4c47922,0 8px 22px #06292388;transition:scale .16s,box-shadow .16s}
+.cat-selecting-target .is-targetable .physical-cat-avatar:hover,.cat-selecting-target .is-targetable .physical-cat-avatar:focus-visible{scale:1.09;outline-color:#fff1bc;box-shadow:0 0 0 12px #e9ce7f44,0 0 28px #edc87577}
+.cat-target-prompt{position:absolute;z-index:25;left:50%;top:57%;translate:-50% -50%;width:max-content;max-width:70%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:11px 16px;border:1px solid #d1b978;border-radius:15px;background:#173e36f2;color:#f8e7be;font-size:11px;box-shadow:0 8px 20px #08282050}
+.cat-target-prompt b{color:#ffe19a}.cat-target-prompt>small{width:100%;text-align:center;color:#c3d3b9;font-size:9px}.cat-target-prompt button{background:#fbebbb;color:#5d4c35;padding:4px 10px;min-height:26px;border-radius:12px}.cat-target-prompt select{max-width:115px}
+@media(max-width:650px){.cat-target-prompt{max-width:86%;top:55%;font-size:10px;padding:8px}.cat-target-prompt>small{font-size:8px}.kitten-game .cat-own-hand-zone .hand-inspector{bottom:220px;max-width:170px}}
+/* Keep a stable hover bridge down to the original card position while the face lifts. */
+.kitten-game .cat-own-hand-zone .fan-card:hover::after,.kitten-game .cat-own-hand-zone .fan-card:focus-visible::after,.kitten-game .cat-own-hand-zone .fan-card.is-selected::after{content:"";position:absolute;inset:0;bottom:-62%;background:transparent;pointer-events:inherit}
+.cat-physical-scene .cat-target-shade{inset:30px 45px 45px;width:auto;height:auto;border-radius:48% / 47%}
+.cat-selecting-target .hand-inspector{display:none!important}
+@media(max-width:650px){.cat-physical-scene .cat-target-shade{inset:35px 12px 45px}}
+
+/* Public cards retain their scattered tilt, with a half-turn only for upside-down faces. */
+.cat-presence-layer .cat-transport-payload .cat-travel-face{translate:none;rotate:none;animation:cat-readable-face var(--ms) cubic-bezier(.22,.65,.25,1) var(--delay) both!important}
+.cat-motion-caption{display:none!important}
+.kitten-game .compact-action-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 13px;background:#edf4e6f5;color:#234d41;border:1px solid #a2c3a5;min-height:42px}
+.compact-action-box>strong{flex:1;font-size:12px;line-height:1.6}
+.compact-action-box .own-negative-name{color:#c03942;font-weight:900}
+.compact-action-box .cat-player-name{font-weight:900;margin-inline:.18em}
+.cat-seer-panel{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;border:1px solid #cbb8e3;background:#fcf3ff;box-shadow:0 8px 22px #1d2e3540;color:#514064;animation:seer-reveal 3s ease-out var(--seer-delay) both}
+.cat-seer-panel>.cat-art{width:70px;height:60px;flex:none}.cat-seer-panel small{display:block;font-size:10px;letter-spacing:1px;color:#8b719e;margin-bottom:5px}.cat-seer-panel strong{font-size:13px}.cat-seer-panel strong>b{font-size:26px;color:#a25765}
+.blind-take-clock{display:block;font-size:12px;color:#f5d896;min-height:18px}
+.blind-take-fan button{z-index:1}.blind-take-fan button:hover,.blind-take-fan button:focus-visible{z-index:10}
+@keyframes seer-reveal{0%{opacity:0;translate:0 9px}10%,90%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -5px}}
+.compact-action-box .bomb-event.bomb-compact{display:flex;align-items:center;gap:6px;width:100%;margin:0;padding:2px 0;border:0;background:none;box-shadow:none;position:static;min-height:0;font-size:10px}
+.compact-action-box .bomb-mini-icon{width:30px;height:24px}.compact-action-box .bomb-mini-icon .cat-art{height:100%}.compact-action-box .bomb-mini-outcome{margin-left:auto;white-space:nowrap;color:#387a61}.compact-action-box .exploded .bomb-mini-outcome{color:#a44c42}
+.cat-table-choices{position:absolute;left:50%;top:58%;transform:translateX(-50%);z-index:16;width:76%;max-width:580px}
+.cat-table-choices .insert-panel,.cat-table-choices .give-message{position:static;margin:0;padding:10px 12px;border-radius:13px;border:1px solid #d8bd81;background:#fff5dc;box-shadow:0 7px 18px #14372b55}
+.cat-table-choices .insert-panel>b{display:block;font-size:12px;color:#54745d;margin-bottom:6px}
+.cat-table-choices .insert-quick{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:0}
+.cat-table-choices .insert-quick input{width:62px;margin:0;padding:7px;min-height:34px;font-size:13px}
+.cat-table-choices .insert-quick label{font-size:11px;white-space:nowrap}
+.cat-table-choices .insert-quick button{min-height:34px;padding:6px 10px;font-size:11px;width:auto}
+.cat-table-choices .give-message strong{font-size:12px}
+.cat-negative-flash{position:absolute;inset:30px 45px 45px;border-radius:48%;pointer-events:none;z-index:8;animation:cat-negative-flash 900ms ease-out var(--threat-delay) both}
+@keyframes cat-negative-flash{0%{box-shadow:inset 0 0 0 #d9564c00;background:#e65c4c00}22%{box-shadow:inset 0 0 70px #f06e596b;background:#e65c4c20}100%{box-shadow:inset 0 0 0 #d9564c00;background:#e65c4c00}}
+.cat-peek-card{position:absolute;width:78px;height:115px;perspective:700px;animation-duration:var(--ms);animation-delay:var(--delay);animation-fill-mode:both;animation-timing-function:cubic-bezier(.25,.7,.25,1)}
+.cat-peek-card>small{position:absolute;top:-24px;width:100%;text-align:center;font-size:11px;font-weight:bold;color:#fff0c7;text-shadow:0 2px 3px #12392d}
+.cat-peek-turn{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation-duration:var(--ms);animation-delay:var(--delay);animation-fill-mode:both;animation-timing-function:ease-in-out}
+.cat-peek-back,.cat-peek-front{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:7px}
+.cat-peek-back{border:4px solid #f4e7c8;background:repeating-linear-gradient(45deg,#244b5d 0 4px,#345f6b 4px 7px);color:#f1d393;display:grid;place-items:center;font:36px Georgia;box-shadow:0 7px 12px #102b2455}
+.cat-peek-front{transform:rotateY(180deg)}
+.cat-peek-front .table-play-card{inset:0;width:100%;height:100%;transform:none;box-sizing:border-box;animation:none!important;translate:none;rotate:none}
+.cat-peek-front .table-play-card .cat-art{width:60px;height:74px}.cat-peek-front .table-play-card>small{display:none}
+.embedded .game-title{display:none}.embedded #app.kitten-game{padding:0 12px 28px!important}
+.embedded .topbar{position:static;margin:0;border-bottom:0;background:transparent;padding:4px 16px}
+.embedded .topbar button{padding:5px 10px;min-height:28px;font-size:10px}
+.embedded .friend-bar{margin:0 12px;padding:5px 10px;font-size:10px;background:transparent;border:0}
+.embedded .friend-bar>div:first-child>b,.embedded #room-copy,.embedded #room-leave{display:none}
+.embedded .cat-physical-scene.cinematic-cat-table{margin-top:16px}
+html.cat-embedded,html.cat-embedded body{height:auto;min-height:0;overflow:hidden}
+.embedded .kitten-log>div{max-height:none;overflow:visible}
+@media(max-width:650px){.cat-table-choices{top:57%;width:91%}.cat-table-choices .insert-panel{padding:7px}.cat-table-choices .insert-quick button{padding:5px 7px;font-size:10px}.cat-negative-flash{inset:35px 12px 45px}.cat-peek-card{width:70px;height:104px}.cat-peek-front .table-play-card .cat-art{width:51px;height:63px}.compact-action-box>strong{font-size:10px}}
+@keyframes cat-readable-face{0%,24%{transform:translate(0,0) rotate(0)}76%,100%{transform:translate(var(--face-x,0px),var(--face-y,0px)) rotate(var(--face-angle,0deg))}}
+
+/* Overhand shuffle: a visible middle packet lifts out, then lands on top three times. */
+.cat-overhand-cards{position:absolute;left:var(--dx);top:var(--dy);width:1px;height:1px;animation:cat-overhand-square var(--ms) ease-in-out var(--delay) both}
+.cat-overhand-base,.cat-overhand-packet{position:absolute;inset:0;width:1px;height:1px}
+.cat-overhand-base{z-index:1;animation:cat-overhand-support var(--ms) ease-in-out var(--delay) both}
+.cat-overhand-packet{z-index:2;animation:cat-overhand-lift var(--ms) cubic-bezier(.4,0,.2,1) var(--delay) both}
+.cat-overhand-cards .cat-shuffle-sheet{position:absolute;left:0;top:calc(var(--sheet)*-2.2px);display:grid;place-items:center;width:var(--shuffle-w,88px);height:var(--shuffle-h,125px);box-sizing:border-box;border:4px solid #f7e4bd;border-radius:5px;background:repeating-linear-gradient(45deg,#294e61 0 4px,#365e70 4px 7px);color:#eacb84;font:24px Georgia;box-shadow:0 2px 1px #193c3b66;transform:translate(-50%,-50%) rotate(-9deg)}
+@keyframes cat-overhand-lift{0%,8%{transform:translate(0,0)}18%{transform:translate(58px,-38px) rotate(7deg)}28%,35%{transform:translate(0,-18px)}45%{transform:translate(58px,-48px) rotate(7deg)}55%,62%{transform:translate(0,-18px)}72%{transform:translate(58px,-48px) rotate(7deg)}82%,90%{transform:translate(0,-18px)}100%{transform:translate(0,-18px)}}
+@keyframes cat-overhand-support{0%,8%,28%,35%,55%,62%,82%,100%{transform:translate(0,0)}18%,45%,72%{transform:translate(-5px,4px) rotate(-4deg)}}
+@keyframes cat-overhand-square{0%,8%{transform:translateY(0)}90%,100%{transform:translateY(0)}95%{transform:translateY(3px)}}
+.cat-game-finished .cat-draw-station,.cat-game-finished .current-turn-pile,.cat-game-finished .physical-risk{visibility:hidden}
+.cat-table-result{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(80%,430px);text-align:center;z-index:12;border:1px solid #dec17c99;border-radius:22px;padding:20px 14px;background:radial-gradient(ellipse,#345941e8,#173d30ed);box-shadow:0 12px 36px #082d2755;color:#fff0c6;animation:cat-result-arrive .4s ease-out both}
+.cat-winner-crown{display:block;font:58px/1 Georgia;color:#f7d887;text-shadow:0 2px 12px #f6cb6e55}.cat-table-result h2{font-size:clamp(18px,3vw,26px);line-height:1.5;margin:12px 0 18px;color:inherit}.cat-table-result h2 b{overflow-wrap:anywhere}
+.cat-table-result button{border:1px solid #e7d29c;background:#f6e6ba;color:#294f3c;min-height:40px;padding:8px 25px;border-radius:25px;cursor:pointer}
+.physical-cat-seat.is-game-winner{border:2px solid #efca72;border-radius:18px;padding:7px 12px;background:linear-gradient(145deg,#fff1c9,#e3c789);box-shadow:0 0 0 4px #f5d88e33,0 8px 26px #ecd18e55;z-index:18}
+.is-game-winner .physical-cat-avatar{outline:none;border:3px solid #bf8c39;box-shadow:0 0 18px #ffe5a566}.is-game-winner>b{color:#55401f}.is-game-winner>small{background:#705021;color:#fff0c6;border-radius:9px;padding:3px 9px;font-weight:700}
+.cat-selecting-target .is-targetable .physical-cat-avatar{outline-color:#8ee4dc;box-shadow:0 0 0 10px #69c6bc22,0 8px 22px #06292388}
+.cat-selecting-target .is-targetable .physical-cat-avatar:hover,.cat-selecting-target .is-targetable .physical-cat-avatar:focus-visible{outline-color:#c1fff5;box-shadow:0 0 0 12px #85dfd444,0 0 28px #7dd9cb77}
+@keyframes cat-result-arrive{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+/* One warm flash, expanding rings and embers at the public bomb-draw actor; no strobe. */
+.cat-bomb-wash{position:absolute;inset:28px 36px 46px;border-radius:48%;background:radial-gradient(ellipse at var(--bomb-x,50%) var(--bomb-y,50%),#fdb85e45,transparent 65%);box-shadow:inset 0 0 85px #e9843966;animation:cat-bomb-wash var(--ms) ease-out var(--delay) both}
+.cat-bomb-burst{position:absolute;left:var(--bomb-x,50%);top:var(--bomb-y,50%);width:1px;height:1px;animation:cat-bomb-visible var(--ms) linear var(--delay) both}
+.cat-bomb-flare{position:absolute;width:205px;height:205px;left:-102px;top:-102px;background:#ffd08a;clip-path:polygon(50% 0,60% 29%,82% 8%,76% 37%,100% 36%,80% 52%,99% 73%,72% 70%,78% 100%,53% 80%,33% 99%,32% 74%,3% 81%,21% 56%,0 40%,29% 34%,20% 8%,43% 28%);animation:cat-bomb-flare var(--ms) ease-out var(--delay) both}
+.cat-bomb-icon{position:absolute;left:-83px;top:-96px;width:166px;height:155px;filter:drop-shadow(0 8px 6px #09241d66);animation:cat-bomb-icon var(--ms) cubic-bezier(.18,.78,.3,1) var(--delay) both}.cat-bomb-icon .cat-art{width:100%;height:100%}
+.cat-bomb-ring{position:absolute;left:-50px;top:-50px;width:100px;height:100px;border:4px solid #ffc36d;border-radius:50%;box-shadow:0 0 16px #ffbd6266;animation:cat-bomb-ring var(--ms) ease-out var(--delay) both}.cat-bomb-ring.second{border:2px solid #ffe6b7;animation-name:cat-bomb-ring-second}
+.cat-bomb-ember{position:absolute;left:-4px;top:-8px;width:8px;height:16px;border-radius:70% 40%;background:#ffd17d;animation:cat-bomb-ember var(--ms) ease-out var(--delay) both}
+.cat-bomb-outcome{position:absolute;left:38px;top:27px;width:55px;height:60px;filter:drop-shadow(0 4px 3px #12362b88);animation:cat-bomb-shield var(--ms) ease-out var(--delay) both}.cat-bomb-outcome svg{width:100%;height:100%;fill:#3b9c85;stroke:#fff0c8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.cat-bomb-outcome.saved svg path+path{fill:none}.cat-bomb-outcome.out{border-radius:50%;background:#ad5146}.cat-bomb-outcome.out svg{fill:none}
+.kitten-game>.bomb-event.bomb-compact{display:flex;gap:10px;align-items:center;padding:6px 13px;min-height:40px;position:relative;top:auto;box-shadow:none;border-width:1px;border-radius:12px;margin:0 0 12px;font-size:12px;background:#fff0dc}.bomb-compact .bomb-mini-icon{width:48px;height:40px;display:block}.bomb-mini-icon .cat-art{width:100%;height:100%}.bomb-compact .bomb-mini-outcome{margin-left:auto;color:#387a61;white-space:nowrap}.bomb-compact.exploded .bomb-mini-outcome{color:#a44c42}
+@keyframes cat-bomb-visible{0%,99%{opacity:1}100%{opacity:0}}
+@keyframes cat-bomb-wash{0%{opacity:0}18%{opacity:1}85%,100%{opacity:0}}
+@keyframes cat-bomb-flare{0%{opacity:0;scale:.25;rotate:-15deg}22%{opacity:.85;scale:1.1;rotate:3deg}65%,100%{opacity:0;scale:1.35;rotate:10deg}}
+@keyframes cat-bomb-icon{0%{scale:.25;rotate:-14deg;opacity:0}22%{scale:1.15;rotate:7deg;opacity:1}45%{scale:1;rotate:-3deg}80%{scale:1;rotate:0deg;opacity:1}100%{scale:.94;opacity:0}}
+@keyframes cat-bomb-ring{0%{scale:.2;opacity:0}12%{opacity:1}80%,100%{scale:2.8;opacity:0}}
+@keyframes cat-bomb-ring-second{0%,16%{scale:.35;opacity:0}26%{opacity:.9}100%{scale:2.5;opacity:0}}
+@keyframes cat-bomb-ember{0%,9%{opacity:0;transform:rotate(var(--ray)) translateY(0) scale(.3)}20%{opacity:1}82%,100%{opacity:0;transform:rotate(var(--ray)) translateY(calc(-1 * var(--reach))) scale(.45)}}
+@keyframes cat-bomb-shield{0%,32%{opacity:0;scale:.3;rotate:-15deg}55%,82%{opacity:1;scale:1;rotate:0deg}100%{opacity:0;scale:1}}
+@media(max-width:650px){.cat-bomb-burst{scale:.85}.cat-bomb-wash{inset:35px 12px 45px}.kitten-game>.bomb-event.bomb-compact{font-size:10px;gap:6px}}
+.cat-game-finished .cat-own-hand-zone .fan-card{pointer-events:none}
+
+
+
+
+
+

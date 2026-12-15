@@ -1,0 +1,6 @@
+/* Fit the complete active network instead of making it a pannable canvas. */
+.pg-map-scroll{overflow:visible;max-height:none;background:#f0f4ef;padding:8px;border-radius:8px}
+.pg-map{display:block;width:100%;min-width:0;height:clamp(570px,88vh,740px);max-width:100%}
+.pg-map-detail{min-height:40px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-top:10px;font-size:14px;color:#536d60}
+.pg-map-detail strong{color:#1c3d35;font-size:16px}
+@media(max-width:760px){.pg-map-scroll{padding:2px;max-height:none}.pg-map{height:clamp(430px,74vh,650px)}}

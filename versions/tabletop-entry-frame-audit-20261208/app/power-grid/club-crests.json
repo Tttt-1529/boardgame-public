@@ -1,0 +1,348 @@
+{
+  "germany": {
+    "DO": {
+      "name": "多特蒙德",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000007.svg"
+    },
+    "MN": {
+      "name": "拜仁慕尼黑",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-00000G.svg"
+    },
+    "HA": {
+      "name": "汉堡",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-00000C.svg"
+    },
+    "BR": {
+      "name": "云达不来梅",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-00000E.svg"
+    },
+    "BE": {
+      "name": "柏林联合",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-00000V.svg"
+    },
+    "KO": {
+      "name": "科隆",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000008.svg"
+    },
+    "LE": {
+      "name": "RB 莱比锡",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000017.svg"
+    },
+    "ST": {
+      "name": "斯图加特",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-00000D.svg"
+    },
+    "FB": {
+      "name": "弗赖堡",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-00000A.svg"
+    },
+    "FR": {
+      "name": "法兰克福",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-00000F.svg"
+    },
+    "AU": {
+      "name": "奥格斯堡",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000010.svg"
+    },
+    "HN": {
+      "name": "汉诺威 96",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000001.svg"
+    },
+    "NU": {
+      "name": "纽伦堡",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000005.svg"
+    },
+    "DR": {
+      "name": "德累斯顿迪纳摩",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-00000N.svg"
+    },
+    "KI": {
+      "name": "荷尔斯泰因基尔",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000N5P.svg"
+    },
+    "MD": {
+      "name": "马格德堡",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000N5D.svg"
+    },
+    "OS": {
+      "name": "奥斯纳布吕克",
+      "source": "https://www.bundesliga.com/assets/clublogo/DFL-CLU-000014.svg"
+    },
+    "SA": {
+      "name": "萨尔布吕肯",
+      "source": "https://assets.dfb.de/uploads/000/018/222/original_saarbruecken.jpg?1493059538"
+    },
+    "MU": {
+      "name": "普鲁士明斯特",
+      "source": "https://assets.dfb.de/uploads/000/323/551/original_Preussen_Muenster.jpg?1756903050"
+    },
+    "ES": {
+      "name": "红白埃森",
+      "source": "https://assets.dfb.de/uploads/000/018/110/original_Rot-Weiss-Essen.jpg?1493059502"
+    },
+    "WU": {
+      "name": "维尔茨堡踢球者",
+      "source": "https://assets.dfb.de/uploads/000/229/379/original_54966-logo_wuerzburger_kickers_ro.jpg?1602679392"
+    },
+    "MA": {
+      "name": "曼海姆瓦尔德霍夫",
+      "source": "https://assets.dfb.de/uploads/000/226/162/original_Waldhof_Mannheim.jpg?1598610609"
+    },
+    "RO": {
+      "name": "汉莎罗斯托克",
+      "source": "https://assets.dfb.de/uploads/000/321/597/original_FC_Hansa_Rostock_500x500.jpg?1750666400"
+    },
+    "AA": {
+      "name": "亚琛",
+      "source": "https://assets.dfb.de/uploads/000/018/106/original_aachen.jpg?1493059500"
+    },
+    "DD": {
+      "name": "杜塞尔多夫福图纳",
+      "source": "https://assets.dfb.de/uploads/000/018/147/original_Fortuna_Duesseldorf.jpg?1493059512"
+    },
+    "DU": {
+      "name": "杜伊斯堡",
+      "source": "https://assets.dfb.de/uploads/000/300/936/original_MSV_Duisburg_500x500_2024.jpg?1712667217"
+    },
+    "RE": {
+      "name": "雅恩雷根斯堡",
+      "source": "https://assets.dfb.de/uploads/000/018/163/original_Jahn_Regensburg.jpg?1493059518"
+    },
+    "WI": {
+      "name": "韦恩威斯巴登",
+      "source": "https://assets.dfb.de/uploads/000/018/173/original_Wehen_Wiesbaden.jpg?1493059521"
+    },
+    "FU": {
+      "name": "富尔达巴洛克城",
+      "source": "https://assets.dfb.de/uploads/000/263/745/original_SG_Barockstadt_Fulda-Lehnerz.jpg?1656428341"
+    },
+    "ER": {
+      "name": "红白埃尔福特",
+      "source": "https://assets.dfb.de/uploads/000/018/167/original_RW_Erfurt.jpg?1493059519"
+    },
+    "LU": {
+      "name": "吕贝克 VfB",
+      "source": "https://assets.dfb.de/uploads/000/019/148/original_500px-VfB_Luebeck.jpg?1493062042"
+    },
+    "HL": {
+      "name": "哈雷斯彻 FC",
+      "source": "https://assets.dfb.de/uploads/000/018/160/original_Hallescher_FC.jpg?1493059516"
+    },
+    "FL": {
+      "name": "弗伦斯堡魏歇",
+      "source": "https://assets.dfb.de/uploads/000/142/353/original_SC_Weiche_Flensburg.jpg?1499951682"
+    },
+    "TR": {
+      "name": "特里尔和谐",
+      "source": "https://assets.dfb.de/uploads/000/018/198/original_Eintracht_Trier.jpg?1493059530"
+    }
+  },
+  "china": {
+    "BJ": {
+      "name": "北京国安",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/2052.png"
+    },
+    "CD": {
+      "name": "成都蓉城",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/21355.png"
+    },
+    "CQ": {
+      "name": "重庆铜梁龙",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/131704.png"
+    },
+    "DL": {
+      "name": "大连英博",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/22537.png"
+    },
+    "ZZ": {
+      "name": "河南队",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/8240.png"
+    },
+    "SY": {
+      "name": "辽宁铁人",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/131705.png"
+    },
+    "QD": {
+      "name": "青岛海牛",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/21910.png"
+    },
+    "JN": {
+      "name": "山东泰山",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/7521.png"
+    },
+    "SH": {
+      "name": "上海申花",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/977.png"
+    },
+    "SZ": {
+      "name": "深圳新鹏城",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/22199.png"
+    },
+    "TJ": {
+      "name": "天津津门虎",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/8239.png"
+    },
+    "WH": {
+      "name": "武汉三镇",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/21506.png"
+    }
+  },
+  "north-america": {
+    "SEA": {
+      "name": "西雅图海鹰",
+      "source": "https://a.espncdn.com/i/teamlogos/nfl/500/sea.png"
+    },
+    "PDX": {
+      "name": "波特兰开拓者",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/por.png"
+    },
+    "SAC": {
+      "name": "萨克拉门托国王",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/sac.png"
+    },
+    "SFO": {
+      "name": "金州勇士",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/gs.png"
+    },
+    "LAX": {
+      "name": "洛杉矶湖人",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/lal.png"
+    },
+    "SAN": {
+      "name": "圣迭戈 FC",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/22529.png"
+    },
+    "SLC": {
+      "name": "犹他爵士",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/utah.png"
+    },
+    "LAS": {
+      "name": "拉斯维加斯金骑士",
+      "source": "https://a.espncdn.com/i/teamlogos/nhl/500/vgk.png"
+    },
+    "PHX": {
+      "name": "菲尼克斯太阳",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/phx.png"
+    },
+    "DEN": {
+      "name": "丹佛掘金",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/den.png"
+    },
+    "KCY": {
+      "name": "堪萨斯城酋长",
+      "source": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png"
+    },
+    "OKC": {
+      "name": "俄克拉荷马城雷霆",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/okc.png"
+    },
+    "DAL": {
+      "name": "达拉斯独行侠",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/dal.png"
+    },
+    "MSP": {
+      "name": "明尼苏达森林狼",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/min.png"
+    },
+    "MKE": {
+      "name": "密尔沃基雄鹿",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/mil.png"
+    },
+    "CHI": {
+      "name": "芝加哥公牛",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/chi.png"
+    },
+    "DET": {
+      "name": "底特律活塞",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/det.png"
+    },
+    "CLE": {
+      "name": "克利夫兰骑士",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/cle.png"
+    },
+    "IND": {
+      "name": "印第安纳步行者",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/ind.png"
+    },
+    "STL": {
+      "name": "圣路易斯城 SC",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/21812.png"
+    },
+    "TOR": {
+      "name": "多伦多猛龙",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/tor.png"
+    },
+    "BUF": {
+      "name": "布法罗比尔",
+      "source": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png"
+    },
+    "PIT": {
+      "name": "匹兹堡钢人",
+      "source": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png"
+    },
+    "NYC": {
+      "name": "纽约尼克斯",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png"
+    },
+    "BOS": {
+      "name": "波士顿凯尔特人",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/bos.png"
+    },
+    "PHL": {
+      "name": "费城 76 人",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png"
+    },
+    "WDC": {
+      "name": "华盛顿奇才",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/wsh.png"
+    },
+    "BNA": {
+      "name": "纳什维尔 SC",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/18986.png"
+    },
+    "ATL": {
+      "name": "亚特兰大老鹰",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png"
+    },
+    "CLT": {
+      "name": "夏洛特黄蜂",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/cha.png"
+    },
+    "JAX": {
+      "name": "杰克逊维尔美洲虎",
+      "source": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png"
+    },
+    "MCO": {
+      "name": "奥兰多魔术",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/orl.png"
+    },
+    "MIA": {
+      "name": "迈阿密热火",
+      "source": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png"
+    },
+    "COS": {
+      "name": "科罗拉多泉急转弯",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/17830.png"
+    },
+    "ABQ": {
+      "name": "新墨西哥联",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/19408.png"
+    },
+    "GEG": {
+      "name": "斯波坎印第安人",
+      "source": "https://www.mlbstatic.com/team-logos/486.svg"
+    },
+    "OMA": {
+      "name": "奥马哈追风者",
+      "source": "https://www.mlbstatic.com/team-logos/541.svg"
+    },
+    "ICT": {
+      "name": "威奇塔风涌",
+      "source": "https://www.mlbstatic.com/team-logos/3898.svg"
+    },
+    "RIC": {
+      "name": "里士满飞鼠",
+      "source": "https://www.mlbstatic.com/team-logos/3410.svg"
+    }
+  }
+}

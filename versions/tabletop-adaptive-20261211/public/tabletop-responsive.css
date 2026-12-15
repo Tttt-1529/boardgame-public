@@ -1,0 +1,475 @@
+/* Keep each surface on the same centerline as its navigation. The table itself may have a different useful width. */
+:root body .social-table .social-table-layout.social-waiting-layout {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+}
+:root body .social-waiting-layout > .social-center {
+  padding-inline: 0;
+}
+
+@media (min-width: 1600px) {
+  body {
+    --site-frame: 1900px;
+    --frame-gutter: clamp(30px, 4vw, 110px);
+  }
+  body:has(.modern-game-lobby) {
+    --site-frame: 2240px;
+  }
+  body:has(.social-table-layout:not(.social-waiting-layout), .th-play-area, .it-board, .eu-layout, .mj-layout, .game-main) {
+    --site-frame: 1820px;
+  }
+  body:has(.fcm-living-map) {
+    --site-frame: clamp(1380px, calc(92svh + 560px), 1780px);
+  }
+  body:has(.waiting-room:not([hidden] *)) {
+    --site-frame: 1760px;
+  }
+  :root body > .site-menu {
+    padding-inline: max(var(--frame-gutter), calc((100% - var(--site-frame)) / 2));
+  }
+  :root body .room-hub-toolbar {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    max-width: none;
+  }
+  :root body > .shared-room-voice {
+    inset-inline-end: max(var(--frame-gutter), calc((100% - var(--site-frame)) / 2 + 12px));
+  }
+
+  :root body .waiting-room {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    padding: 14px 0 36px;
+  }
+  :root body :is(main#app, .th-page.th-club, .eu-page, .mj-page):has(.waiting-room:not([hidden] *)) {
+    box-sizing: border-box;
+    max-width: none;
+    padding-inline: 0;
+  }
+  :root body .waiting-room .waiting-hero {
+    min-height: clamp(172px, 18vh, 210px);
+  }
+  :root body .waiting-room .waiting-seats:has(> li:nth-child(10)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  :root body .waiting-room .waiting-seats:has(> li:nth-child(12)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  :root body .waiting-room .waiting-options .social-lobby .role-pills {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :root body .waiting-room .waiting-body {
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 420px);
+    gap: 16px;
+  }
+  :root body .waiting-body:has(>.audience-chat) {
+    grid-template-areas: "seats options" "chat options";
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  :root body .waiting-body > .audience-chat {
+    width: min(100%, 540px);
+    box-sizing: border-box;
+    justify-self: start;
+  }
+
+  /* Strategy games benefit from a larger board and short, fixed-width side rails. */
+  :root body .pg-studio .pg-workspace:not([data-build-map=open]),
+  :root body .game-shell .workspace:not([data-waiting-workspace]) {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    max-width: none;
+    padding-inline: 0;
+  }
+  :root body :is(.seat-overview, .fcm-order-strip) {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    box-sizing: border-box;
+    margin-inline: auto;
+  }
+  :root body .pg-studio .pg-market .pg-plant-art {
+    height: clamp(88px, 6.8vh, 112px);
+  }
+
+  :root body .social-table .social-table-layout:not(.social-waiting-layout) {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    max-width: none;
+    grid-template-columns: minmax(220px, 258px) minmax(0, 1fr) minmax(220px, 258px);
+    gap: clamp(30px, 3vw, 66px);
+  }
+  :root body .social-table :is(.social-hero, .social-bottom, .social-personal-tools, .social-control-dock) {
+    max-width: var(--site-frame);
+  }
+
+  :root body :is(.th-page.th-club:not(:has(.waiting-room)), .it-page:has(.it-board), .eu-page:has(.eu-layout), .mj-page:has(.mj-layout)) {
+    max-width: var(--site-frame);
+  }
+  :root body .th-club .th-play-area {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 350px);
+  }
+  :root body .eu-page .eu-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 315px);
+  }
+
+  /* Native pages and their embedded tables use the same visual gutters. */
+  :root body:has(>.bar) > main:has(>.arena):not(:has(.waiting-room:not([hidden] *), [data-entry-panel])),
+  :root body #app:has(>.table .game-grid) > .table,
+  :root body #app:has(.layout > .game-main),
+  :root body:has(#app .game-main) > .topbar,
+  :root body #app.game-app:has(.atelier-workspace),
+  :root body #app:has(.kitten-game),
+  :root body #app.kitten-game {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    box-sizing: border-box;
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+  :root body:has(>.bar) > .bar {
+    padding-inline: max(var(--frame-gutter), calc((100% - var(--site-frame)) / 2));
+  }
+  :root body:has(>.bar) .arena .stage {
+    height: clamp(500px, 58vh, 690px);
+  }
+}
+
+/* Arena badges must fit the stage column even when a draft panel is beside it. */
+@media (max-width: 1150px) {
+  :root body .arena .races {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  :root body .arena .race {
+    min-width: 0;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 700px) {
+  :root body .waiting-body {
+    min-width: 0;
+  }
+  :root .audience-playing:has(> .table-voice-inline) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+  }
+  :root .audience-playing > .table-voice-inline {
+    display: block;
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    order: -1;
+    max-width: 100%;
+  }
+  :root .table-voice-inline .room-voice-controls {
+    padding: 2px;
+    box-shadow: none;
+  }
+  :root .table-voice-inline .room-voice-button {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+  }
+}
+
+/* A fullscreen construction view has two rows: the map, then the build controls. */
+:root body .pg-studio .pg-workspace[data-build-map=open] :is(.audience-panel, .audience-chat) {
+  display: none;
+}
+
+/* Keep the lobby, its navigation, and its library on the same centerline. */
+body:has(.modern-game-lobby) {
+  --lobby-width: clamp(1800px, 58vw, 2160px);
+  --lobby-gutter: clamp(14px, 4vw, 100px);
+}
+
+:root body:has(.modern-game-lobby) > .site-menu {
+  padding-inline: max(var(--lobby-gutter), calc((100% - var(--lobby-width)) / 2));
+}
+
+:root body .modern-game-lobby {
+  width: min(calc(100% - 2 * var(--lobby-gutter)), var(--lobby-width));
+  padding: clamp(12px, 2.3vw, 38px) 0 56px;
+}
+
+:root body .modern-game-lobby .lobby-headline {
+  min-height: clamp(230px, 25vw, 310px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  justify-items: start;
+  align-content: center;
+  gap: 12px;
+  padding: 18px 0;
+  margin-bottom: clamp(16px, 2.6vw, 38px);
+}
+
+:root body .modern-game-lobby .lobby-headline h1 {
+  font-size: clamp(34px, 3.5vw, 60px);
+  text-wrap: balance;
+}
+
+:root body .modern-game-lobby .library-section {
+  width: 100%;
+}
+
+:root body .modern-game-lobby .library-tools {
+  justify-content: space-between;
+}
+
+:root body .modern-game-lobby .library-grid {
+  gap: clamp(10px, 1.15vw, 21px);
+}
+
+:root body .lobby-story-canvas {
+  background: linear-gradient(160deg, #f9f7ef, #f1ecdf 54%, #f7f4ea);
+}
+
+:root body .lobby-story-canvas::before {
+  left: auto;
+  right: max(3%, calc((100% - var(--lobby-width)) / 2 - 80px));
+  height: clamp(330px, 29vw, 488px);
+  width: min(62vw, 1120px);
+  translate: none;
+  aspect-ratio: auto;
+  background: url("/site-design-v1/lobby-story-canvas.webp") right 0 top 11% / 100% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 27%, #000 91%, transparent),
+    linear-gradient(#000 63%, transparent);
+  mask-composite: intersect;
+}
+
+@media (min-width: 1280px) {
+  :root:not([data-board-density=compact]) body .modern-game-lobby .library-grid:has(> a:nth-child(3):last-child) .library-card {
+    display: grid;
+    grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  :root:not([data-board-density=compact]) body .modern-game-lobby .library-grid:has(> a:nth-child(2):last-child) .library-card {
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  }
+
+  :root:not([data-board-density=compact]) body .modern-game-lobby .library-grid:has(> a:nth-child(3):last-child) .library-card-content,
+  :root:not([data-board-density=compact]) body .modern-game-lobby .library-grid:has(> a:nth-child(2):last-child) .library-card-content {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 720px) {
+  :root body:has(.modern-game-lobby) > .site-menu {
+    padding-inline: 12px;
+  }
+
+  :root body .modern-game-lobby .lobby-headline {
+    min-height: clamp(205px, 54vw, 250px);
+    margin-bottom: 15px;
+    padding-block: 12px;
+  }
+
+  :root body .modern-game-lobby .lobby-headline h1 {
+    font-size: clamp(26px, 7.2vw, 37px);
+  }
+
+  :root body .modern-game-lobby .library-tools {
+    justify-content: flex-start;
+  }
+
+  :root body .lobby-story-canvas::before {
+    inset-inline: auto 0;
+    width: min(61vw, 335px);
+    height: 320px;
+    background: url("/site-design-v1/lobby-story-canvas-mobile.webp") right 0 top 6% / 100% auto no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 48%),
+      linear-gradient(#000 63%, transparent);
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  :root body .modern-game-lobby {
+    padding-top: 8px;
+  }
+
+  :root body .modern-game-lobby .lobby-headline {
+    min-height: 170px;
+    margin-bottom: 10px;
+  }
+
+  :root body .lobby-story-canvas::before {
+    height: 260px;
+  }
+}
+
+/* Key controls stay readable with the room arranged in one column. */
+@media (max-width: 900px) {
+  :root body .waiting-body,
+  :root body .waiting-body:has(> .audience-chat) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  :root body .waiting-body:has(> .audience-chat) {
+    grid-template-areas: "seats" "options" "chat";
+  }
+
+  :root body .waiting-room .waiting-hero {
+    min-height: clamp(116px, 19vw, 164px);
+  }
+
+  :root body .waiting-room .waiting-options .social-lobby .role-pills {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  :root body .waiting-room .waiting-table,
+  :root body .waiting-room .waiting-options {
+    padding: 12px;
+  }
+
+  :root body .waiting-room .waiting-seats:has(> li:nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :root body .waiting-room .waiting-seat {
+    padding: 6px 4px;
+    min-height: 78px;
+  }
+}
+
+/* Each loader keeps its own illustration and title within the available height. */
+:root body :is(.asset-entry, .social-entry-loading, .draft-loading[open]) {
+  box-sizing: border-box;
+  padding-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  padding-bottom: max(clamp(24px, 8svh, 85px), env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+:root body :is(.asset-entry, .social-entry-loading, .draft-loading) :is(.loading-wordmark-art, .athlete-title-art, h1 > img) {
+  max-width: 100%;
+  max-height: min(22svh, 160px);
+  object-fit: contain;
+}
+
+@media (max-height: 540px) {
+  :root body :is(.asset-entry, .social-entry-loading, .draft-loading[open]) {
+    padding-top: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  :root body :is(.asset-entry, .social-entry-loading, .draft-loading) :is(h1, h2) {
+    margin-bottom: 8px;
+  }
+}
+
+/* Fit the announcement across the table row when it is inserted in a grid. */
+:root body .game-awards {
+  grid-column: 1 / -1;
+}
+
+/* The reward, dismiss control and next action remain reachable on narrow tables. */
+:root body :is(.game-awards, .room-replay-center) {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  :root body .game-awards {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  :root body .game-awards .game-awards-emblem {
+    flex: 0 0 34px;
+  }
+
+  :root body .game-awards .game-awards-content {
+    min-width: 0;
+  }
+
+  :root body .game-awards .game-awards-dismiss {
+    flex: 0 0 auto;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  :root body .room-replay-center {
+    flex-wrap: wrap;
+  }
+
+  :root body #finish .result {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Keep the chat card inside the narrow poker rail as it mounts with the table. */
+@media (max-width: 700px) {
+  :root body .th-page.th-club,
+  :root body .th-club .th-play-area {
+    min-width: 0;
+  }
+
+  :root body .th-club .th-play-area {
+    overflow-x: clip;
+  }
+
+  :root body .th-club .audience-playing .table-chat {
+    position: static;
+  }
+
+  :root body .th-club .audience-playing .table-chat:not([open]) > .audience-chat {
+    display: none;
+  }
+
+  :root body .th-club .audience-playing .table-chat[open] > .audience-chat {
+    position: absolute;
+    inset-inline: auto 0;
+    top: 100%;
+    width: min(290px, calc(100vw - 36px));
+  }
+
+  :root body .th-club .audience-playing .audience-chat-form {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+/* After the last race, show the podium and next match above the folded table. */
+@media (max-width: 760px) {
+  :root body[data-phase=finished]:has(> .bar) > main:has(#finish:not([hidden])) > aside {
+    order: -1;
+  }
+
+  :root body[data-phase=finished] .arena > .audience-panel {
+    order: 5;
+  }
+
+  :root body[data-phase=finished] #finish .result {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 4px 8px;
+    padding: 4px 10px 10px 0;
+    text-align: start;
+  }
+
+  :root body[data-phase=finished] #finish .result[data-compact] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root body[data-phase=finished] #finish .result .cup {
+    grid-row: 1 / span 2;
+    font-size: 32px;
+  }
+
+  :root body[data-phase=finished] #finish .result :is(h2, p) {
+    margin: 0;
+  }
+
+  :root body[data-phase=finished] #finish .result h2 {
+    max-width: calc(100% - 28px);
+    font-size: 19px;
+  }
+
+  :root body[data-phase=finished] #finish .sports-next-game {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}

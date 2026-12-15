@@ -1,0 +1,57 @@
+{
+  "at": "2026-10-26T10:32:06.223Z",
+  "kind": "manual-approved-policy-site-update",
+  "fcm": {
+    "generation": 12,
+    "alreadyPublishedVersion": 66,
+    "offlineQualified": true,
+    "websiteTimingQualified": false,
+    "trial": true
+  },
+  "powerGrid": {
+    "generation": 3,
+    "offlineQualified": true,
+    "receipt": "power-grid3-qualified-completion-20261019.json",
+    "sourceHash": "29aefa35d68adf82fe1a8c197335f02dfc36098e074b530982fb0a4199853612",
+    "sourceCodeIdenticalAfterLineEndingNormalization": true,
+    "serverOnlyProfileSelection": true,
+    "websiteTimingQualified": false
+  },
+  "splendor": {
+    "generation": 3,
+    "offlineBaseQualified": true,
+    "profile": {
+      "id": "belief-one",
+      "samples": 1,
+      "cycles": 1,
+      "engine": 2.4
+    },
+    "sourceHash": "264b2f13cc27669e91e1a4b358e06646268b3eba70a0bfcfcb14f4d459e8c3f7",
+    "receipt": "splendor3-training-completion-20261024.json",
+    "rulesBytesIdentical": true,
+    "policyFiles": {
+      "trained-plan3.mjs": {
+        "originalSHA256": "983ae23497ee3c1aa09e80e03aabe5d0e6d1987e560d0fb01346feeff7bd2532",
+        "siteSHA256": "a9d6b92158f79557dd6b563610809c9a317f12d883aa3f4b9f98edf1273edfa2",
+        "onlyImportPathsChanged": true
+      },
+      "trained-base3.mjs": {
+        "originalSHA256": "24309dd10126a01efa89ee54db089f08c82327744a9f26ff41c9defc6649d211",
+        "siteSHA256": "da31cb10a0d53c623c96ac56f25427b20485b72d96130a08cb4f6631c0860e9f",
+        "onlyImportPathsChanged": true
+      }
+    },
+    "newRoomsAndLocalChoiceOnly": true,
+    "websiteTimingQualified": false
+  },
+  "holdem": {
+    "newQualifiedCandidateAvailable": false,
+    "unqualified27NotIncluded": true
+  },
+  "angryCat": {
+    "rulesIncomplete": true,
+    "noGuessedGameAdded": true
+  },
+  "onlineDatabaseRoomsSavesAccessed": false,
+  "activeTrainingSourceModified": false
+}

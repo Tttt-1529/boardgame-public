@@ -1,0 +1,3 @@
+export const QUALIFIED_GRID_GENERATION=3;
+export const profiles=Object.freeze({"2":{"completeTargets":true,"auctionDiscipline":true,"progressWeight":8,"endgameAfterstate":true},"3":{"completeTargets":true,"auctionDiscipline":true,"progressWeight":8,"endgameAfterstate":true},"4":{"completeTargets":true,"auctionDiscipline":true,"progressWeight":8,"endgameAfterstate":true},"5":{"completeTargets":true,"auctionDiscipline":true,"progressWeight":8,"endgameAfterstate":true},"6":{"completeTargets":true,"auctionDiscipline":true,"progressWeight":8,"endgameAfterstate":true}});
+export const qualifiedGridOptions=(game,level)=>level==='professional'?{profile:profiles[game.players.length],valueModel:null}:{};

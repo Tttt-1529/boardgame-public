@@ -1,0 +1,2 @@
+// Only the public, sanitised phase determines the table-wide lighting.
+export function sceneMood(kind,g){if(!g)return'lobby';if(kind==='werewolf')return g.phase==='night'||g.phase.startsWith('night-')?'night':'day';if(kind==='cheese-thief')return ['night','cheese-dark','cheese-settle','cheese-shut','cheese-recruit','cheese-chat','cheese-partners-shut'].includes(g.phase)?'night':'day';if(kind==='werewords')return g.nightCue?.step==='dawn'?'day':g.phase==='night'||g.phase.startsWith('night-')||g.phase==='word-reveal'?'night':'day';return'day';}

@@ -1,0 +1,49 @@
+@import url("/tabletop-responsive.css");
+/* Older compiled power-grid pages still render the former development notice. */
+div.pg-notice,[data-room-omit],.game-history,.social-bottom:has(.social-log),.social-log,.race-log,#log-panel.log-panel,#feedback{display:none!important}
+html .audience-panel.audience-playing{
+ position:relative;z-index:3;justify-content:end;align-self:end;justify-self:end;
+ margin:8px clamp(6px,1.4vw,18px) 12px auto;
+}
+.audience-panel.audience-playing[data-table-dock=athletics]{margin-right:clamp(12px,4vw,48px)}
+.audience-panel.audience-playing[data-table-dock=voice]{margin-right:clamp(10px,4vw,54px)}
+.audience-panel.audience-playing[data-table-dock=gems]{margin-right:clamp(10px,3vw,28px)}
+.cat-table-tools>.audience-panel.audience-playing[data-table-dock=cats]{margin:0}
+.audience-playing[data-table-dock=board]{grid-column:1/-1}
+.audience-playing .audience-roster summary{min-height:30px;box-sizing:border-box}
+.audience-playing .table-chat>.audience-chat{width:min(330px,calc(100vw - 120px))}
+
+/* The game has committed to play. Never show a fallback waiting surface
+   while its native lobby container is emptied or the table is mounted. */
+html[data-room-table-phase=playing] :is(
+ .social-lobby:not(.waiting-room *),
+ .pg-waiting:not(.waiting-room *),
+ .th-lobby-start:not(.waiting-room *),
+ #lobby:not(:has(.waiting-room)),
+ #sports-room-lobby:not(:has(.waiting-room)),
+ .room-lobby:not(:has(.waiting-room)):not(.waiting-room *)
+){display:none!important}
+
+/* Empty places, ready players and bots occupy the same row height. */
+:root body .waiting-seats {
+ --waiting-row-height: 156px;
+ grid-auto-rows: var(--waiting-row-height);
+ overflow-anchor: none;
+}
+:root body .waiting-seats > .waiting-seat {
+ min-height: 0;
+ gap: 4px;
+ padding: 6px 5px;
+}
+.waiting-seats .waiting-seat-copy > small {
+ display: block;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+}
+@media(max-width:780px){
+ :root body .waiting-seats {--waiting-row-height: 136px}
+ :root body .waiting-seats .waiting-avatar {width:32px;height:32px}
+ :root body .waiting-seats .waiting-seat-identity {gap:3px}
+ :root body .waiting-seats .waiting-seat-copy {line-height:1.22}
+}

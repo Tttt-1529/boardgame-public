@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18221f">
+<title>登录桌游大全</title>
+<link rel="stylesheet" href="/player-login.css">
+</head>
+<body>
+<main>
+<h1>登录桌游大全</h1>
+<form>
+<label for="player-name">用户名</label>
+<input id="player-name" name="name" autocomplete="username" maxlength="24" required autofocus>
+<p id="status" role="status"></p>
+<button type="submit">进入</button>
+</form>
+</main>
+<script type="module" src="/player-login.mjs"></script>
+</body>
+</html>

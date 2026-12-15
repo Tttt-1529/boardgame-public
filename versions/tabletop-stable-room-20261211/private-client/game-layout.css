@@ -1,0 +1,4 @@
+
+.game-history{clear:both;width:100%;margin:20px 0 0;padding:12px 16px;border:1px solid #d5ddd5;border-radius:12px;background:#fafbf7}.game-history>summary{cursor:pointer;font-size:13px;font-weight:600}.game-history:not([open])>div{display:none}.game-history>div{max-height:240px;overflow:auto}.th-log.game-history{height:auto;min-height:0}.th-log.game-history p{font-size:12px}
+
+.fcm-bottom-history{grid-column:1/-1;order:99}.fcm-bottom-history .log{max-height:240px}.game-shell:has(.room-membership[data-away=true]) .control-panel button{pointer-events:none;opacity:.6}

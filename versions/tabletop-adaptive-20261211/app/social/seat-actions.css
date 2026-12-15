@@ -1,0 +1,14 @@
+.social-table .seat-action-badge{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:22px;min-height:22px}
+.seat-action-badge svg{width:15px;height:15px;display:block}
+.seat-badge-poison,.seat-badge-target{border-radius:7px;border:1px solid;padding:2px 3px}
+.seat-badge-poison{background:#49245f;color:#f0c7ff;border-color:#e9a4ff}
+.seat-badge-target{background:#163749;color:#cbf7ff;border-color:#6fbacb}
+.social-table .witch-heal-target .seat-face{outline:1px solid #87dfad;box-shadow:0 0 15px #57e39466}
+.social-table .witch-poison-target .seat-face{outline:1px solid #e0a5ff;box-shadow:0 0 15px #bf71f966}
+.witch-target-clock{position:absolute;inset:0;pointer-events:none}
+.social-table .witch-heal-target .witch-target-clock .clock-progress{stroke:#78eea9}
+.social-table .witch-heal-target .witch-target-clock .clock-track{stroke:#438566}
+.social-table .witch-poison-target .witch-target-clock .clock-progress{stroke:#e4a3ff}
+.social-table .witch-poison-target .witch-target-clock .clock-track{stroke:#82628c}
+.social-table .witch-choice p{margin:0 0 8px}
+.social-table .witch-choice .action-window-time{margin-block:4px 0}

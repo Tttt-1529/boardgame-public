@@ -1,0 +1,46 @@
+/* Original paper-cut card treatment. Extra sheets are decorative, never duplicate controls. */
+.deck-zone{background:radial-gradient(ellipse at 45% 35%,#faf0da,#e9ddc7);border-color:#d6c3a7;box-shadow:inset 0 0 0 5px #ffffff55,inset 0 10px 35px #9d79530a}
+.cat-seat{box-shadow:0 3px 0 #e8dfd2}.cat-seat.active .seat-avatar{animation:cat-turn-in .55s ease both}
+.kitten-hand{gap:19px 16px;padding:5px 2px 10px}
+.kitten-card{isolation:isolate;padding:0 8px 9px 0;border:0;background:none;box-shadow:none;border-radius:13px}
+.kitten-card:hover{box-shadow:none;z-index:3}
+.kitten-card-face{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;min-width:0;padding:13px;border:1px solid #d6c8b9;border-top:5px solid var(--accent);border-radius:13px;background:linear-gradient(155deg,#fffef9,#fff8eb);box-shadow:0 4px 0 #e2d3c0,0 6px 13px #8562450b;overflow:hidden}
+.kitten-card-face::before{content:'';position:absolute;inset:7px;pointer-events:none;border:1px solid color-mix(in srgb,var(--accent) 14%,transparent);border-radius:7px}
+.kitten-card-face>*{position:relative}
+.kitten-card:hover .kitten-card-face{box-shadow:0 7px 18px #6b4d5320;border-color:var(--accent)}
+.kitten-card-face>h3{font-size:18px;letter-spacing:.01em;margin:9px 0 3px}
+.kitten-card-face>.cat-art{height:120px;max-width:170px;align-self:center;filter:drop-shadow(0 4px 1px #5e39430a)}
+.kitten-card-face>p{font-size:11px;line-height:1.8;color:#806e67;min-height:60px;margin:7px 0 15px;flex:1}
+.stack-sheet{position:absolute;inset:8px 0 2px 9px;z-index:0;border:1px solid color-mix(in srgb,var(--accent) 55%,#b6a991);border-top:5px solid var(--accent);background:repeating-linear-gradient(40deg,#f6ead7,#f6ead7 5px,#f1e4ce 5px,#f1e4ce 6px);border-radius:13px;pointer-events:none;box-shadow:0 3px 0 #bcae9b;transform-origin:50% 80%}
+.sheet-second{transform:rotate(3deg) translate(1px,1px)}
+.sheet-third{inset:10px 1px 0 12px;transform:rotate(-3deg);z-index:-1}
+.has-stack .card-heading>span{background:var(--accent);color:#fffdf4;box-shadow:0 2px 0 #69504d20}
+.combo-buttons button{font-size:10px;min-height:35px;border-color:#cbb47b;background:#f5e9c8;color:#705429}
+.kitten-card.giving{border:0}.kitten-card.giving .kitten-card-face{border-bottom:3px solid #b8848f}
+.bomb-event{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;gap:20px;margin:0 0 17px;padding:14px 24px 14px 12px;border:2px solid #d98760;border-radius:17px;background:linear-gradient(110deg,#f9dec4,#fff3e0 65%);box-shadow:0 5px 0 #ead7bc;position:relative;overflow:hidden}
+.bomb-scene{position:relative;height:113px;display:grid;place-items:center}
+.bomb-scene>.cat-art{width:145px;height:110px;z-index:1}
+.blast-ring{position:absolute;width:93px;height:93px;border:2px dashed #d69253;border-radius:50%;background:#f1b76522}
+.defuse-stamp{position:absolute;bottom:-3px;left:50%;transform:translateX(-50%) rotate(-5deg);z-index:2;background:#3d7a60;color:#fffbea;font-size:10px;font-weight:750;padding:4px 7px;border-radius:5px;white-space:nowrap}
+.exploded .defuse-stamp{background:#a1433c}
+.bomb-event .eyebrow{font-size:9px;color:#a36336;letter-spacing:.07em}
+.bomb-event h2{font-size:25px;line-height:1.3;margin:7px 0 8px;color:#9f3e2f}
+.bomb-event p{font-size:13px;line-height:1.8;margin:0;color:#74503c}
+.bomb-event.exploded{border-color:#bf665b;background:linear-gradient(110deg,#f4cfc1,#fff0df 70%)}
+.blast-spark{position:absolute;display:block;width:8px;height:13px;background:#e7a840;border-radius:2px;opacity:0;top:45%;left:50%}
+.bomb-fresh{position:sticky;top:8px;z-index:25;animation:bomb-arrive .5s cubic-bezier(.2,.8,.3,1) both}
+.bomb-fresh .blast-ring{animation:bomb-ring 1s ease-out both}
+.bomb-fresh .bomb-scene>.cat-art{animation:bomb-pop .8s ease both}
+.bomb-fresh .one{--dx:-65px;--dy:-40px;animation:bomb-spark .9s ease-out both}
+.bomb-fresh .two{--dx:65px;--dy:-32px;animation:bomb-spark .9s .08s ease-out both}
+.bomb-fresh .three{--dx:45px;--dy:48px;animation:bomb-spark .9s .15s ease-out both}
+.bomb-fresh .defuse-stamp{animation:stamp-in .6s .25s both}
+.embedded .topbar{padding:7px 18px;justify-content:flex-end}.embedded .topbar>.brand,.embedded .topbar nav>a,.embedded .site-footer{display:none}
+.embedded #app.kitten-game{padding-bottom:150px!important}
+@keyframes cat-turn-in{from{transform:translateY(-5px) rotate(-8deg)}to{transform:none}}
+@keyframes bomb-arrive{from{opacity:.4;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes bomb-ring{from{transform:scale(.45);opacity:1}to{transform:scale(1.25);opacity:.25}}
+@keyframes bomb-pop{0%{transform:scale(.7) rotate(-12deg)}45%{transform:scale(1.1) rotate(7deg)}75%{transform:rotate(-3deg)}100%{transform:none}}
+@keyframes bomb-spark{from{opacity:1;transform:translate(0,0) rotate(0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(95deg)}}
+@keyframes stamp-in{from{opacity:0;scale:1.4}to{opacity:1;scale:1}}
+@media(max-width:600px){.kitten-game>.bomb-event{order:3}.bomb-event{grid-template-columns:90px minmax(0,1fr);gap:10px;padding:11px 13px 13px 5px;margin-bottom:14px}.bomb-scene{height:92px}.bomb-scene>.cat-art{width:105px;height:90px}.blast-ring{width:75px;height:75px}.bomb-event h2{font-size:21px}.bomb-event p{font-size:11px}.bomb-event .eyebrow{font-size:8px}.defuse-stamp{font-size:8px}.kitten-card-face{padding:10px}.kitten-card-face>h3{font-size:16px}.kitten-card-face>.cat-art{height:105px}.kitten-card-face>p{font-size:11px;min-height:65px}.kitten-hand{gap:17px 12px}.combo-buttons button{min-height:40px}.embedded .topbar{padding:5px 12px}.kitten-controls{box-shadow:0 -8px 24px #6e574312}}

@@ -1,0 +1,12 @@
+import '../app/table-presence.css';
+import '../public/room-hub-client.mjs';
+import '../app/game-layout.css';
+import React,{Suspense,lazy} from 'react';
+import {createRoot} from 'react-dom/client';
+import '../app/globals.css';import '../app/fcm.css';import '../app/lobby.css';import '../app/table-polish.css';
+import {PlayerProfile} from '../app/player-profile';import GamesNav from '../app/games-nav';import {ReplayEntry} from '../app/replay-entry';import SeatOverview from '../app/seat-overview';
+const modules=import.meta.glob('../app/**/page.tsx'),path=location.pathname.replace(/\/$/,'')||'/',social=['werewolf','avalon','cheese-thief','werewords'];
+const route=social.includes(path.slice(1))?()=>import('../app/social/page'):modules[path==='/'?'../app/page.tsx':`../app${path}/page.tsx`];
+if(path!=='/'&&path!=='/replay')document.documentElement.dataset.gameLayout='clean';
+const Page=route?lazy(route as any):()=> <main style={{padding:32}}><h1>没有这个页面</h1><a href="/">返回桌游大厅</a></main>;
+createRoot(document.getElementById('root')!).render(<PlayerProfile><GamesNav/>{!['/splendor','/exploding-kittens','/power-grid'].includes(path)&&<SeatOverview/>}<Suspense fallback={<p className="opening-table">正在打开牌桌…</p>}><Page/></Suspense></PlayerProfile>);

@@ -1,0 +1,41 @@
+@media (max-width: 1150px) {
+  .mj-layout { grid-template-columns: minmax(0, 1fr); }
+  .mj-table-wrap, .mj-side-panel { min-width: 0; }
+  .mj-table-stage { box-sizing: border-box; width: 100%; min-width: 0; }
+}
+
+@media (max-width: 680px) {
+  .mj-cinematic-stage { aspect-ratio: auto; }
+  .mj-cinematic-stage .mj-own-rack { width: calc(100% - 32px); bottom: 42px; }
+  .mj-cinematic-stage .mj-own-hand {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px 4px;
+    min-height: 105px;
+    width: 100%;
+    max-width: 330px;
+    justify-items: center;
+  }
+  .mj-cinematic-stage .mj-own-hand .mj-hand-slot { width: 100%; min-width: 0; }
+  .mj-cinematic-stage .mj-own-hand .mj-tile { width: 100%; height: 46px; }
+  .mj-cinematic-stage .mj-own-hand .mj-new-draw { margin-left: 0; border-color: #d8ba64; }
+  .mj-cinematic-stage .mj-own-hand .mj-draw-anchor {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(13%, 44px);
+  }
+  .mj-cinematic-stage .mj-draw-anchor > .mj-tile { left: 0; }
+  .mj-cinematic-stage .mj-own-hand .tile-selected { transform: translateY(-4px); }
+  .mj-cinematic-stage .mj-own-rack .mj-melds {
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 5px;
+  }
+  .mj-inside-controls { bottom: 207px; }
+  .mj-page-header { gap: 10px; }
+  .mj-page-header > div:first-child { min-width: 0; }
+  .mj-page-header > div + div { flex-shrink: 0; }
+}

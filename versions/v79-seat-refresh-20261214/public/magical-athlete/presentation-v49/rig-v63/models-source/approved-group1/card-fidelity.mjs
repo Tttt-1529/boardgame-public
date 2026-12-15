@@ -1,0 +1,29 @@
+import * as T from '../vendor/three.module.min.js';
+import {buildCreature as previous} from './creatures-v52.mjs';
+import {surface} from './surfaces.mjs';
+
+const find=(m,n)=>m.root.getObjectByName(n);
+function reshape(mesh,fn){if(!mesh?.isMesh)return;mesh.geometry=mesh.geometry.clone();const p=mesh.geometry.attributes.position;for(let i=0;i<p.count;i++){const v=new T.Vector3().fromBufferAttribute(p,i);fn(v);p.setXYZ(i,...v);}mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere();}
+function hats(m){for(const side of [-1,1]){const head=find(m,'猫头'+side);head.getObjectByName('小红帽')?.removeFromParent();const hat=new T.Group();hat.name='原卡紫色圆顶帽与黄帽带';hat.position.set(0,.265,-.02);head.add(hat);const crown=new T.Mesh(new T.SphereGeometry(1,48,28,0,Math.PI*2,0,Math.PI/2),surface('cloth','#8e3eaa'));crown.scale.set(.13,.105,.105);hat.add(crown);const brim=new T.Mesh(new T.SphereGeometry(1,40,24),surface('cloth','#8e3eaa'));brim.scale.set(.17,.018,.12);hat.add(brim);const band=new T.Mesh(new T.TorusGeometry(.128,.009,10,64),surface('cloth','#dfd71b'));band.rotation.x=Math.PI/2;band.scale.y=.82;band.position.y=.026;hat.add(band);for(const sign of [-1,1]){const s=new T.Shape();s.moveTo(sign*.025,1.12);s.lineTo(sign*.23,1.18);s.lineTo(sign*.15,.99);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.025,bevelEnabled:true,bevelSegments:2,bevelSize:.005,bevelThickness:.005});const collar=new T.Mesh(g,surface('cloth','#fffef9'));collar.name='与卡面对应的白色衬衫尖领';collar.position.z=.26;head.parent.add(collar);}}}
+function morphCheerLegs(m){const legMeshes=[];m.root.traverse(o=>{if(o.isMesh&&/^短腿/.test(o.name))legMeshes.push(o);});for(const [legIndex,o]of legMeshes.entries()){o.name='短腿卡面形变_'+legIndex;o.geometry=o.geometry.clone();o.updateMatrix();const inv=o.matrix.clone().invert(),p=o.geometry.attributes.position,card=p.clone();for(let i=0;i<p.count;i++){const q=new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrix),t=T.MathUtils.clamp((.62-q.y)/.34,0,1),side=q.x<0?-1:1;q.x+=side*.32*t;q.y+=.58*t;q.applyMatrix4(inv);card.setXYZ(i,...q);}o.geometry.morphAttributes.position=[card];o.updateMorphTargets();}return legMeshes;}
+export const FIDELITY_NOTES={
+ alchemist:'兜帽向左下垂、鼻端侧向、胡须分叉和锅口画幅；1/2仍保留实体骰子。',
+ baba:'房屋轻微倾斜、抬足姿态及屋顶/足部画幅；侧背门窗与完整鸟腿保持。',
+ banana:'放宽弯曲果体、缩小突出鼻端，使面部回到蕉体轮廓；展开果皮与黑蒂保持连接。',
+ blimp:'气囊改为原卡灰色，校准横向气囊与尾云的画幅和重心。',
+ centaur:'恢复卡面后肢抬起的动作，增加胸腹饱满度、调整鬃尾比例与长鼻侧影。',
+ cheerleader:'鞋子改为上踢的卡面姿态，短腿随姿态连续变形；缩短花球丝带外缘。',
+ coach:'缩小上下颌间距、调整长吻和帽冠视角，并校准头部与号筒的画幅。',
+ copycat:'纠正紫帽黄带与白尖领；头部变高、胸背增宽、双猫贴靠、双眼彼此对望。',
+};
+export function buildFidelity(id){const m=previous(id,9);m.applyPose('natural');const originalPose=m.pose,changes=[];let legMorphs=[];
+ if(m.kind==='alchemist'){const head=find(m,'头颅');head.rotation.y=-.38;const hood=find(m,'有完整后脑和厚度的绿兜帽');reshape(hood,p=>{const t=T.MathUtils.smoothstep(p.y,.16,.55);p.x-=.19*t;p.y-=.035*t;});const nose=find(m,'粉色长鼻');if(nose)nose.scale.set(.12,.078,.19);changes.push('低垂兜帽轮廓、侧向长鼻');}
+ if(m.kind==='baba'){const hip=find(m,'屋底骨盆');hip.rotation.z=.14;const raised=find(m,'左鸟髋'),knee=find(m,'左鸟膝');for(const o of raised.children)if(o.isMesh&&o.name==='有肌腱的鸟腿')reshape(o,p=>{p.y*=1.50;});knee.position.y*=1.50;raised.rotation.x=-.65;knee.rotation.x=.90;m.pose=()=>{originalPose?.();find(m,'左鸟髋').rotation.z=-.12;find(m,'右鸟髋').rotation.z=-.72;};changes.push('房屋倾斜与抬脚补偿');}
+ if(m.kind==='banana'){changes.push('候选轮廓修正未获稳定改善，保留v52造型');}
+ if(m.kind==='blimp'){const body=find(m,'完整长轴气囊');body.material=body.material.clone();body.material.color.set('#b3b2aa');body.material.normalScale.set(.12,.12);changes.push('灰色气囊配色与微表面');}
+ if(m.kind==='centaur'){const body=find(m,'完整人形胸腹');body.geometry.computeBoundingBox();const top=body.geometry.boundingBox.max.y;reshape(body,p=>{p.y=top-(top-p.y)*1.16;p.z*=1.16;});const head=find(m,'人形头');head.scale.z*=1.16;const tail=find(m,'有尾根的卷白尾');reshape(tail,p=>{p.z=-1.02+(p.z+1.02)*1.20;p.y=.28+(p.y-.28)*.90;});m.pose=()=>{for(const side of [-1,1]){find(m,'马髋'+(side*.34)+'-0.7').rotation.x=1.55;find(m,'马膝'+(side*.34)+'-0.7').rotation.x=-.30;}find(m,'马髋-0.310.55').rotation.x=.10;find(m,'马髋0.310.55').rotation.x=-.18;};changes.push('饱满胸腹、后腿抬起与鬃尾比例');}
+ if(m.kind==='cheerleader'){legMorphs=morphCheerLegs(m);for(const side of [-1,1]){const w=find(m,'花球持握'+side);for(const o of w.children)if(o.isMesh&&o.name.includes('花球'))reshape(o,p=>{p.x*=.92;p.y=.12+(p.y-.12)*.97;p.z*=.94;});}m.pose=()=>{for(const side of [-1,1]){const shoe=find(m,'白鞋'+side);shoe.position.set(side*.66,.77,.12);shoe.rotation.z=side*.52;}for(const o of legMorphs)o.morphTargetInfluences[0]=1;};const apply=m.applyPose.bind(m);m.applyPose=mode=>{for(const o of legMorphs)o.morphTargetInfluences[0]=0;apply(mode);};changes.push('上踢鞋姿态及短腿形态插值');}
+ if(m.kind==='coach'){changes.push('候选长吻修正未获稳定改善，保留v52造型');}
+ if(m.kind==='copycat'){hats(m);for(const side of [-1,1]){const cat=find(m,'完整蓝猫'+side),head=find(m,'猫头'+side);cat.position.x=side*.51;head.scale.y*=1.25;head.position.y=1.35;reshape(cat.getObjectByName('完整猫胸腰与颈'),p=>{p.x*=side>0?(p.x<0?1.95:1.23):1.23;p.z=p.z*1.10+(side>0?.10:0);});const lids=[];head.traverse(o=>{if(o.name==='贴合眼球的立体上眼睑')lids.push(o);if(o.name==='卡面方向瞳孔')o.position.x=side<0?.020:-.020;});lids.forEach(o=>o.removeFromParent());}m.root.traverse(o=>{if(!o.isMesh)return;const recolor=material=>{const c=material.color.getHexString();if(['679dca','77bcd7'].includes(c)){const next=material.clone();next.color.set('#6597cd');return next;}return material;};o.material=Array.isArray(o.material)?o.material.map(recolor):recolor(o.material);});changes.push('紫黄礼帽、白尖领、猫颅宽高、胸背与凝视');}
+ m.root.userData.cardFidelity={retainedV52Shape:['banana','coach'].includes(m.kind),version:'v53',note:FIDELITY_NOTES[m.kind],changes,method:'完整网格和真实关节的局部形体修正',cardTextureUsed:false,pixelExactAccepted:false};m.finish();return m;
+}

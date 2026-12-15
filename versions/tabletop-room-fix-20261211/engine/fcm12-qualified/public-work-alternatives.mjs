@@ -1,0 +1,6 @@
+import {rankedActions} from './engine/ai-search.mjs';import {normalizeObservation} from './engine/ai-actions.mjs';
+export const policy={economy:true,jointTraining:true,conversion:true,conversionBudget:2,priorWeight:.4,thinkMs:500,latencyBounded:true};
+export function selectPublicAlternative(view,id,chosen){const actions=rankedActions(normalizeObservation(view),id,{...policy,wide:false,limit:64,valueModel:null}).map(r=>r.a).filter(a=>JSON.stringify(a)!==JSON.stringify(chosen));if(view.workStep===0)return actions.find(a=>a.type==='recruit'&&a.kind==='trainer')??actions[0]??null;if(view.workStep===1)return actions.find(a=>a.type==='train'||chosen.type==='train')??null;return null;}
+// Both stages receive up to four round-spread contexts first, then remaining
+// capacity is filled by public chronology. Terminal labels never enter selection.
+export function selectStageContexts(contexts){const chosen=new Set();for(const step of [0,1]){const a=contexts.filter(c=>c.workStep===step),n=Math.min(4,a.length);for(let i=0;i<n;i++)chosen.add(a[n===1?0:Math.floor(i*(a.length-1)/(n-1))].actionIndex);}for(const c of contexts)if(chosen.size<8)chosen.add(c.actionIndex);return contexts.filter(c=>chosen.has(c.actionIndex)).sort((a,b)=>a.actionIndex-b.actionIndex);}

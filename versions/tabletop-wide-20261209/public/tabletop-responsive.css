@@ -1,0 +1,216 @@
+/* Keep each surface on the same centerline as its navigation. The table itself may have a different useful width. */
+:root body .social-table .social-table-layout.social-waiting-layout {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+}
+:root body .social-waiting-layout > .social-center {
+  padding-inline: 0;
+}
+
+@media (min-width: 1600px) {
+  body {
+    --site-frame: 1900px;
+    --frame-gutter: clamp(30px, 4vw, 110px);
+  }
+  body:has(.modern-game-lobby) {
+    --site-frame: 2240px;
+  }
+  body:has(.social-table-layout:not(.social-waiting-layout), .th-play-area, .it-board, .eu-layout, .mj-layout, .game-main) {
+    --site-frame: 1820px;
+  }
+  body:has(.waiting-room:not([hidden] *)) {
+    --site-frame: 1760px;
+  }
+  :root body > .site-menu {
+    padding-inline: max(var(--frame-gutter), calc((100% - var(--site-frame)) / 2));
+  }
+  :root body .room-hub-toolbar {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    max-width: none;
+  }
+  :root body > .shared-room-voice {
+    inset-inline-end: max(var(--frame-gutter), calc((100% - var(--site-frame)) / 2 + 12px));
+  }
+
+  :root body .modern-game-lobby {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    padding-inline: 0;
+  }
+  :root body .modern-game-lobby .lobby-headline {
+    width: min(1510px, 72%);
+    min-height: clamp(215px, 23vh, 280px);
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 405px);
+    align-items: center;
+    gap: clamp(20px, 3vw, 60px);
+  }
+  :root body .modern-game-lobby .lobby-headline > .lobby-room-entry {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  :root body .modern-game-lobby .lobby-headline h1 {
+    font-size: clamp(42px, 2.55vw, 60px);
+    text-wrap: balance;
+  }
+  :root body .modern-game-lobby .library-section {
+    width: min(1510px, 72%);
+  }
+  :root body .modern-game-lobby .library-tools {
+    justify-content: flex-start;
+  }
+  .lobby-story-canvas {
+    background:
+      radial-gradient(ellipse at 9% 12%, #fcfaf2, transparent 60%),
+      linear-gradient(120deg, #f1eee4, #eee8d9 62%, #f7f4e9);
+  }
+  :root .lobby-story-canvas::before {
+    left: auto;
+    right: max(0px, calc((100% - var(--site-frame)) / 2 - 80px));
+    translate: none;
+    width: auto;
+    aspect-ratio: 941 / 1672;
+    background:
+      linear-gradient(90deg, #f6f3ea 0%, #f6f3ea55 23%, transparent 56%),
+      url("/site-design-v1/lobby-story-canvas.webp") right top / contain no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 93%, transparent);
+  }
+
+  :root body .waiting-room {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    padding: 14px 0 36px;
+  }
+  :root body :is(main#app, .th-page.th-club, .eu-page, .mj-page):has(.waiting-room:not([hidden] *)) {
+    box-sizing: border-box;
+    max-width: none;
+    padding-inline: 0;
+  }
+  :root body .waiting-room .waiting-hero {
+    min-height: clamp(172px, 18vh, 210px);
+  }
+  :root body .waiting-room .waiting-seats:has(> li:nth-child(10)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  :root body .waiting-room .waiting-seats:has(> li:nth-child(12)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  :root body .waiting-room .waiting-options .social-lobby .role-pills {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :root body .waiting-room .waiting-body {
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 420px);
+    gap: 16px;
+  }
+  :root body .waiting-body:has(>.audience-chat) {
+    grid-template-areas: "seats options" "chat options";
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  :root body .waiting-body > .audience-chat {
+    width: min(100%, 540px);
+    box-sizing: border-box;
+    justify-self: start;
+  }
+
+  /* Strategy games benefit from a larger board and short, fixed-width side rails. */
+  :root body .pg-studio .pg-workspace:not([data-build-map=open]),
+  :root body .game-shell .workspace:not([data-waiting-workspace]) {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    max-width: none;
+    padding-inline: 0;
+  }
+  :root body :is(.seat-overview, .fcm-order-strip) {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    box-sizing: border-box;
+    margin-inline: auto;
+  }
+  :root body .pg-studio .pg-market .pg-plant-art {
+    height: clamp(88px, 6.8vh, 112px);
+  }
+
+  :root body .social-table .social-table-layout:not(.social-waiting-layout) {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    max-width: none;
+    grid-template-columns: minmax(220px, 258px) minmax(0, 1fr) minmax(220px, 258px);
+    gap: clamp(30px, 3vw, 66px);
+  }
+  :root body .social-table :is(.social-hero, .social-bottom, .social-personal-tools, .social-control-dock) {
+    max-width: var(--site-frame);
+  }
+
+  :root body :is(.th-page.th-club:not(:has(.waiting-room)), .it-page:has(.it-board), .eu-page:has(.eu-layout), .mj-page:has(.mj-layout)) {
+    max-width: var(--site-frame);
+  }
+  :root body .th-club .th-play-area {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 350px);
+  }
+  :root body .eu-page .eu-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 315px);
+  }
+
+  /* Native pages and their embedded tables use the same visual gutters. */
+  :root body:has(>.bar) > main:has(>.arena):not(:has(.waiting-room:not([hidden] *), [data-entry-panel])),
+  :root body #app:has(>.table .game-grid) > .table,
+  :root body #app:has(.layout > .game-main),
+  :root body:has(#app .game-main) > .topbar,
+  :root body #app.game-app:has(.atelier-workspace),
+  :root body #app:has(.kitten-game),
+  :root body #app.kitten-game {
+    width: min(calc(100% - 2 * var(--frame-gutter)), var(--site-frame));
+    box-sizing: border-box;
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+  :root body:has(>.bar) > .bar {
+    padding-inline: max(var(--frame-gutter), calc((100% - var(--site-frame)) / 2));
+  }
+  :root body:has(>.bar) .arena .stage {
+    height: clamp(500px, 58vh, 690px);
+  }
+}
+
+/* Arena badges must fit the stage column even when a draft panel is beside it. */
+@media (max-width: 1150px) {
+  :root body .arena .races {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  :root body .arena .race {
+    min-width: 0;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 700px) {
+  :root body .waiting-body {
+    min-width: 0;
+  }
+  :root .audience-playing:has(> .table-voice-inline) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+  }
+  :root .audience-playing > .table-voice-inline {
+    display: block;
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    order: -1;
+    max-width: 100%;
+  }
+  :root .table-voice-inline .room-voice-controls {
+    padding: 2px;
+    box-shadow: none;
+  }
+  :root .table-voice-inline .room-voice-button {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+  }
+}
+
+/* A fullscreen construction view has two rows: the map, then the build controls. */
+:root body .pg-studio .pg-workspace[data-build-map=open] :is(.audience-panel, .audience-chat) {
+  display: none;
+}

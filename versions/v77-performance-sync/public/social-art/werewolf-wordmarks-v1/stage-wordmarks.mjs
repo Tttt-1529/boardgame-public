@@ -1,0 +1,41 @@
+const root='/social-art/werewolf-wordmarks-v1/';
+const targets={
+ entry:'body[data-entry-active="werewolf"] .game-entry-title h1',
+ waiting:'.waiting-room[data-waiting-game="werewolf"] .waiting-hero h1',
+};
+const match='.social-werewolf .social-seats';
+const table='.room-hub-toolbar .room-header-name,.social-werewolf .social-hero h1';
+
+export function installWerewolfWordmarks(){
+ const sheet=document.createElement('link');
+ sheet.rel='stylesheet';
+ sheet.href=root+'wordmarks.css';
+ document.head.append(sheet);
+ const decoded=new Set();
+ let scheduled=0;
+
+ function decorate(){
+  scheduled=0;
+  for(const [stage,selector] of Object.entries(targets)){
+   const title=document.querySelector(selector);
+   if(title&&decoded.has(stage))title.dataset.werewolfWordmark=stage;
+  }
+  const playing=document.querySelector(match);
+  for(const title of document.querySelectorAll(table)){
+   if(title.textContent.trim()!=='狼人杀')continue;
+   if(playing&&decoded.has('table'))title.dataset.werewolfWordmark='table';
+   else delete title.dataset.werewolfWordmark;
+  }
+ }
+
+ function schedule(){
+  if(!scheduled)scheduled=requestAnimationFrame(decorate);
+ }
+
+ new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,characterData:true});
+ for(const stage of ['entry','waiting','table']){
+  const glyphs=new Image();
+  glyphs.src=root+stage+'.webp';
+  glyphs.decode().then(()=>{decoded.add(stage);schedule();}).catch(()=>{});
+ }
+}

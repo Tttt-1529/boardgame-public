@@ -1,0 +1,44 @@
+.waiting-room[data-waiting-game="power-grid"] .waiting-hero h1[data-grid-wordmark],
+.room-hub-toolbar .room-header-name[data-grid-wordmark],
+.pg-studio > .pg-header h1[data-grid-wordmark] {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+
+.waiting-room[data-waiting-game="power-grid"] .waiting-hero h1[data-grid-wordmark="waiting"]::after,
+.room-hub-toolbar .room-header-name[data-grid-wordmark="table"]::after,
+.pg-studio > .pg-header h1[data-grid-wordmark="table"]::after {
+  content: "";
+  display: block;
+  aspect-ratio: 610 / 156;
+  background: center / contain no-repeat;
+}
+
+.waiting-room[data-waiting-game="power-grid"] .waiting-hero h1[data-grid-wordmark="waiting"]::after {
+  width: min(386px, 70vw);
+  background-image: url("waiting.webp");
+}
+
+.room-hub-toolbar .room-header-name[data-grid-wordmark="table"]::after,
+.pg-studio > .pg-header h1[data-grid-wordmark="table"]::after {
+  width: clamp(108px, 12vw, 154px);
+  background-image: url("table.webp");
+}
+
+.pg-studio > .pg-header h1[data-grid-wordmark] > svg {
+  display: none;
+}
+body[data-entry-active="power-grid"] .game-entry-title h1[data-grid-wordmark="entry"] {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+
+body[data-entry-active="power-grid"] .game-entry-title h1[data-grid-wordmark="entry"]::after {
+  content: "";
+  display: block;
+  width: min(100%, 370px);
+  aspect-ratio: 610 / 156;
+  background: url("entry.webp") center / contain no-repeat;
+}

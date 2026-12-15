@@ -1,0 +1,33 @@
+html[data-asset-entry] body>:not(.asset-entry){visibility:hidden}
+html[data-asset-entry] body{background:#111d26}
+.asset-entry{
+ position:fixed;inset:0;z-index:1000;isolation:isolate;display:grid;place-items:end center;
+ box-sizing:border-box;padding:22px 18px max(9svh,24px);overflow:hidden;
+ background:var(--entry-dark);color:#fff7e4;font-family:system-ui,sans-serif;
+}
+.asset-entry-art,.asset-entry::before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.asset-entry-art{z-index:-2;object-fit:cover;object-position:var(--entry-focus) 50%}
+.asset-entry-art:not([src]){display:none}
+.asset-entry::before{content:"";z-index:-1;background:linear-gradient(180deg,transparent 30%,var(--entry-dark) 98%)}
+.asset-entry>section{width:min(100%,530px);min-width:0}
+.asset-entry h1{font-size:clamp(37px,8vw,85px);text-align:center;margin:0 0 20px;color:var(--entry-color)}
+.asset-entry h1:empty{display:none}
+.asset-progress{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:14px}
+.asset-progress output{color:var(--entry-color);font:800 24px/1 ui-monospace,monospace}
+.asset-progress progress{grid-column:1/-1;width:100%;height:8px;appearance:none;border:0;border-radius:999px;overflow:hidden;background:#ffffff39}
+.asset-progress progress::-webkit-progress-bar{background:#ffffff39}
+.asset-progress progress::-webkit-progress-value{border-radius:999px;background:linear-gradient(90deg,#fff6da,var(--entry-color))}
+.asset-progress progress::-moz-progress-bar{border-radius:999px;background:linear-gradient(90deg,#fff6da,var(--entry-color))}
+.asset-entry-status:empty{display:none}
+.asset-entry-status p{font-size:13px;margin:12px 0 6px}
+.asset-entry-status button{margin-right:6px;padding:7px 12px;border:1px solid var(--entry-color);border-radius:6px;color:#161a20;background:var(--entry-color)}
+
+.asset-entry[data-game-theme="food-chain"] h1 .loading-wordmark-art{
+ display:block;width:min(100%,530px);height:auto;aspect-ratio:850/166;object-fit:contain;margin-inline:auto;
+}
+.asset-entry[data-game-theme="food-chain"] h1 > [hidden]{display:none}
+
+.asset-entry[data-game-theme="exploding-kittens"] h1 .loading-wordmark-art{
+ display:block;width:min(100%,425px);height:auto;aspect-ratio:566/187;object-fit:contain;margin-inline:auto;
+}
+.asset-entry[data-game-theme="exploding-kittens"] h1 > [hidden]{display:none}

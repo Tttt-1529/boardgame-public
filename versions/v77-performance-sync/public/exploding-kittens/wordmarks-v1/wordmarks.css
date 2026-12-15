@@ -1,0 +1,26 @@
+
+body[data-entry-active="exploding-kittens"] .game-entry-title h1[data-kittens-wordmark],
+.waiting-room[data-waiting-game="exploding-kittens"] .waiting-hero h1[data-kittens-wordmark],
+.room-hub-toolbar .room-header-name[data-kittens-wordmark] {
+ font-size:0;
+ line-height:0;
+ letter-spacing:0;
+}
+[data-kittens-wordmark]::after {
+ content:"";
+ display:block;
+ aspect-ratio:566/187;
+ background:center / contain no-repeat;
+}
+[data-kittens-wordmark="entry"]::after {
+ width:min(100%,360px);
+ background-image:url("entry.webp");
+}
+[data-kittens-wordmark="waiting"]::after {
+ width:min(365px,70vw);
+ background-image:url("waiting.webp");
+}
+[data-kittens-wordmark="table"]::after {
+ width:clamp(113px,11.2vw,156px);
+ background-image:url("table.webp");
+}

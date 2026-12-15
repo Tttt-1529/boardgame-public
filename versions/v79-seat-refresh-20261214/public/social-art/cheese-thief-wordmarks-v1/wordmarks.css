@@ -1,0 +1,39 @@
+.social-entry-loading[data-game-theme="cheese-thief"] h1[data-cheese-thief-wordmark],
+body[data-entry-active="cheese-thief"] .game-entry-title h1[data-cheese-thief-wordmark],
+.waiting-room[data-waiting-game="cheese-thief"] .waiting-hero h1[data-cheese-thief-wordmark],
+.room-hub-toolbar .room-header-name[data-cheese-thief-wordmark],
+.social-cheese-thief .social-hero h1[data-cheese-thief-wordmark] {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+[data-cheese-thief-wordmark] > .game-wordmark {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+[data-cheese-thief-wordmark]::after {
+  content: "";
+  display: block;
+  aspect-ratio: 658 / 170;
+  background: center / contain no-repeat;
+}
+[data-cheese-thief-wordmark="loading"]::after {
+  width: min(100%, 490px);
+  margin-inline: auto;
+  background-image: url("loading.webp");
+}
+[data-cheese-thief-wordmark="entry"]::after {
+  width: min(100%, 375px);
+  background-image: url("entry.webp");
+}
+[data-cheese-thief-wordmark="waiting"]::after {
+  width: min(396px, 70vw);
+  background-image: url("waiting.webp");
+}
+[data-cheese-thief-wordmark="table"]::after {
+  width: clamp(124px, 12vw, 164px);
+  background-image: url("table.webp");
+}

@@ -1,0 +1,16 @@
+/* A quilted cat playmat with felt ears, embroidered paws and a yarn ball. */
+.kitten-game .cinematic-cat-table .cat-felt-rim{border:14px solid #ebc3b7;border-radius:100px 100px 76px 76px / 80px 80px 68px 68px;background:#fff2d9;box-shadow:0 0 0 3px #fff5e7,0 11px 0 #c8998b,0 22px 27px #8b675023,inset 0 0 0 3px #fff6e6}
+.kitten-game .cinematic-cat-table .cat-felt-inside{inset:8px;border:2px dashed #d5a296;border-radius:80px 80px 64px 64px;background:radial-gradient(ellipse at 40% 28%,#fff8df,#f9e8cb 65%,#efdbb8);box-shadow:inset 0 0 22px #bd97671a}
+.cat-felt-inside::before{opacity:.32;background-image:radial-gradient(#dcb8a4 1px,transparent 1px);background-size:13px 13px}
+.cat-mat-decoration{position:absolute;inset:-36px -20px -2px;width:calc(100% + 40px);height:calc(100% + 38px);overflow:visible;pointer-events:none;z-index:1}
+.cat-mat-decoration .mat-ear{fill:#ebc3b7;stroke:#fff4e4;stroke-width:5;stroke-linejoin:round}.mat-ear-inner{fill:none;stroke:#dba1a4;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.mat-whiskers{fill:none;stroke:#c99991;stroke-width:4;stroke-linecap:round;opacity:.7}.mat-paw{fill:#dfb1a1;opacity:.36}.mat-yarn{fill:#d9e3d4;stroke:#afbea5;stroke-width:2;opacity:.7}.mat-yarn path{fill:none}
+.cat-draw-station,.cinematic-cat-table .current-turn-pile,.cinematic-cat-table .physical-risk,.cinematic-cat-table .physical-discard-button{z-index:3}
+.kitten-game .cat-draw-debt,.kitten-game .cat-decision-clock,.kitten-game .physical-risk,.kitten-game .physical-discard-button{color:#71574b}.kitten-game .cat-draw-debt>b,.kitten-game .physical-risk b{color:#9b5139}
+.kitten-game .cat-table-draw-button{background:#ddac9d;color:#4b322a;border-color:#bd8477;box-shadow:0 3px 0 #ac7668;font-weight:700}.kitten-game .cat-table-draw-button:disabled{background:#e5d3be;color:#867261;box-shadow:0 3px 0 #c5ad93}
+.kitten-game .cat-seat-clock{background:#9c756a;border-color:#f6dcc0;color:white}.kitten-game .physical-cat-avatar{background:#fff5df;border-color:#d8b4a1;box-shadow:0 4px 0 #b7957d44}.kitten-game .physical-cat-seat.active .physical-cat-avatar{border-color:#d98b77;box-shadow:0 0 0 5px #e5b19c66,0 0 22px #daab8c55}
+.kitten-game .cat-own-hand-zone .section-title,.kitten-game .cat-own-hand-zone .section-title>span{color:#805b4c}.kitten-game .physical-cat-seat>b{background:#fff6eb;color:#684a40}.kitten-game .physical-cat-seat>small{background:#f3e1ce;color:#795d4f}
+.kitten-game .cat-draw-station .physical-draw-pile{background:repeating-linear-gradient(45deg,#7e9c95 0 5px,#8ba9a0 5px 9px);border-color:#fff6e5;box-shadow:2px 3px #d3bca2,4px 6px #fff0d8,6px 9px #c6af97,8px 12px 14px #8c70572c}
+.kitten-game .opponent-card-fan i{background:repeating-linear-gradient(45deg,#7d9992 0 4px,#93ada1 4px 7px);color:#fff5dc;border-color:#fff3e1}
+.kitten-game .cat-game-result{z-index:8}.cat-mat-decoration~.cat-felt-inside{z-index:auto}
+@media(max-width:650px){.kitten-game .cinematic-cat-table .cat-felt-rim{border-width:10px;border-radius:72px 72px 55px 55px}.kitten-game .cinematic-cat-table .cat-felt-inside{border-radius:55px 55px 45px 45px;inset:5px}.cat-mat-decoration{inset:-28px -12px 0;width:calc(100% + 24px);height:calc(100% + 28px)}}
