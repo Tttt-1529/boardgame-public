@@ -1,0 +1,26 @@
+
+body[data-entry-active="holdem"] .game-entry-title h1[data-holdem-wordmark],
+.waiting-room[data-waiting-game="holdem"] .waiting-hero h1[data-holdem-wordmark],
+.room-hub-toolbar .room-header-name[data-holdem-wordmark] {
+ font-size:0;
+ line-height:0;
+ letter-spacing:0;
+}
+[data-holdem-wordmark]::after {
+ content:"";
+ display:block;
+ aspect-ratio:670/181;
+ background:center / contain no-repeat;
+}
+[data-holdem-wordmark="entry"]::after {
+ width:min(100%,388px);
+ background-image:url("entry.webp");
+}
+[data-holdem-wordmark="waiting"]::after {
+ width:min(410px,73vw);
+ background-image:url("waiting.webp");
+}
+[data-holdem-wordmark="table"]::after {
+ width:clamp(128px,12vw,170px);
+ background-image:url("table.webp");
+}

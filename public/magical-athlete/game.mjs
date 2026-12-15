@@ -1,0 +1,120 @@
+import {RACERS,BY_ID,newGame,act,actors,commands,automatic,publicGame,PRIZES,TRACKS} from './rules.mjs';
+import {coordinate} from './scene-config.mjs';
+import {enterRoomCode} from '/room-hub-client.mjs';
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const localKey='board.magical-athlete.local.v1',sessionKey='social-magical-athlete-sessions';
+const colors=['#ff9a83','#ffd273','#aea0fa','#84dcc8','#89bbec','#dfa6d8'];
+const reduced=false;
+let state=null,room=null,token=null,owner=0,localHumans=1,busy=false,selected=[],preview='banana',scene=null,animation=[],animationStart=0,displayPositions={},localDue=0,acceptedOwner=null,restore=null,lastVersion=-1,polling=false,serverOffset=0,lastPoll=0;
+const stored=key=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}};
+function remember(){if(!state||room)return;try{localStorage.setItem(localKey,JSON.stringify({state,humans:localHumans}));}catch{$('message').textContent='本机存储已满，当前比赛仍可继续。';}}
+function saveSession(code,value){const all=stored(sessionKey)??{};all[code]=value;localStorage.setItem(sessionKey,JSON.stringify(all));}
+const roleName=id=>BY_ID[id]?.name??id;
+function myState(){return room?state:state?publicGame(state,owner):null;}
+function actorOwner(){if(room)return room.seats.findIndex(x=>x.id===room.myId);return owner;}
+function captureEvents(old,next){
+ animation=reduced?[]:next.events??[];animationStart=performance.now();displayPositions=Object.fromEntries((old?.runners??[]).map(r=>[r.id,r.pos]));
+ if(!old||old.race!==next.race)animation=[];
+ for(const r of next.runners??[])if(displayPositions[r.id]===undefined)displayPositions[r.id]=r.pos;
+ localDue=performance.now()+(reduced?50:Math.min(4000,animation.length*180+250));
+}
+function receive(data){serverOffset=data.serverTime-Date.now();if(data.version===lastVersion&&room){room=data;return;}const old=state;room=data;lastVersion=data.version;state=data.game?.state??null;owner=actorOwner();if(!(old?.phase==='select'&&state?.phase==='select'&&old.race===state.race))selected=[];if(state){captureEvents(old,state);const version=room.version;setTimeout(()=>{if(room?.version===version)render();},Math.max(20,room.game.notBefore-room.serverTime+20));}render();}
+async function request(op='',body=null){
+ const code=room?.code??new URLSearchParams(location.search).get('room');
+ const url='/api/magical-athlete'+(code?'/'+code:'')+(op?'/'+op:'');
+ const headers={...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})};
+ const res=await fetch(url,{method:body?'POST':'GET',headers,...(body?{body:JSON.stringify({...body,version:room?.version,requestId:crypto.randomUUID()})}:{})});
+ const data=await res.json();if(!res.ok)throw Error(data.error||'请求暂未完成');return data;
+}
+async function mutate(op,body={}){if(busy)return;busy=true;render();try{receive(await request(op,body));$('message').textContent='';}catch(e){$('message').textContent=e.message;await refresh();}finally{busy=false;render();}}
+async function refresh(){if(!token||polling)return;polling=true;try{receive(await request());}catch(e){$('message').textContent=e.message;}finally{polling=false;}}
+function card(id){const r=BY_ID[id];return `<button class="athlete ${selected.includes(id)?'selected':''}" style="--athlete:${r.color}" data-role="${r.id}" aria-pressed="${selected.includes(id)}"><span class="icon">${r.icon}</span><b>${r.name}</b><small>${r.en}</small><p>${r.text}</p></button>`;}
+function localStep(input){if(busy)return;try{const old=state;state=act(state,owner,input);captureEvents(old,state);selected=[];remember();chooseOwner();render();}catch(e){$('message').textContent=e.message;}}
+function submit(input){if(room)void mutate('action',{...input,race:state.race});else localStep(input);}
+function chooseOwner(){
+ if(room||!state)return;
+ const active=actors(state),next=active.find(i=>i<localHumans)??active[0];
+ if(next===undefined)return;
+ owner=next;
+ if(localHumans>1&&owner<localHumans&&owner!==acceptedOwner){$('handoff-title').textContent='请交给 '+state.players[owner].name;$('handoff').showModal();}
+}
+function render(){
+ const s=myState();document.body.dataset.phase=s?.phase??(room?'lobby':'setup');
+ let native=$('native-controls');if(room&&!native){native=document.createElement('div');native.id='native-controls';native.className='sitebar';document.body.append(native);}if(native){native.innerHTML=room?`<button id="room-leave" data-room="leave">退出房间</button>${room.seats[owner]?.away?'<button id="room-resume-seat" data-room="resume">接回操作</button>':''}${room.status==='finished'&&room.host===room.myId?'<button id="room-rematch" data-room="rematch">准备下一局</button>':''}`:'';}
+ $('setup').hidden=!!state||!!room;$('lobby').hidden=!room||!!state;$('choices').hidden=true;$('finish').hidden=true;
+ $('races').innerHTML=PRIZES.map((p,i)=>`<div class="race ${s&&s.race===i?'active':''}"><strong>第 ${i+1} 场 · ${i%2?'狂野':'温和'}</strong>金 ${p[0]} · 银 ${p[1]}</div>`).join('');
+ if(room&&!state){
+  const me=room.seats.find(x=>x.id===room.myId),host=room.host===room.myId;
+  $('lobby').innerHTML=`<div class="eyebrow">FRIENDS ON THE TRACK</div><h2>等待教练入座</h2><p class="muted">2至6队。可添加电脑一起比赛。将顶部数字房号发给朋友即可加入。</p>${room.seats.map(x=>`<div class="member"><span>${x.ai?'🤖':'👤'} ${esc(x.name)}</span><small>${x.id===room.host?'房主':x.ready?'已准备':'未准备'}</small>${host&&x.id!==room.myId?`<button data-room="kick" data-target="${x.id}">移除</button>`:''}</div>`).join('')}<div class="lobby-actions">${host?`<button data-room="add-ai" ${busy||room.seats.length>=6?'disabled':''}>添加电脑</button><button class="primary" data-room="start" ${busy||room.seats.length<2||room.seats.some(x=>!x.ai&&x.id!==room.host&&!x.ready)?'disabled':''}>开始选秀</button>`:`<button data-room="ready" ${busy?'disabled':''}>${me?.ready?'取消准备':'准备'}</button>`}<button data-room="leave">离开房间</button></div>`;
+ }
+ if(!s){$('scores').innerHTML='';$('action').innerHTML='<h3>每一步，都可能有惊喜。</h3><p class="muted">先组队选秀，再挑选每场上阵的选手。</p>';return;}
+ $('round').textContent=`第 ${s.race+1} 场 / 共 4 场 · 金 ${PRIZES[s.race][0]} / 银 ${PRIZES[s.race][1]}`;
+ $('track').textContent=TRACKS[s.race%2].name;
+ $('scores').innerHTML=s.players.map((p,i)=>`<div class="score ${(s.activeOwners??actors(s)).includes(i)?'active':''}" style="--team:${colors[i]}"><span>${esc(p.name)}${i===owner?' · 你':''}</span><b>${p.score}<small> 分</small></b><small>${p.used.length}/${p.hand.length} 已出赛</small></div>`).join('');
+ $('log').innerHTML=[...s.log].reverse().map(e=>`<li>${esc(e.text)}</li>`).join('');
+ $('live-note').textContent=s.log.at(-1)?.text??'选择选手';
+ let options=room?s.commands:commands(state,owner),active=(s.activeOwners??actors(state)).includes(owner),title='等待其他教练',help='';
+ const locked=busy||!!room&&Date.now()+serverOffset<room.game.notBefore;
+ if(room?.seats[owner]?.away){options=[];$('action').innerHTML='<h3>你的席位由电脑暂管</h3><button data-room="resume" class="primary">接回席位</button>';return;}
+ if(s.phase==='draft'||s.phase==='select'){
+  $('choices').hidden=false;
+  const who=s.phase==='draft'?s.players[s.draftOrder[s.draftIndex]]?.name:active?s.players[owner]?.name:null;
+  title=s.phase==='draft'?`${who}，挑选一名选手`:active?`${who}，秘密选择出赛选手`:'已确认，等待全员亮相';
+  help=s.phase==='draft'?`第 ${s.draftWave+1} 轮蛇形选秀 · 选完后逆向选择`:`每位选手整局只能使用一次。${s.players.length===2?'按行动顺序选择两名。':'本场选择一名。'}`;
+  $('choice-tag').textContent=s.phase==='draft'?'SNAKE DRAFT':'SECRET LINEUP';$('choice-title').textContent=title;$('choice-help').textContent=help;
+  $('cards').innerHTML=(active?options:[]).map(x=>card(x.role??x.id)).join('');
+  $('cards').querySelectorAll('button').forEach(b=>b.disabled=locked);
+  $('confirm').hidden=s.phase!=='select'||!active;$('confirm').disabled=locked||selected.length!==(s.players.length===2?2:1);
+  $('action').innerHTML=`<h3>${esc(title)}</h3><p class="muted">${esc(help)}</p>`;
+ }else if(s.phase==='finished'){
+  const winners=s.champions.map(i=>s.players[i].name).join('、');
+  $('finish').hidden=false;$('finish').innerHTML=`<div class="result"><div class="cup">🏆</div><h2>${esc(winners)}</h2><p>以 ${Math.max(...s.players.map(p=>p.score))} 分${s.champions.length>1?'共同':''}获胜</p></div>${room?room.host===room.myId?'<button class="primary" data-room="rematch">准备下一局</button>':'<p class="muted">等待房主准备下一局</p>':'<button class="primary" id="restart">再来一局</button>'}`;
+  $('action').innerHTML=`<h3>🏆 ${esc(winners)}${s.champions.length>1?'共同':'获得'}冠军</h3><p class="muted">四场比赛已完成。</p>`;
+ }else{
+  title=s.phase==='raceResult'?`本场结束 · ${s.results.map(id=>roleName(id)).join(' / ')||'无剩余名次'}`:s.pending?.title??'技能结算中';
+  if(!active&&s.pending)title=`等待 ${s.players[s.pending.owner]?.name} · ${s.pending.title}`;
+  $('action').innerHTML=`<h3>${esc(title)}</h3><div class="actions">${active?options.map(x=>`<button data-command="${esc(x.id)}" ${locked?'disabled':''}>${esc(x.label)}</button>`).join(''):'<span class="muted">等待其他玩家完成选择…</span>'}</div>`;
+ }
+}
+function fallback(canvas){const c=canvas.getContext('2d');return{draw(frame){canvas.dataset.renderMode='2d';const w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio;c.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);c.fillStyle='#9accc4';c.fillRect(0,0,w,h);const pos=i=>{const p=coordinate(i);return{x:w/2+p.x*w/32,y:h*.53+p.z*h/22};};for(let i=0;i<=30;i++){const p=pos(i),t=TRACKS[frame.cup.course];c.fillStyle=i===0?'#64cbb5':i===30?'#ffcf67':t.trip.includes(i)?'#b49cde':t.stars.includes(i)?'#f5cf70':t.arrows[i]?'#72bace':'#ffebcc';c.fillRect(p.x-11,p.y-12,23,25);c.fillStyle='#26433d';c.font='bold 9px system-ui';c.textAlign='center';c.fillText(i===0?'始':i===30?'终':t.stars.includes(i)?'★':t.arrows[i]?String(t.arrows[i]):String(i),p.x,p.y+3);}const stacks={};for(const r of frame.cup.racers){const p=pos(r.position),n=stacks[r.position]??0;stacks[r.position]=n+1;c.font='21px system-ui';c.fillText(RACERS[r.id].icon,p.x+(n%2)*13-5,p.y-16-Math.floor(n/2)*22);}},flip(){return'平面';}};}
+async function initScene(){try{const m=await import('./board-scene.mjs');scene=m.createBoardScene($('board'));}catch(e){console.warn('立体场景暂不可用，使用平面棋盘',e.message);const old=$('board'),next=old.cloneNode();old.replaceWith(next);scene=fallback(next);}requestAnimationFrame(frame);}
+function frame(time){
+ if(scene){const s=myState(),rs=s?.runners?.filter(r=>!r.out)??[];let racers=rs.map(r=>({id:RACERS.findIndex(x=>x.id===r.role),position:r.pos,tripped:r.tripped}));
+  if(!racers.length)racers=[{id:RACERS.findIndex(x=>x.id===preview),position:4,tripped:false}];
+  const elapsed=time-animationStart,step=Math.floor(elapsed/180),p=(elapsed%180)/180,positions={...displayPositions};
+  for(let i=0;i<Math.min(step,animation.length);i++)positions[animation[i].id]=animation[i].to;
+  const event=animation[step];let walk=null;if(event&&s?.phase!=='draft'&&s?.phase!=='select'){
+   const a=coordinate(event.from),b=coordinate(event.to),index=RACERS.findIndex(x=>x.id===event.id);walk={id:index,x:a.x+(b.x-a.x)*p,z:a.z+(b.z-a.z)*p,height:Math.sin(p*Math.PI)*.4,offsetX:0,offsetZ:0,yaw:Math.atan2(b.x-a.x,b.z-a.z),style:event.kind==='warp'?'lift':'walk',progress:p};
+   racers=racers.map(r=>({...r,position:positions[RACERS[r.id].id]??r.position}));
+  }
+  const active=s?.runners?.[s.turn]?.id,turn=racers.findIndex(r=>RACERS[r.id].id===active);
+  const cup={course:s?s.race%2:0,racers,turn:Math.max(0,turn),order:(s?.results??[]).map(id=>RACERS.findIndex(x=>x.id===id)),over:s?.phase==='finished'||s?.phase==='raceResult',traps:[]};
+  const val=s?.roll,roll=val?{value:val,start:animationStart,duration:700}:null;
+  scene.draw({cup,walk,roll,previewId:RACERS.findIndex(x=>x.id===preview)},time/1000);
+ }
+ requestAnimationFrame(frame);
+}
+document.addEventListener('click',e=>{
+ const role=e.target.closest('[data-role]');if(role&&state){const id=role.dataset.role;preview=id;if(state.phase==='draft'){submit({id});return;}if(state.phase==='select'){if(selected.includes(id))selected=selected.filter(x=>x!==id);else if(selected.length<(state.players.length===2?2:1))selected.push(id);render();}return;}
+ const command=e.target.closest('[data-command]');if(command){submit({id:command.dataset.command,pendingId:state.pending?.id});return;}
+ const roomButton=e.target.closest('[data-room]');if(roomButton){const op=roomButton.dataset.room;if(op==='leave'){void mutate(op).then(()=>{if(room?.left)location.href='/sports/index.html';});return;}void mutate(op,{...(op==='ready'?{ready:!room.seats[owner].ready}:{}),...(op==='kick'?{target:roomButton.dataset.target}:{})});return;}
+ const profile=e.target.closest('[data-preview]');if(profile){preview=profile.dataset.preview;return;}
+ const mode=e.target.closest('[data-mode]');if(mode){$('room-setup').hidden=mode.dataset.mode!=='room';$('local-setup').hidden=mode.dataset.mode!=='local';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b===mode));return;}
+ if(e.target.id==='restart'){state=null;localStorage.removeItem(localKey);location.reload();}
+});
+$('confirm').onclick=()=>submit({roles:selected});
+$('begin').onclick=()=>{const n=Number($('teams').value);localHumans=Math.min(n,Number($('humans').value));state=newGame(Array.from({length:n},(_,i)=>i<localHumans?(localHumans===1?localStorage.getItem('board-player-name')||'你':'玩家 '+(i+1)):'电脑 '+(i-localHumans+1)),crypto.getRandomValues(new Uint32Array(1))[0]);room=null;acceptedOwner=null;chooseOwner();remember();render();};
+$('restore').onclick=()=>{state=restore.state;localHumans=restore.humans;chooseOwner();render();};
+$('handoff').addEventListener('cancel',e=>e.preventDefault());$('handoff-ok').onclick=()=>{acceptedOwner=owner;$('handoff').close();};
+$('rules').onclick=()=>$('help').showModal();$('close-help').onclick=$('help-ok').onclick=()=>$('help').close();
+$('camera').onclick=()=>{if(scene)$('camera').textContent='镜头 · '+scene.flip();};
+$('create-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{const response=await fetch('/api/magical-athlete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('name').value})}),r=await response.json();if(!response.ok)throw Error(r.error);token=r.token;saveSession(r.code,{token,code:r.code});history.replaceState(null,'','/sports/index.html?room='+r.code);receive(r);}catch(e){$('message').textContent=e.message;}finally{busy=false;}};
+$('join-form').onsubmit=async e=>{e.preventDefault();try{if($('name').value.trim())localStorage.setItem('board-player-name',$('name').value.trim());await enterRoomCode($('room-code').value);}catch(e){$('message').textContent=e.message;}};
+$('name').value=localStorage.getItem('board-player-name')||'';
+$('roster').innerHTML=RACERS.map(r=>`<button class="profile" data-preview="${r.id}"><span>${r.icon}</span><b>${r.name}</b> <small>${r.en} · ${r.text}</small></button>`).join('');
+setInterval(()=>{if(room){if(performance.now()-lastPoll>800){lastPoll=performance.now();void refresh();}return;}if(!state||busy||performance.now()<localDue||$('handoff').open)return;const o=actors(state)[0];if(o===undefined||o<localHumans)return;owner=o;localStep(automatic(state,o));},reduced?80:500);
+const wanted=new URLSearchParams(location.search).get('room');
+if(wanted?.startsWith('DS'))location.replace('/sports/original.html'+location.search);
+else if(wanted){const saved=stored(sessionKey)?.[wanted];token=saved?.token;if(token)await refresh();else{try{await enterRoomCode(wanted);}catch(e){$('message').textContent=e.message;}}}
+else{restore=stored(localKey);if(restore?.state?.edition==='cmyk-base-2026-08-v1'&&restore.state.phase!=='finished')$('restore').hidden=false;}
+render();void initScene();

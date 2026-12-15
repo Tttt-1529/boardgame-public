@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="190" viewBox="0 0 824 190" role="img" aria-label="胡闹运动会">
+  <defs>
+    <linearGradient id="board" x2=".24" y2="1">
+      <stop stop-color="#234751"/><stop offset="1" stop-color="#112932"/>
+    </linearGradient>
+    <pattern id="dash" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path fill="#6f9e91" d="M0 0h8v8H0zM8 8h8v8H8z"/>
+      <path fill="#3f676a" d="M8 0h8v8H8zM0 8h8v8H0z"/>
+    </pattern>
+    <style>
+      .face{fill:#fff1cc;fill-rule:evenodd}
+      .signal{fill:#a2dbc7;fill-rule:evenodd}
+    </style>
+  </defs>
+  <path d="M31 14H778L808 39V136L782 172H43L16 147V39Z" fill="#0b242b" opacity=".35"/>
+  <path d="M36 9H781L807 37V133L782 169H42L17 146V36Z" fill="url(#board)" stroke="#76a49b" stroke-width="4"/>
+  <path d="M40 20H776L795 41V131L776 156H46L28 142V40Z" fill="none" stroke="#3b6264" stroke-width="2.5"/>
+  <path d="M25 46h17v85H25zM781 46h17v85h-17z" fill="url(#dash)" opacity=".52"/>
+  <path d="M57 28H761M59 149H761" stroke="#6d9787" stroke-width="2" opacity=".52"/>
+
+  <!-- At scoreboard size, the track and movement still survive as a few readable strokes. -->
+  <g transform="translate(56 21) skewX(-4)">
+    <path class="face" d="M29 21h15v19h23v13H44v16h18v54H11V69h18V53H4V40h25ZM25 84v24h22V84Z"/>
+    <path class="signal" d="M84 29h44v76q0 17-13 19l-14 2-3-15h10q5 0 5-6v-9H90q-2 17-17 31l-11-10q18-15 18-49V30ZM94 43v12h19V43Zm0 26v13h19V69Z"/>
+  </g>
+  <g transform="translate(202 21) skewX(-4)">
+    <path class="face" d="m14 19 22 13-9 13L6 33Zm-6 33h14v74H8Zm31-26h81v82q0 16-12 17l-16 1-3-13 11-1q5-1 5-7V41H39Z"/>
+    <path class="signal" d="m58 44 16-1 9 13-11 4-13-9Zm-24 13h65v11H34Zm9 20h50v26q0 12-11 12h-8l-2-9h6q3-1 3-5V88H54v27H42Zm17-16h14v65H60Z"/>
+  </g>
+  <g transform="translate(340 21) skewX(-4)">
+    <path class="face" d="M47 26h73v14H47Zm-4 24h83v14H43Zm29 11h17L71 94l37-5 8 14-64 9-7-13Zm34 13 12-5 18 31-14 6Z"/>
+    <path class="signal" d="m14 23 23 12-7 13-24-12ZM5 56h29l-3 35q19 21 47 22h53l-3 14H79q-31-1-54-19l-13 19-11-10 15-22 3-25H5Z"/>
+  </g>
+  <g transform="translate(480 21) skewX(-4)">
+    <path class="face" d="M7 30h60v13H7ZM2 53h69v14H2Zm25 12h16l-16 32 27-6 9 14-51 13-8-13Z"/>
+    <path class="signal" d="m49 83 14-7 15 20-11 11ZM76 51h52v58q0 15-10 16l-17 2-3-15h10q5 0 5-6V65H76Zm17-28h16l-3 45q-4 39-32 59l-11-10q24-20 27-51Z"/>
+  </g>
+  <g transform="translate(620 21) skewX(-4)">
+    <path class="face" d="m60 21 18 1q15 18 54 33l-9 13Q86 52 69 35 43 58 8 69L0 55q35-11 60-34ZM42 57h53v12H42Z"/>
+    <path class="signal" d="M14 79h99l10-3 12 10-13 9-11-3H14Z"/>
+    <path class="face" d="M60 90h18l-18 22 44-3 8 13-76 6-8-11Zm39 14 12-7 22 24-12 10Z"/>
+  </g>
+</svg>

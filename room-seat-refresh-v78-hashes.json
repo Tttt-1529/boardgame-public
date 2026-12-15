@@ -1,0 +1,22 @@
+{
+  "runtime/room-audience.mjs": "07d314a6a6fbe99977131fc50cd2015b697e20f350c56d09dd44c1c903fda5c4",
+  "web/room-audience-ui.mjs": "60c64e7e304b38f5f3c6dcf307e56b9c3f2731ea424f336a584bf8441fd2d371",
+  "web/room-audience.css": "d3ef5809ecadd7ba39754a09fd37b371ceab505769d744f2663a912a63cad063",
+  "web/room-session.mjs": "1ef57974e542bc91b9c3b76c2ec4e91d4c8102caa9225377a4275ca71230fc10",
+  "web/richman/client.mjs": "93e0bce57dbd810266d79c5b5be7ed6b6f7644c57f9503860d682d864522d4ae",
+  "web/table-room-client.mjs": "4e0df135c651e86392e661fe2fe2b5b5518369bc3a77d0d79cfe5cb3961fb1eb",
+  "web/sports/rally-v33/friend-room.mjs": "8df10b8626db085c851812e27f5de53f1500ba8af1906babf5aad07292f998c1",
+  "web/platform-v77/food-chain.js": "732bda9f4fbdd74bf2d13a6eda492a42a12e07bfe0baa9aeb190956a6c3eca84",
+  "web/platform-v77/power-grid.js": "a2f3d71b78b40be2ab96cbd9e7eaac7a489ba16e6881246490a6b2d49e4c2f50",
+  "web/platform-v77/island-trade.js": "d4abe03076c074132012f3e2a74feaba81175e51f5434f5bc10585994c633d54",
+  "web/platform-v77/holdem.js": "356658a8d0f526738d0e9526dd4a8111dd40f25df6e4a7e796a5464fab684454",
+  "web/platform-v77/splendor.js": "d9d1c6a9f8c93ed5484c0455c4147a2aecc22cb3085174cd8069fe0f311bdc4a",
+  "web/platform-v77/exploding-kittens.js": "4e41b87e6e3a36ceb19b2a991027080e66f06f4f2b1ecfb4d8ff95006b543e12",
+  "web/platform-v77/guild-workshop.js": "0a8fa079305c0b4285888c8b2b56b21145954d65cb2ca68c34c259667f915f1d",
+  "web/platform-v77/valley-rail.js": "5d8ac6da34ca588867ea57d35e9c06e67753b60ae79290f67be5a0142994cf28",
+  "web/platform-v77/sichuan-mahjong.js": "7364ab28fd243a0d34381c611a9e4190638113207fc6c90e69c7cd80a77dc934",
+  "web/social-rooms-v44/social.js": "7305d1e9a951ee4d9487099898beec3095133917fa6038017e423e272358f94a",
+  "web/magical-athlete/presentation-v79/game.mjs": "0cbad98dc1a5517745f2e93b3ec5e9a810b43d90cb9a865a3a93151df13bd670",
+  "web/sports/index.html": "d3110514b0e21b61af7258ab940c76a79ce70a79aef6459330620de54090001f",
+  "web/magical-athlete/index.html": "e8285485e324af3262263660c9f3c9a240e95ed2674629d9dd81976d76d2d088"
+}

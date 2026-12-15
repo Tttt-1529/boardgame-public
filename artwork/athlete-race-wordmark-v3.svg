@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 190" width="824" height="190" role="img" aria-label="胡闹运动会">
+  <defs>
+    <linearGradient id="champagne" x1="0" y1="0" x2=".2" y2="1">
+      <stop stop-color="#fff5d6"/><stop offset=".55" stop-color="#ffe0a0"/><stop offset="1" stop-color="#edac63"/>
+    </linearGradient>
+    <linearGradient id="apricot" x1="0" y1="0" x2=".25" y2="1">
+      <stop stop-color="#ffdc94"/><stop offset=".4" stop-color="#f9aa6d"/><stop offset="1" stop-color="#e77655"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2=".32" y2="1">
+      <stop stop-color="#d8f8c6"/><stop offset=".5" stop-color="#98dbac"/><stop offset="1" stop-color="#55af8d"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2=".38" y2="1">
+      <stop stop-color="#c5f1e3"/><stop offset=".46" stop-color="#8cdbdb"/><stop offset="1" stop-color="#48a4bd"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2=".29" y2="1">
+      <stop stop-color="#ffc77d"/><stop offset=".47" stop-color="#f9915e"/><stop offset="1" stop-color="#df604f"/>
+    </linearGradient>
+    <linearGradient id="clay" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#e8996d"/><stop offset=".52" stop-color="#c37954"/><stop offset="1" stop-color="#a85d43"/>
+    </linearGradient>
+    <linearGradient id="racing-suit" x1="0" y1="0" x2=".82" y2="1">
+      <stop stop-color="#bcf3b8"/><stop offset=".53" stop-color="#85cd9b"/><stop offset="1" stop-color="#3c9c83"/>
+    </linearGradient>
+    <pattern id="tiles" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#fff1ca"/>
+      <path d="M0 0h6v6H0zM6 6h6v6H6z" fill="#314b50"/>
+    </pattern>
+    <filter id="rim" x="-16%" y="-15%" width="136%" height="138%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="0.25" flood-color="#faf2c3"/>
+      <feDropShadow dx="0" dy="4.5" stdDeviation="0.15" flood-color="#a96b52"/>
+      <feDropShadow dx="1" dy="6.5" stdDeviation="0.55" flood-color="#394147"/>
+      <feDropShadow dx="1" dy="9" stdDeviation="3" flood-color="#041c22" flood-opacity=".72"/>
+    </filter>
+    <style>
+      .edge{stroke:#203941;stroke-width:2.2;stroke-linejoin:round;paint-order:stroke fill}
+      .shine{fill:none;stroke:#fff5d2;stroke-width:1.4;stroke-linecap:round;opacity:.75}
+      .slot{fill:#244d55}
+      .rivets{fill:#356467;stroke:#fcdf9e;stroke-width:1}
+    </style>
+  </defs>
+
+  <!-- 胡：起跑架、发车格和环绕月部的弯道。 -->
+  <g transform="translate(23 24) rotate(-5 72 69)" filter="url(#rim)">
+    <path class="edge" fill="url(#champagne)" d="M27 12Q33 8 46 10L44 67 26 70Z"/>
+    <path fill="#ebac6b" d="M29 18 34 18 34 63 29 65Z"/>
+    <path class="edge" fill="url(#champagne)" d="M4 34Q28 36 62 31L64 46Q30 53 1 50Z"/>
+    <path fill="url(#tiles)" d="M5 37Q27 39 60 34L61 41Q34 46 4 44Z"/>
+    <path class="edge" fill="url(#champagne)" fill-rule="evenodd" d="M10 65 59 62Q62 62 63 65L61 119Q55 124 7 124ZM25 81 24 106 45 104 46 79Z"/>
+    <path class="shine" d="M14 69 57 66M12 118l3-44"/>
+    <path fill="#c37a53" d="M23 108 48 106 52 111 21 113Z"/>
+    <path fill="#427d73" d="M7 121 24 121 25 115 41 115 40 121 60 118 60 124 7 128Z"/>
+    <path class="edge" fill="url(#mint)" d="M76 49 116 47 118 61 75 65Z"/>
+    <path class="edge" fill="url(#mint)" d="M73 78 118 76 120 90 71 94Z"/>
+    <path stroke="#518e78" stroke-width="1.35" d="M89 50v12m12-13v13m-16 17v13m14-14v13m12-14v13"/>
+    <path d="M62 132Q78 111 79 92L81 35Q81 22 94 21L113 19Q129 18 129 34L129 106Q128 127 114 130L105 131"
+          fill="none" stroke="#294248" stroke-width="22" stroke-linecap="round"/>
+    <path d="M62 132Q78 111 79 92L81 35Q81 22 94 21L113 19Q129 18 129 34L129 106Q128 127 114 130L105 131"
+          fill="none" stroke="#f9dfad" stroke-width="18" stroke-linecap="round"/>
+    <path d="M62 132Q78 111 79 92L81 35Q81 22 94 21L113 19Q129 18 129 34L129 106Q128 127 114 130L105 131"
+          fill="none" stroke="url(#clay)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M62 132Q78 111 79 92L81 35Q81 22 94 21L113 19Q129 18 129 34L129 106Q128 127 114 130L105 131"
+          fill="none" stroke="#ffedbd" stroke-width="1.45" stroke-dasharray="5 4"/>
+    <path fill="url(#tiles)" d="M124 51h11v13h-11z"/>
+  </g>
+
+  <!-- 闹：节庆门楼、路标和门内高挂的赛事旗帜。 -->
+  <g transform="translate(179 18) rotate(3.5 72 68)" filter="url(#rim)">
+    <path class="edge" fill="url(#apricot)" d="M10 12 23 6Q27 5 32 9L44 21 31 36 11 22Q7 18 10 12Z"/>
+    <path fill="#693e45" d="M14 22 20 20 33 32 30 36Z"/>
+    <g fill="#fff0bb"><circle cx="22" cy="14" r="1.8"/><circle cx="28" cy="19" r="1.8"/><circle cx="34" cy="24" r="1.8"/></g>
+    <path class="edge" fill="url(#apricot)" d="M8 47 25 41 26 135 7 137Z"/>
+    <path class="edge" fill="url(#apricot)" d="M48 13Q79 15 116 10L131 19 130 117Q131 132 115 136L105 138 97 121Q110 124 112 115L112 30 47 31Z"/>
+    <path fill="url(#tiles)" d="M50 18Q81 19 115 14L124 20 124 24 51 26Z"/>
+    <path fill="#fff0c7" d="M9 61 25 58v5l-16 3Zm0 48 16-2v5l-16 2Zm104-55 17-3v5l-17 3Zm0 52 17-2v5l-17 3Z"/>
+    <path class="edge" fill="url(#blue)" d="M60 40 72 34 84 47 74 58 60 46Z"/>
+    <path fill="#fff1cb" d="m73 39 5 9-6 1-5-5z"/>
+    <path class="edge" fill="url(#champagne)" d="M34 52Q67 54 101 49L103 65 32 67Z"/>
+    <path class="edge" fill="url(#mint)" d="M36 75 102 73 101 102Q101 111 88 115L83 101Q88 101 89 94L89 88 50 90 50 116 35 117Z"/>
+    <path class="edge" fill="url(#champagne)" d="M61 62 77 61 76 132 62 138 59 132Z"/>
+    <path fill="#fff3c8" d="M39 78 99 76 98 81 40 83Z"/>
+    <path fill="#447f77" d="M62 123 75 122v6l-13 4Z"/>
+    <path class="shine" d="M10 50v18m0 48v15m105-97v19m4 59q-1 11-9 14"/>
+  </g>
+
+  <!-- 运：飘带偏旁是飞艇的风迹，走之底是大长腿的一整步。 -->
+  <g transform="translate(330 22) rotate(-3.5 76 69)" filter="url(#rim)">
+    <path class="edge" fill="url(#champagne)" d="M58 13Q92 14 127 10L121 26Q87 32 55 29L47 24Z"/>
+    <path class="edge" fill="url(#blue)" d="M45 37Q84 40 143 33L137 51Q97 56 47 54L36 49Z"/>
+    <path class="shine" d="M59 16q27 2 62-2M52 41q41 3 81-4"/>
+    <path fill="#fff0bd" d="m49 42-8 4 15 2-3-3 13-4Z"/>
+    <path class="edge" fill="url(#champagne)" d="M79 52 98 51Q86 76 68 91L113 82 122 97Q88 107 49 108L44 95Q63 82 79 52Z"/>
+    <path class="edge" fill="url(#apricot)" d="M104 70 118 62Q132 77 139 93L125 102Q119 86 104 70Z"/>
+    <path class="shine" d="M83 56q-12 21-24 32m54-18 17 23"/>
+    <path class="edge" fill="url(#blue)" d="M4 21 17 12 36 23 35 27 24 35 4 27Z"/>
+    <path fill="#fff3ca" d="M8 21 17 16 30 23 25 26Z"/>
+    <path class="edge" fill="url(#racing-suit)" d="M9 51 30 49Q41 49 39 59L34 86Q58 114 96 118Q110 120 124 114L133 127Q108 143 72 133Q51 128 29 109L17 126 4 116 17 93 21 65 9 66Q3 67 3 61Z"/>
+    <path class="shine" d="m10 55 21-2m1 8-5 24q40 47 96 32"/>
+    <path fill="#4a9d81" d="m18 100 10 4-8 15-9-5Zm96 18 4-2 9 12-6 3Z"/>
+    <path class="edge" fill="url(#red)" d="M8 111Q18 109 20 121L17 131 3 138Q-5 139-5 133L-3 126 4 121Z"/>
+    <path class="edge" fill="url(#red)" d="M119 117 128 109 139 108Q151 108 153 116L152 124 138 130 122 131 116 126Z"/>
+    <path fill="none" stroke="#fff2c8" stroke-width="2.6" stroke-linecap="round" d="m-3 133 16-6m105-1 28-4m-19-3 6-5m0 5 6-5m-134 6 5-3"/>
+  </g>
+
+  <!-- 动：计时赛道的双横、野兔急转的点和整块斜坡状的力。 -->
+  <g transform="translate(500 20) rotate(4 69 68)" filter="url(#rim)">
+    <path class="edge" fill="url(#champagne)" d="M7 18Q40 16 67 18L65 32 4 34Z"/>
+    <path class="edge" fill="url(#apricot)" d="M3 43Q36 41 73 42L70 58Q29 60 0 59Z"/>
+    <path fill="#fff1c6" d="M9 21 64 21 63 25 8 26ZM6 46l62-1-1 4-62 1Z"/>
+    <path fill="url(#tiles)" d="M5 45h14v11H5z"/>
+    <path class="edge" fill="url(#champagne)" d="M34 57 51 57Q44 79 25 102L57 95 62 112 8 124 2 108Q15 97 25 78Z"/>
+    <path class="shine" d="M38 60Q29 89 10 106m9 9 32-7"/>
+    <path class="edge" fill="url(#blue)" d="M75 42 133 38 138 44 134 111Q131 132 114 136L101 136 96 117 108 117Q114 117 115 106L119 57 73 59Z"/>
+    <path fill="#f1f5b7" d="m120 52 13-1-5 59q-2 14-12 17l-8 1v-5l7-2q7-3 8-14l5-51-8 1Z"/>
+    <path class="edge" fill="url(#blue)" d="M92 9 111 8Q108 44 102 71Q94 109 71 136L56 125Q81 99 86 66Z"/>
+    <path class="shine" d="M97 13Q94 68 80 99Q73 116 65 123"/>
+    <path fill="#e89860" d="M69 117 78 125l-7 8-10-8Z"/>
+    <g transform="translate(46 78) rotate(9 13 17)">
+      <path class="edge" fill="url(#mint)" d="M8 17C-3 12-6 4-2 3Q2 2 10 9L11 10Q7 1 11-1 16-3 20 11Q25 12 31 16Q33 21 31 26L24 28Q17 39 4 35L2 37-5 34-3 30-7 26-3 22 5 24 7 22Z"/>
+      <path fill="#fff3c5" d="M14 6q3 0 4 7l-2 1zm-15 0q5 2 9 7l-2 1zM21 23q7-2 10 0l-5 4-6 1Z"/>
+      <path d="m7 30 10-2m6 4-6 4m-18-11-4-3" fill="none" stroke="#3e8790" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="25" cy="18" r="1.6" fill="#213f4b"/>
+      <circle cx="30" cy="21" r="1.25" fill="#e58169"/>
+    </g>
+  </g>
+
+  <!-- 会：交叉的冲线旗、颁奖台、火箭助推和落在末笔上的奖牌。 -->
+  <g transform="translate(658 19) rotate(-3 71 69)" filter="url(#rim)">
+    <path class="edge" fill="url(#apricot)" d="M78 11Q93 22 112 31L144 43 137 60Q118 54 96 41L69 25Z"/>
+    <path class="edge" fill="url(#champagne)" d="M72 7 95 12Q77 34 56 45Q34 58 6 67L0 50Q26 42 48 27Z"/>
+    <path fill="url(#tiles)" d="M5 52q24-7 48-23l3 6q-22 17-48 24Z"/>
+    <path class="shine" d="m75 11 12 3m13 13q14 9 39 19"/>
+    <path class="edge" fill="url(#champagne)" d="M43 53 104 51 107 64Q75 69 41 67Z"/>
+    <path fill="#e9a45f" d="m58 61 10-4 3 10-13 1Zm23 0 6-4 4 8-10 1Z"/>
+    <path class="edge" fill="url(#champagne)" d="M64 86 85 84Q73 108 51 124L106 116 117 130 33 141 24 128Q50 108 64 86Z"/>
+    <path class="shine" d="M67 93q-9 18-28 33m4 7 55-9"/>
+    <path fill="#ffd28b" d="M1 79 15 74 33 74 28 90 12 96 14 87-3 88 6 83Z"/>
+    <path fill="#ffec9d" d="m9 82 23-3-4 7-22-1z"/>
+    <path class="edge" fill="url(#red)" d="M42 74 32 65 21 66 29 82 23 97 32 97 46 88Z"/>
+    <path class="edge" fill="url(#red)" d="M26 77Q64 70 108 72Q128 73 145 81Q134 89 113 92Q60 95 27 91Z"/>
+    <path fill="#a64f4a" d="M32 76 46 74 46 94 34 92Z"/>
+    <path fill="#ffca87" d="m32 77 4-1 1 4-4 1Zm5 4 5-1 1 4-5 1Zm-4 4 4-1 1 5-4 1Z"/>
+    <circle cx="109" cy="81" r="6" fill="#ffeab5" stroke="#854b43" stroke-width="1.2"/>
+    <circle cx="109" cy="81" r="3.7" fill="#4e9e98"/>
+    <path class="shine" d="M49 78q41-6 63-3m-6 6 2-2"/>
+    <path class="edge" fill="url(#apricot)" d="M94 111 106 102Q121 107 130 122L118 134Z"/>
+    <circle cx="113" cy="117" r="9" fill="url(#champagne)" stroke="#935941" stroke-width="1.1"/>
+    <path fill="#c77749" d="m113 110 2 4 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1Z"/>
+  </g>
+</svg>

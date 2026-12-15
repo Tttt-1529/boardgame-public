@@ -1,0 +1,39 @@
+.social-entry-loading[data-game-theme="werewords"] h1[data-werewords-wordmark],
+body[data-entry-active="werewords"] .game-entry-title h1[data-werewords-wordmark],
+.waiting-room[data-waiting-game="werewords"] .waiting-hero h1[data-werewords-wordmark],
+.room-hub-toolbar .room-header-name[data-werewords-wordmark],
+.social-werewords .social-hero h1[data-werewords-wordmark] {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+[data-werewords-wordmark] > .game-wordmark {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+[data-werewords-wordmark]::after {
+  content: "";
+  display: block;
+  aspect-ratio: 646 / 164;
+  background: center / contain no-repeat;
+}
+[data-werewords-wordmark="loading"]::after {
+  width: min(100%, 510px);
+  margin-inline: auto;
+  background-image: url("loading.webp");
+}
+[data-werewords-wordmark="entry"]::after {
+  width: min(100%, 376px);
+  background-image: url("entry.webp");
+}
+[data-werewords-wordmark="waiting"]::after {
+  width: min(390px, 70vw);
+  background-image: url("waiting.webp");
+}
+[data-werewords-wordmark="table"]::after {
+  width: clamp(124px, 12vw, 166px);
+  background-image: url("table.webp");
+}

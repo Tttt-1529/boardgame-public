@@ -1,0 +1,119 @@
+.atelier-seat-wallet{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;
+ margin-top:5px;padding:4px 5px;border-radius:7px;
+ background:linear-gradient(#263b35,#263831);box-shadow:inset 0 2px 3px #16272077;
+}
+.seat-stone{
+ display:grid;grid-template-columns:1fr;place-items:center;min-width:0;gap:2px;color:#fff1d7;
+ font:750 12px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+.seat-stone i{
+ width:min(100%,31px);height:24px;display:grid;place-items:center;position:relative;
+ background:radial-gradient(ellipse at 50% 91%,#111c19b8,transparent 64%);
+}
+.cut-stone{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #17251f70)}
+.seat-stone.is-empty i{opacity:.57}
+.seat-stone.is-empty b{color:#becbbc}
+.gem-chip-stack .chip-layer{
+ height:8px;left:50%;width:min(83%,46px);transform:translateX(-50%);
+ border-radius:50%;box-shadow:inset 0 -2px 0 #0000002f,inset 0 1px 0 #ffffff75;
+}
+.gem-chip-stack[data-color=gold] .chip-layer{
+ width:min(69%,37px);height:6px;border-radius:2px;transform:translateX(-50%) skewX(-15deg);
+ background:linear-gradient(180deg,#f6da83,#bf8831);border-color:#9d6c2b;
+}
+.gem-chip-stack .chip-face{
+ display:grid;place-items:center;left:50%;transform:translateX(-50%);
+ width:min(100%,55px);height:43px;bottom:calc((var(--layers) - 1)*3px + 5px);
+}
+.gem-chip-stack .chip-face>.cut-stone{filter:drop-shadow(0 2px 2px #212b3085)}
+.atelier-workspace .bank-row .bank-token:disabled{
+ opacity:1;background:#eeeee2;color:#536157;border-color:#d7d9c8;cursor:default;
+}
+.atelier-workspace .bank-row .bank-token:disabled .bank-remaining{color:#596459}
+.atelier-workspace .bank-token .gem-chip-stack{transform:scale(.86);margin:-3px 0}
+@media(max-width:600px){
+ .atelier-seat-wallet{gap:2px;padding-inline:3px}
+ .seat-stone{font-size:12px}
+ .seat-stone i{height:20px}
+ .gem-chip-stack .chip-face{height:37px}
+ .atelier-workspace .bank-token .gem-chip-stack{transform:scale(.74);margin:-6px 0}
+}
+
+.gem.carved-gem > .cut-stone {width:14px;height:14px;flex:none}
+.card-bonus .gem.carved-gem {width:max-content;min-width:38px;padding-inline:4px;white-space:nowrap}
+.card-bonus .carved-gem > .cut-stone {width:16px;height:16px}
+.dev-card .price-item .gem.carved-gem {width:auto;gap:2px;padding:0 2px}
+.dev-card .price-item .carved-gem > .cut-stone {width:11px;height:11px}
+.discount-card .carved-gem > .cut-stone {width:16px;height:16px}
+.atelier-seat-assets .discount-card .carved-gem > .cut-stone {width:14px;height:14px}
+#app .guild-panel .wallet-label .gem-chip-stack {width:100%;height:100%;transform:none}
+#app .guild-panel .wallet-label .chip-layer {display:none}
+#app .guild-panel .wallet-label .chip-face {
+ left:20px;top:7px;bottom:auto;width:36px;height:28px;transform:translateX(-50%);
+}
+
+/* Keep the original stock tile footprint. Only its contents are repainted. */
+#app .bank-panel .bank-token {--stock-fill:#386252;--stock-empty:#d5dacd}
+#app .bank-panel .bank-token[data-gem=gold] {--stock-slots:5;--stock-fill:#926528;--stock-empty:#e6dbbe}
+#app .bank-panel .bank-token .bank-remaining {
+ min-width:23px;padding-inline:3px;border-radius:4px;
+ background:#2d483d;color:#fff9e9;font-variant-numeric:tabular-nums;
+}
+#app .bank-panel .bank-token[data-gem=gold] .bank-remaining {background:#765624}
+#app .bank-panel .bank-token .gem-chip-stack {opacity:1}
+#app .bank-panel .bank-token .chip-layer {visibility:hidden}
+#app .bank-panel .bank-token .chip-face {bottom:12px}
+#app .bank-panel .bank-token .empty-stack .chip-face {opacity:.45}
+.bank-token .gem-chip-stack::after {
+ --slot-width:calc(100% / var(--stock-slots));
+ --stock-end:calc(var(--stock-count) * var(--slot-width));
+ content:"";position:absolute;left:2px;right:2px;bottom:3px;height:7px;
+ background:linear-gradient(90deg,var(--stock-fill) var(--stock-end),var(--stock-empty) 0);
+ mask-image:repeating-linear-gradient(90deg,#000 0 calc(var(--slot-width) - 1.5px),transparent 0 var(--slot-width));
+}
+.atelier-tier-jump { display: none; }
+.atelier-watch-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #a78c60;
+  border-radius: 10px;
+  background: #fff5d9;
+  color: #49361f;
+}
+.atelier-watch-notice > div { flex: 1 1 113px; min-width: 0; overflow-wrap: anywhere; }
+.atelier-watch-notice small { display: block; color: #67563a; }
+.atelier-watch-notice button, .atelier-tier-jump button {
+  min-height: 42px;
+  padding: 5px 9px;
+  border: 1px solid #8e7850;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #3c3021;
+}
+.atelier-watch-art {
+  position: relative;
+  display: grid;
+  width: 43px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.atelier-watch-art :is(img,svg) { width: 100%; height: 100%; object-fit: cover; }
+.atelier-market [data-tier-row] :is([data-card],[data-deck]) { scroll-margin-top: 14px; }
+
+@media (max-width: 760px) {
+  .atelier-tier-jump { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splendor-motion-layer :is(.motion-contact,.motion-pickup,.motion-cue,.noble-arrival),
+  .game-app[data-atelier-reduced=true] :is(.opponent.active,.just-dealt) { animation: none !important; }
+  .splendor-motion-layer .motion-contact { visibility: hidden; }
+}
+
+.splendor-motion-layer .splendor-flying-chip .chip-layer { visibility: hidden; }
