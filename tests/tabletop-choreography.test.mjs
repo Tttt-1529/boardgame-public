@@ -91,14 +91,41 @@ test('拆弹猫桌内只有一个摸牌按钮，剩余债务可见，同名手�
  assert.match(physicalSceneHTML(v,'p0',[],null,{blocked:true}),/id="draw"[^>]*disabled/);
 });
 const req=(code,op,body,token)=>new Request('http://localhost/api/table-rooms/exploding-kittens'+(code?'/'+code:'')+(op?'/'+op:''),{method:body?'POST':'GET',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
-test('好友房拒绝动画未完的真实请求；时钟无需GET/tick即可提交超时',async()=>{
- const store=new MemoryTableRoomStore(),now=Date.now(),a=await(await handleTableRequest(req(null,null,{name:'甲'}),store,now)).json(),b=await(await handleTableRequest(req(a.code,'join',{name:'乙'}),store,now)).json();
- let r=await(await handleTableRequest(req(a.code,'start',{version:b.version,requestId:'start-choreo-test'},a.token),store,now)).json();
- assert.equal(r.game.rules.cinematic,true);
- assert.equal((await handleTableRequest(req(a.code,'action',{version:r.version,requestId:'early-draw-test',action:{type:'draw'}},a.token),store,now+100)).status,409);
+// Use a conserved, legal first-deck order in the in-memory fixture only.
+async function openTimedCatRoom(topIsBomb) {
+ const store=new MemoryTableRoomStore(), now=Date.now();
+ const create=await handleTableRequest(req(null,null,{name:'甲'}),store,now);assert.equal(create.status,201);
+ const a=await create.json();
+ const join=await handleTableRequest(req(a.code,'join',{name:'乙'}),store,now);assert.equal(join.status,200);
+ const b=await join.json(),start=await handleTableRequest(req(a.code,'start',{version:b.version,requestId:'start-choreo-test'},a.token),store,now);
+ assert.equal(start.status,200);
+ const initial=await start.json();assert.equal(initial.game.rules.cinematic,true);
+ const fixed=await store.read(a.code);
+ const game=G.createGame({seats:fixed.seats,first:fixed.game.first,seed:123,now,...fixed.rules});
+ const i=game.deck.findIndex(c=>(type(c)==='explode')===topIsBomb);
+ assert.ok(i>=0);game.deck.unshift(...game.deck.splice(i,1));G.assertState(game);
+ assert.ok(await store.save({...fixed,game},fixed.version));
+ return {store,now,a,initial};
+}
+test('好友房拒绝动画未完的真实请求；正常牌超时后只摸一次并交棒',async()=>{
+ const {store,now,a,initial}=await openTimedCatRoom(false);
+ assert.equal((await handleTableRequest(req(a.code,'action',{version:initial.version,requestId:'early-draw-test',action:{type:'draw'}},a.token),store,now+100)).status,409);
  const raw=await store.read(a.code),deadline=raw.game.turnClock.deadline;
- await advanceTableClock(store,a.code,deadline);r=await store.read(a.code);assert.equal(r.game.turnCount,1);assert.equal(r.version,raw.version+1);
- assert.equal((await advanceTableClock(store,a.code,deadline)).version,r.version);
+ const r=await advanceTableClock(store,a.code,deadline);
+ assert.equal(r.game.turnCount,1);assert.equal(r.game.turnClock.id,'p1');assert.equal(r.game.pending,null);assert.equal(r.version,raw.version+1);
+ assert.equal(r.game.deck.length,raw.game.deck.length-1);G.assertState(r.game);
+ assert.deepEqual(await advanceTableClock(store,a.code,deadline),r);
+});
+test('好友房超时摸到炸弹时仅自动使用拆弹；放回前不扣下一席时间',async()=>{
+ const {store,a}=await openTimedCatRoom(true);
+ const raw=await store.read(a.code),deadline=raw.game.turnClock.deadline;
+ const r=await advanceTableClock(store,a.code,deadline);
+ assert.equal(r.version,raw.version+1);assert.equal(r.game.turnCount,0);assert.equal(r.game.turnClock.id,'p0');
+ assert.equal(r.game.pending?.kind,'insert');assert.equal(r.game.pending?.id,'p0');assert.equal(type(r.game.pending.card),'explode');G.assertState(r.game);
+ assert.deepEqual(await advanceTableClock(store,a.code,deadline),r);
+ const done=await advanceTableClock(store,a.code,r.game.turnClock.deadline);
+ assert.equal(done.game.turnCount,1);assert.equal(done.game.turnClock.id,'p1');assert.equal(done.game.pending,null);
+ assert.equal(done.version,r.version+1);G.assertState(done.game);
 });
 test('麻将点选自动同花三张，重选包含新点击牌且不会修改手牌',()=>{
  const hand=['m1','m3','m5','s2','s4','s8','p2','p9'],before=[...hand];
