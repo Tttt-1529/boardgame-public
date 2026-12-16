@@ -1,5 +1,5 @@
 'use client';
-import type { FormEvent } from 'react';
+import { useEffect, useRef, type FormEvent } from 'react';
 import { ArrowRight, ChevronDown, Coins, Plus, Settings2, Users } from 'lucide-react';
 import {WaitingRoom} from '../room-waiting';
 import { Card, Chips } from './table-art';
@@ -36,6 +36,11 @@ export function HoldemLobby({
   onRoom, onSettings, onBuyIn, onCode, onCommand,
 }: Props) {
   const host = room?.host === room?.myId;
+  const join=useRef<HTMLDetailsElement>(null);
+  useEffect(()=>{
+    const target=new URLSearchParams(location.search).get('room')?.toUpperCase()??'';
+    if(holdemRoomCode.test(target)&&join.current)join.current.open=true;
+  },[]);
   const blocked = busy || restoring;
   const validBuyIn = Number.isSafeInteger(buyIn) && buyIn >= 1 && buyIn <= 10000000;
   const validSettings = settings.smallBlind <= settings.bigBlind && [...blindFields, ...clockFields].every(field => {
@@ -82,7 +87,7 @@ export function HoldemLobby({
           {options}
           <button className="th-main-button" disabled={blocked || !validBuyIn || !validSettings}>创建房间 <ArrowRight size={17}/></button>
         </form>
-        <details className="th-lobby-panel room-join"><summary>加入房间</summary><form className="th-join-panel" onSubmit={submit(() => {
+        <details className="th-lobby-panel room-join" ref={join}><summary>加入房间</summary><form className="th-join-panel" onSubmit={submit(() => {
           if (!blocked && validBuyIn && holdemRoomCode.test(code)) onCommand('join', {buyIn}, true);
         })}>
           <label className="th-field">房间号

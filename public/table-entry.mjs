@@ -16,3 +16,19 @@ export function tableRoomSummary(game,row){
  const g=row.game,status=!g?'等待开局':g.phase==='finished'?'本局已结束':game==='splendor'?'第 '+g.round+' 轮':'第 '+g.turnCount+' 次行动';
  return `${status} · ${row.seats.length} 位玩家 · ${row.host===row.myId?'你是房主':'玩家'}`;
 }
+// The outer summary does not need card identities, private pending choices,
+// logs, or any seat credential. The original inner table keeps its own view.
+export function tableOverviewSnapshot(room,kind=room?.kind){
+ if(!isTableGame(kind)||!Array.isArray(room?.game?.players))return null;
+ const g=room.game;
+ const counts=(p,field,key)=>Array.isArray(p[field])?p[field].length:Number.isSafeInteger(p[key])?p[key]:undefined;
+ const values=(source,keys)=>Object.fromEntries(keys.flatMap(k=>Number.isFinite(source?.[k])?[[k,source[k]]]:[]));
+ const colors=['white','blue','green','red','black','gold'];
+ const players=g.players.map(p=>({
+  id:p.id,name:p.name,...(typeof p.alive==='boolean'&&{alive:p.alive}),
+  ...values(p,['score','points','handCount','cardsCount']),
+  ...(kind==='splendor'&&{tokens:values(p.tokens,colors),bonuses:values(p.bonuses,colors),
+   developmentCount:counts(p,'cards','developmentCount'),reservedCount:counts(p,'reserved','reservedCount'),nobleCount:counts(p,'nobles','nobleCount')}),
+ }));
+ return {code:room.code,kind,myId:room.myId,version:room.version,game:{players,active:g.active,phase:g.phase}};
+}

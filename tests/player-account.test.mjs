@@ -97,3 +97,50 @@ test('One unavailable old room does not block sign-in or discard the browser cre
  installPlayer(retried.data,storage);
  assert.deepEqual(legacySeats(storage).map(x=>x.token),[token]);
 });
+
+test('A bound room with a temporary read error remains recoverable; another room stays available',async t=>{
+ const {login,request,hub}=await fixture(t);
+ const anotherToken='b'.repeat(64),other={...backendSeat,number:'654321',game:'splendor',code:'SP654321',path:'/splendor?room=SP654321'};
+ const old=hub.accountSeat.bind(hub);
+ let fault=false;
+ hub.accountSeat=async(code,credential)=>{
+  if([other.code,other.number].includes(code)&&credential===anotherToken){
+   if(fault)throw Object.assign(Error('test storage unavailable'),{code:'EIO'});
+   return other;
+  }
+  return old(code,credential);
+ };
+ const first=await login('Tttt',[{code:backendSeat.code,token},{code:other.code,token:anotherToken}]);
+ const records=new Map(),storage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
+ installPlayer(first.data,storage);
+ fault=true;
+ const {refreshPlayerSeats,unreadPlayerRooms,playerDestination}=await import('../public/player-session.mjs');
+ const refresh=()=>refreshPlayerSeats(path=>request(path,{cookie:first.cookie}),storage);
+ const partial=await refresh();
+ assert.equal(partial.state,'partial');
+ assert.deepEqual(partial.data.seats.map(x=>x.code),[backendSeat.code]);
+ assert.deepEqual(partial.data.unavailableRooms,[{game:other.game,code:other.code,number:other.number}]);
+ assert.deepEqual(unreadPlayerRooms(storage),partial.data.unavailableRooms);
+ assert.equal(playerDestination('/',partial.data.seats,partial.data.unavailableRooms),'/');
+ assert.equal(playerDestination('/?room=654321',partial.data.seats,partial.data.unavailableRooms),'/?room=654321');
+ assert.equal(legacySeats(storage).filter(x=>x.token===anotherToken).length,1);
+ const failedPoll=await refreshPlayerSeats(()=>Response.json({error:'暂时不可用'},{status:503}),storage);
+ assert.equal(failedPoll.state,'unavailable');
+ assert.deepEqual(unreadPlayerRooms(storage),partial.data.unavailableRooms);
+ fault=false;
+ const ready=await refresh();
+ assert.equal(ready.state,'ready');
+ assert.deepEqual(ready.data.seats.map(x=>x.code).sort(),[backendSeat.code,other.code].sort());
+ assert.deepEqual(unreadPlayerRooms(storage),[]);
+ assert.equal(legacySeats(storage).filter(x=>x.token===anotherToken).length,1);
+});
+
+test('A successful switch to another local test profile clears the previous profile’s pending cache',async t=>{
+ const {accounts}=await fixture(t);
+ assert(accounts);
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ installPlayer({name:'本机甲',seats:[],pendingLegacy:[{code:backendSeat.code,token}]},storage);
+ assert.equal(legacySeats(storage).length,1);
+ installPlayer({name:'本机乙',seats:[]},storage);
+ assert.deepEqual(legacySeats(storage),[]);
+});

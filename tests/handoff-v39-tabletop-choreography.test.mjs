@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {createHoldem,applyHoldem,advanceHoldemTime,holdemView} from '../engine/holdem/game.mjs';
 import {pokerMotionMs,actionSeconds} from '../public/tabletop-tempo.mjs';
 import * as G from '../public/exploding-kittens/engine.mjs';
-import {catMotionHTML} from '../public/exploding-kittens/paws.mjs';
+import {transferView,transferPose} from '../public/exploding-kittens/transfer-motion.mjs';
+import {swapCargo} from '../public/exploding-kittens/card-flight.mjs';
 import {fanHandHTML,physicalSceneHTML} from '../public/exploding-kittens/physical-table.mjs';
 import {handleTableRequest,MemoryTableRoomStore,advanceTableClock} from '../server/table-rooms.mjs';
 import {createSichuan,mahjongActor,botMahjongAction} from '../engine/mahjong/sichuan.mjs';
@@ -47,18 +48,40 @@ test('拆弹猫洗牌在出牌之后，取消洗牌不播成功动画',()=>{
  while(t.pending?.kind==='reaction')t=G.act(t,G.actorId(t),{type:'pass'},t.motionUntil);
  assert.equal(t.tableMotions.some(m=>m.kind==='shuffle'),false);G.assertState(t);
 });
-test('拆弹猫盲抽的猫爪目标三视角一致，元数据和动画从不携带被偷牌身份',()=>{
- let s=clean(G.createGame({seed:23,cinematic:true,now:0})),cards=give(s,0,'taco',2),count=s.players[1].hand.length;
+test('拆弹猫盲抽的猫爪目标三视角一致，公开动作和局外视角不携带被偷牌身份',()=>{
+ let s=clean(G.createGame({players:3,seed:23,cinematic:true,now:0})),cards=give(s,0,'taco',2),count=s.players[1].hand.length;
  s=G.act(s,'p0',{type:'pair',cards,target:'p1',chooseCard:true},s.motionUntil);
- assert.equal(s.pending.kind,'steal');s=G.act(s,'p0',{type:'take',position:0},s.motionUntil);
- const m=s.tableMotions.at(-1);assert.equal(m.kind,'steal');assert.equal(m.actor,'p0');assert.equal(m.target,'p1');assert.equal(s.players[1].hand.length,count-1);
- for(const id of ['p0','p1']){const v=G.viewFor(s,id),html=catMotionHTML(v,id,m.startedAt+200);assert.match(html,/cue-steal/);for(const c of s.players.find(p=>p.id!==id).hand){assert.equal(JSON.stringify(v.tableMotions).includes(c),false);assert.equal(html.includes(c),false);}assert.equal(v.pending?.order,undefined);}
+ assert.equal(s.pending.kind,'steal');
+ s=G.act(s,'p0',{type:'take',position:0},s.motionUntil);
+ const m=s.tableMotions.at(-1),hidden=s.privateEvents.p0.card;
+ assert.equal(m.kind,'steal');assert.equal(m.actor,'p0');assert.equal(m.target,'p1');assert.equal(s.players[1].hand.length,count-1);
+ for(const id of ['p0','p1','p2']){
+  const v=G.viewFor(s,id),shown=transferView(v,id,m),point={x:10,y:10,w:20,h:28,angle:0};
+  assert.deepEqual({from:shown.from,to:shown.to,steal:shown.steal},{from:'p1',to:'p0',steal:true});
+  assert(!JSON.stringify(v.tableMotions).includes(JSON.stringify(hidden)));
+  assert.equal(v.pending?.order,undefined);
+  if(id==='p2'){
+   assert.equal(shown.card,null);
+   assert.equal(v.privateEvent,null);
+   assert(!JSON.stringify(v.presence).includes(JSON.stringify(hidden)));
+  }
+  if(id==='p0')assert.equal(shown.card,hidden);
+  const pose=transferPose(m,m.startedAt+m.duration*.60,point,point,point,id==='p0');
+  if(id!=='p0')assert.equal(pose.face,0);
+ }
 });
 test('拆弹猫交换只传整手背面；对双方计时都是交换完成后15秒',()=>{
- let s=clean(G.createGame({seed:37,swap:true,cinematic:true,now:0})),card=give(s,0,'swap')[0],b=[...s.players[1].hand];
+ let s=clean(G.createGame({players:3,seed:37,swap:true,cinematic:true,now:0})),card=give(s,0,'swap')[0],a=s.players[0].hand.filter(c=>c!==card),b=[...s.players[1].hand];
  s=G.act(s,'p0',{type:'play',card,target:'p1'},s.motionUntil);
- assert.deepEqual(s.players[0].hand,b);assert.equal(s.tableMotions.at(-1).kind,'swap');assert.equal(s.turnClock.startedAt,s.motionUntil);
- for(const id of ['p0','p1'])assert.match(catMotionHTML(G.viewFor(s,id),id,s.motionUntil-100),/cue-swap/);G.assertState(s);
+ const motion=s.tableMotions.at(-1);
+ assert.deepEqual(s.players[0].hand,b);assert.deepEqual(s.players[1].hand,a);assert.equal(motion.kind,'swap');assert.equal(s.turnClock.startedAt,motion.endsAt);assert.equal(s.turnClock.deadline-motion.endsAt,15000);
+ for(const id of ['p0','p1','p2']){
+  const v=G.viewFor(s,id);
+  assert.deepEqual(swapCargo(v,motion),[{from:'p0',to:'p1',count:a.length},{from:'p1',to:'p0',count:b.length}].filter(x=>x.count));
+  assert(swapCargo(v,motion).every(x=>Object.keys(x).sort().join(',')==='count,from,to'));
+  assert(v.players.filter(p=>p.id!==id).every(p=>p.hand===undefined));
+ }
+ G.assertState(s);
 });
 test('拆弹猫桌内只有一个摸牌按钮，剩余债务可见，同名手牌相邻',()=>{
  const s=clean(G.createGame({seed:31}));give(s,0,'skip',2);const v=G.viewFor(s,'p0'),fan=fanHandHTML(v,'p0',null),html=physicalSceneHTML(v,'p0',[],null,{hand:fan,now:1000});

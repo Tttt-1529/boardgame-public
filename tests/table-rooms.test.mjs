@@ -72,7 +72,12 @@ test('好友房：只有房主可补电脑，读取推进电脑仍走服务器�
 test('炸弹猫好友房：反制截止按服务器时钟，客户端不能提早超时或代真人放牌',async()=>{
  const{store,a,b}=await setup('exploding-kittens');let r=await store.read(a.code),s=r.game;
  for(const p of s.players){s.deck.push(...p.hand.filter(c=>K.CARDS[c].type==='nope'));p.hand=p.hand.filter(c=>K.CARDS[c].type!=='nope');}
- const give=(who,t)=>{const i=s.deck.findIndex(c=>K.CARDS[c].type===t);assert.ok(i>=0);who.hand.push(...s.deck.splice(i,1));};give(s.players[0],'skip');give(s.players[1],'nope');K.assertState(s);store.rooms.set(a.code,r);
+ const give=(who,t)=>{
+  if(who.hand.some(c=>K.CARDS[c].type===t))return;
+  const pool=[s.deck,s.unused,...s.players.filter(p=>p!==who).map(p=>p.hand)].find(list=>list.some(c=>K.CARDS[c].type===t));
+  assert.ok(pool,'chosen fixture card must be in the current game');
+  const i=pool.findIndex(c=>K.CARDS[c].type===t);who.hand.push(...pool.splice(i,1));
+ };give(s.players[0],'skip');give(s.players[1],'nope');K.assertState(s);store.rooms.set(a.code,r);
  const action={type:'play',card:s.players[0].hand.find(c=>K.CARDS[c].type==='skip')},now=Date.now();let v=await(await handleTableRequest(post('exploding-kittens','/'+a.code+'/action',r.version,a.token,{action}),store,now)).json();assert.equal(v.reactionDeadline,now+5000);assert.equal(v.game.pending.canRespond,false);assert.equal(v.game.pending.waiting,undefined);
  let guest=await(await handleTableRequest(request('exploding-kittens','/'+a.code,null,b.token),store,now+1)).json();assert.equal(guest.game.pending.canRespond,true);assert.equal((await handleTableRequest(post('exploding-kittens','/'+a.code+'/action',guest.version,a.token,{action:{type:'pass',deadline:0}}),store,now+2)).status,400);
  const lateNope={type:'nope',card:s.players[1].hand.find(c=>K.CARDS[c].type==='nope')};assert.equal((await handleTableRequest(post('exploding-kittens','/'+a.code+'/action',guest.version,b.token,{action:lateNope}),store,now+5001)).status,409);

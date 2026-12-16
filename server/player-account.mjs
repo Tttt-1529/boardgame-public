@@ -63,14 +63,17 @@ export function createPlayerAccounts(dataDir,{locked,now=Date.now}){
    try{
     const room=await hub.accountSeat(record.number,record.token);
     if(!room){remove.run(record.digest,player);return null;}
-    return {...room,token:record.token,activeAt:record.active||record.changed};
+    return {seat:{...room,token:record.token,activeAt:record.active||record.changed}};
    }catch(error){
-    if(unavailableSeat(error))remove.run(record.digest,player);
-    else reportFailure('读取已绑定席位',error);
-    return null;
+    if(unavailableSeat(error)){remove.run(record.digest,player);return null;}
+    reportFailure('读取已绑定席位',error);
+    // A temporary store failure is not a departure and must not delete the binding.
+    return {unavailable:{game:record.game,code:record.code,number:record.number}};
    }
   }));
-  return entries.filter(Boolean);
+  const seats=entries.flatMap(entry=>entry?.seat?[entry.seat]:[]);
+  const unavailableRooms=entries.flatMap(entry=>entry?.unavailable?[entry.unavailable]:[]);
+  return {seats,...(unavailableRooms.length&&{unavailableRooms})};
  }
  async function claimLegacy(player,rows,hub){
   const pending=[];
@@ -97,9 +100,9 @@ export function createPlayerAccounts(dataDir,{locked,now=Date.now}){
    return locked(lock(key),async()=>{
     const token=randomBytes(32).toString('hex'),existing=findName.get(key);
     const pendingLegacy=await claimLegacy(key,body.legacySeats,hub);
-    const seats=await seatsFor(key,hub);
+    const recovery=await seatsFor(key,hub);
     register.run(key,existing?.name??name,hash(token),now()+SESSION_SECONDS*1000);
-    return reply({name:existing?.name??name,seats,pendingLegacy},200,{'Set-Cookie':cookie(url,token,SESSION_SECONDS)});
+    return reply({name:existing?.name??name,...recovery,pendingLegacy},200,{'Set-Cookie':cookie(url,token,SESSION_SECONDS)});
    });
   }
 
@@ -108,7 +111,7 @@ export function createPlayerAccounts(dataDir,{locked,now=Date.now}){
   if(op==='status'&&request.method==='GET')return reply({name:player.name});
   return locked(lock(player.key),async()=>{
    if(!lookupAccount(request))return replaced(request);
-   if(op==='session'&&request.method==='GET')return reply({name:player.name,seats:await seatsFor(player.key,hub)});
+   if(op==='session'&&request.method==='GET')return reply({name:player.name,...await seatsFor(player.key,hub)});
    if(op==='logout'&&request.method==='POST'){
     logOut.run(player.key);
     return reply({ok:true},200,{'Set-Cookie':cookie(url,'',0)});

@@ -1,5 +1,6 @@
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 import {changeMembership,normalizeLobby} from './room-membership.mjs';
+import {score as splendorScore} from '../public/splendor/engine.mjs';
 import {canSpeak,voiceChannel} from '../social/engine.mjs';
 
 const modes=new Set(['blind','god']);
@@ -87,9 +88,10 @@ export function audienceState(room,kind,mode){
   players:rows.map((p,index)=>{
    const seat=room.seats[index];
    const hand=playerHand(kind,p);
+   const score=kind==='splendor'&&Array.isArray(p.cards)&&Array.isArray(p.nobles)?splendorScore(p):p.score;
    return {id:typeof p.id==='string'?p.id:seat?.id??String(index),name:p.name??seat?.name,alive:p.alive!==false,
     ...( ['holdem','splendor','exploding-kittens','sichuan-mahjong','card-chaos'].includes(kind)&&{handCount:hand.length}),
-    ...Number.isFinite(p.score)&&{score:p.score},...Number.isFinite(p.stack)&&{stack:p.stack},
+    ...Number.isFinite(score)&&{score},...Number.isFinite(p.stack)&&{stack:p.stack},
     ...(mode==='god'&&{
      hand,...socials.has(kind)&&typeof p.role==='string'&&{role:p.role},
      ...kind==='cheese-thief'&&{dice:cards(p.dice)},
@@ -126,7 +128,7 @@ function tableChatAccess(room,kind,seat){
  return {canSend:canSpeak(game,seat.id),until:game.deadline??null};
 }
 
-export function createRoomAudience(){
+export function createRoomAudience({blindOnly=()=>false}={}){
  const chats=new Map(),tableChats=new Map();
  function recent(list=[]){return list.filter(m=>now()-m.at<3600000);}
  function chatRows(number){return recent(chats.get(number));}
@@ -187,7 +189,7 @@ export function createRoomAudience(){
   const token=existing.watch?existing.token:randomBytes(24).toString('hex');
   const watch=existing.watch??addWatch(room,name,digest(token));
   const slots=lobby?seating(room,cap):[],target=slots.findIndex(p=>!p||p.away);
-  const seated=lobby&&target>=0;
+  const seated=lobby&&target>=0&&(!existing.watch||!blindOnly(catalog.id));
   if(seated)placeSeat(room,catalog,slots,target,null,watch);
   if(seated||!existing.watch)await save(room);
   return json({spectator:{number,game:catalog.id,token},seated,
@@ -198,7 +200,9 @@ export function createRoomAudience(){
   const seat=identity.seat?.away&&watch?null:identity.seat;
   fail(seat&&!seat.away||watch,'请使用房间凭据',403);
   const lobby=roomLobby(room),host=!!seat&&seat.id===room.host&&!seat.away;
-  const policy=spectatorPolicy(room);
+  const readOnly=blindOnly(catalog.id);
+  const policy=readOnly?'blind':spectatorPolicy(room);
+  const meta=()=>{const m=audienceMeta(room,catalog,seat??watch);return readOnly?{...m,mode:'blind',canMove:false}:m;};
   const mode=watch&&policy==='god'?'god':'blind';
   if(request.method==='GET'){
    if(operation==='tablechat'){
@@ -207,6 +211,7 @@ export function createRoomAudience(){
     return json({access,chat:recent(tableChats.get(number).rows)});
    }
    if(operation==='audio'){
+    fail(!readOnly,'本机闭眼观战不提供语音',403);
     fail(watch&&!watch.waitingSeat,'观战语音不可用',403);
     const after=Number(new URL(request.url).searchParams.get('after'))||0;
     return json({chunks:await voice(mode,Math.max(after,watch.joinedAt,room.audience?.modeChangedAt??0))});
@@ -214,12 +219,13 @@ export function createRoomAudience(){
    return json({
     game:catalog.id,name:catalog.name,code:room.code,number,version:room.version,seat:seat?.id??null,host,
     ...(watch&&{joinedAt:watch.joinedAt}),
-    nextSeat:!!watch?.waitingSeat,playable:!!seat&&(!room.game||!lobby),
-    audience:audienceMeta(room,catalog,seat??watch),state:watch&&!watch.waitingSeat?audienceState(room,catalog.id,mode):null,
-    chat:lobby?chatRows(number):[],watching:!!watch&&!watch.waitingSeat,
+    nextSeat:!readOnly&&!!watch?.waitingSeat,readOnly,noAudio:readOnly,playable:!!seat&&(!room.game||!lobby),
+    audience:meta(),state:watch&&!watch.waitingSeat?audienceState(room,catalog.id,mode):null,
+    chat:lobby&&!readOnly?chatRows(number):[],watching:!!watch&&!watch.waitingSeat,
    });
   }
   fail(request.method==='POST','操作方式无效',405);
+  fail(!readOnly||operation==='leave','本机闭眼观战仅供查看',403);
   const url=new URL(request.url);
   fail(!request.headers.get('origin')||request.headers.get('origin')===url.origin,'不接受跨站提交',403);
   const raw=await request.text();fail(raw.length<3200,'请求过大',413);
@@ -290,7 +296,7 @@ export function createRoomAudience(){
   return json({
    token,...(operation==='watch'&&{spectator:{game:catalog.id,number,token}}),
    ...(operation==='seat'&&{code:room.code,version:room.version,previousVersion,stableSeats,seated:!!watch,playable:!room.game&&!!watch,waitingSeat:!!watch&&!!room.game}),
-   audience:audienceMeta(room,catalog,seat??watch),
+   audience:meta(),
   });
  }
  return {enter,handle,tableChat,resetTableChat:number=>tableChats.delete(number),forget(number){chats.delete(number);tableChats.delete(number);}};

@@ -51,7 +51,8 @@ export default function MahjongTabletop(){
  const drawn=game?.phase==='playing'&&actor===myId&&visual.lastDraw?me.hand.lastIndexOf(visual.lastDraw):-1;
  const handOrder=me?me.hand.map((tile:string,index:number)=>({tile,index})).filter((x:Any)=>x.index!==drawn):[];
  if(drawn>=0)handOrder.push({tile:me.hand[drawn],index:drawn});
- const controls=<div className="mj-inside-controls" aria-label="桌内行动区"><div className="mj-control-status">{clock&&<b className={seconds<=5&&!busy?'urgent':''}>{busy?'…':(actor===myId?'你的':'对手')+'时间 '+seconds+'秒'}</b>}</div><div className="mj-decision-buttons">
+ const missingCount=!busy&&game?.phase==='playing'&&actor===myId&&me?.missing?me.hand.filter((t:string)=>t[0]===me.missing).length:0;
+ const controls=<div className="mj-inside-controls" aria-label="桌内行动区"><div className="mj-control-status">{clock&&<b className={seconds<=5&&!busy?'urgent':''}>{busy?'…':(actor===myId?'你的':'对手')+'时间 '+seconds+'秒'}</b>}{missingCount>0&&<small className="mj-missing-hint" aria-live="polite">先打缺门：{(SUIT_NAMES as Any)[me.missing]} · {missingCount} 张</small>}</div><div className="mj-decision-buttons">
   {game?.phase==='exchange'&&actor===myId&&<><span>已选 {selected.length}/3 张</span><button className="mj-primary" disabled={busy||selected.length!==3} onClick={()=>act({type:'exchange',tiles:selected.map(i=>me.hand[i])})}>确认换三张</button></>}
   {game?.phase==='dingque'&&actor===myId&&SUITS.map((suit:string)=><button key={suit} disabled={busy} onClick={()=>act({type:'missing',suit})}>定缺{(SUIT_NAMES as Any)[suit]} <small>{me.hand.filter((t:string)=>t[0]===suit).length}张</small></button>)}
   {game?.phase==='claim'&&actor===myId&&options.map((o:Any)=><button key={o.type} disabled={busy} className={'mj-response response-'+o.type} onClick={()=>act({type:o.type})}>{({win:'胡',pong:'碰',kong:'杠',pass:'过'} as Any)[o.type]}</button>)}

@@ -1,3 +1,4 @@
+import {tableOverviewSnapshot} from '../table-entry.mjs';
 import {randomizeNewGame} from "./seat-order.mjs?v=home-kittens-effects-v23-20261117";
 import {actionCopy, newNoble, playReceiptSound, receiptFor, unlockSound} from "./atelier-atelier-v39.mjs";
 import {createMotionPlayer,playNobleVisit} from "./motion-atelier-v39.mjs";
@@ -233,7 +234,7 @@ function inventory(id){
   const p=G.player(state,id),v=visible().players.find(x=>x.id===id);
   show(p.name+'的商会',`<div class="inventory-summary"><strong>${G.score(p)}分</strong><span>发展牌${p.cards.length}张 · 贵族${p.nobles.length}位</span></div><h3>永久折扣 · 不消耗</h3><div class="resources">${G.COLORS.map(c=>UI.discountBadge(c,G.bonuses(p)[c])).join('')}</div><h3>手中宝石 ${G.total(p.tokens)}/10</h3><div class="resources">${G.ALL_COLORS.map(c=>'<span class="inventory-held">'+UI.ownedChip(c,p.tokens[c])+'<small>'+G.LABELS[c]+'</small></span>').join('')}</div><h3>预留 ${p.reserved.length}/3</h3><div class="inventory">${v.reserved.map(r=>r.card?cardHTML(r.card,{enabled:false,inspect:true}):'<div class="hidden-reserve">第'+r.tier+'层盲牌（隐藏）<small>仅持有者可见</small></div>').join('')||'<p>没有预留牌。</p>'}</div><h3>已购发展牌</h3><div class="inventory">${[...p.cards].sort((a,b)=>G.COLORS.indexOf(G.CARDS[a].color)-G.COLORS.indexOf(G.CARDS[b].color)).map(id=>cardHTML(id,{enabled:false,inspect:true})).join('')||'<p>尚未购买发展牌。</p>'}</div>`);
 }
-function render(){if(state&&window.parent!==window)window.parent.postMessage({kind:'table-public-overview',room:{code:online.opened?online.room.code:'local-splendor',myId:HUMAN,version:online.opened?shownRoomVersion:revision,kind:'splendor',seats:online.opened?online.room.seats:state.players.map(p=>({id:p.id,name:p.name,ai:p.id!==HUMAN})),game:state.decks?G.viewFor(state,HUMAN):state}},location.origin);
+function render(){if(state&&window.parent!==window)window.parent.postMessage({kind:'table-public-overview',room:tableOverviewSnapshot({code:online.opened?online.room.code:'local-splendor',myId:HUMAN,version:online.opened?shownRoomVersion:revision,kind:'splendor',seats:online.opened?online.room.seats:state.players.map(p=>({id:p.id,name:p.name,ai:p.id!==HUMAN})),game:state.decks?G.viewFor(state,HUMAN):state})},location.origin);
   if(!state)return welcome();
   if(!online.opened)G.assertState(state);app.className='game-app';
   if(takeMode==='reserve'&&(!own()||!state.bank.gold||mine().reserved.length>=3))takeMode='different';

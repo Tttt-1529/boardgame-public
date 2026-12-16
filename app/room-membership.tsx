@@ -1,15 +1,44 @@
 import {seatReadiness} from '../public/room-readiness.mjs';
 import{replayModel}from'../public/room-replay.mjs';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {readyRetry} from '../public/room-ready-retry.mjs';
 import './room-membership.css';
 type Props={room:any;session:any;endpoint:string;onRoom:(r:any)=>void;onLeave?:()=>void;separateRematch?:boolean};
 function useMembershipCommand({room,session,endpoint,onRoom,onLeave}:Props){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
- async function send(op:string,body:any={}){if(busy||!room||!session)return;setBusy(true);setError('');try{
-  const r=await fetch(endpoint+'/'+room.code+'/'+op,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.token},body:JSON.stringify({...body,version:room.version,requestId:crypto.randomUUID()})}),data:any=await r.json();
-  if(!r.ok){if(r.status===409){const fresh=await fetch(endpoint+'/'+room.code,{headers:{Authorization:'Bearer '+session.token}});if(fresh.ok)onRoom(await fresh.json());}throw Error(data.error||'操作未完成');}
-  if(op==='leave'){onLeave?.();return;}onRoom(data);
- }catch(e:any){setError(e.message);}finally{setBusy(false);}}
+ const inFlight=useRef(false),visible=useRef({room,session}),mounted=useRef(false);
+ visible.current={room,session};
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ async function send(op:string,body:any={}){
+  if(inFlight.current||!room||!session)return;
+  const live=()=>mounted.current&&visible.current.room?.code===room.code&&visible.current.session?.token===session.token;
+  const requestId=crypto.randomUUID(),headers={'Content-Type':'application/json',Authorization:'Bearer '+session.token};
+  const readyForMatch=op==='ready'&&room.game?.phase==='finished'?room.game.createdAt:undefined;
+  const post=(version:number)=>fetch(endpoint+'/'+room.code+'/'+op,{method:'POST',headers,body:JSON.stringify({...body,version,requestId,readyForMatch})});
+  inFlight.current=true;setBusy(true);setError('');
+  try{
+   let r=await post(room.version),data:any=await r.json();
+   if(r.status===409&&live()){
+    const fresh=await fetch(endpoint+'/'+room.code,{headers:{Authorization:headers.Authorization}});
+    if(fresh.ok&&live()){
+     const latest=await fresh.json();
+     if(!live())return;
+     onRoom(latest);
+     if(op==='ready'){
+      const transition=readyRetry(room,latest,body.ready);
+      if(transition==='already')return;
+      if(transition==='retry'&&live()){
+       r=await post(latest.version);data=await r.json();
+      }
+     }
+    }
+   }
+   if(!live())return;
+   if(!r.ok)throw Error(data.error||'操作未完成');
+   if(op==='leave'){onLeave?.();return;}onRoom(data);
+  }catch(e:any){if(live())setError(e.message);}
+  finally{inFlight.current=false;if(mounted.current)setBusy(false);}
+ }
  return{send,busy,error};
 }
 /** This control belongs to one visible player-name row, not to a target selector. */

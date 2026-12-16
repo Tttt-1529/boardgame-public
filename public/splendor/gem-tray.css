@@ -117,3 +117,26 @@
 }
 
 .splendor-motion-layer .splendor-flying-chip .chip-layer { visibility: hidden; }
+
+/* The standalone classic table also uses these assets. Never let the original
+   bitmap size determine the geometry or pointer hitbox of a chip or discount. */
+.cut-stone { pointer-events:none; }
+#app .bank-panel .bank-token:disabled {
+ opacity:1;
+ background:#eef0e5;
+ color:#526354;
+ border-color:#d8dfd0;
+}
+@media (max-width:600px) {
+ body:not(.embedded) .topbar {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px 12px;
+ }
+ body:not(.embedded) .topbar > .brand {min-width:0;white-space:nowrap}
+ body:not(.embedded) .topbar > nav {justify-self:end;white-space:nowrap}
+ body:not(.embedded) .topbar > .room-hub-toolbar {grid-column:1 / -1;width:100%;margin:0}
+ body:not(.embedded) .topbar:has(> .room-hub-toolbar) nav > :is(#rules,#new),
+ body:not(.embedded) .topbar:has(> .room-hub-toolbar) > .brand small {display:none}
+}

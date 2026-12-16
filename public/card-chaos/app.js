@@ -1,3 +1,4 @@
+import {acceptedCardCue,playCardCue} from './presentation-feedback.mjs';
 import {createRoomSession} from '/room-session.mjs';
 import {installWaitingRoomStyles,renderWaitingRoom} from '/room-waiting.mjs';
 import '/room-hub-client.mjs';
@@ -5,7 +6,7 @@ import '/room-hub-client.mjs';
  const G=window.CardChaos,$=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let awards;if(typeof document.createElement==='function')import('/game-awards.mjs').then(m=>{awards=m;if(state)render();});
- let state=null,room=null,human=null,busy=false,error='',selected=[],pickKey='',toastTimer,lastFocus;
+ let cue=null,state=null,room=null,human=null,busy=false,error='',selected=[],pickKey='',toastTimer,lastFocus;
  const mine=()=>state.players.find(player=>player.id===human),ownTurn=()=>state?.phase==='playing'&&state.players[state.active].id===human&&!state.pending&&!busy&&!room?.membership?.away;
  function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3600);}
  function show(title,html){lastFocus=document.activeElement;$('#modal-title').textContent=title;$('#modal-body').innerHTML=html;if(!modal.open)modal.showModal();}
@@ -14,32 +15,41 @@ import '/room-hub-client.mjs';
  const client=createRoomSession('card-chaos',next=>{
   if(next.room?.version!==room?.version||next.room?.code!==room?.code){
    const game=next.room?.game;
+   cue=next.room?.code&&next.room.code===room?.code?acceptedCardCue(state,game):null;
    room=next.room;human=room?.myId;
    state=game?{...game,active:game.players.findIndex(p=>p.id===game.active),
      deck:Array(game.deckCount).fill(null),players:game.players.map(p=>({...p,hand:p.hand??Array(p.handCount).fill(null)}))}:null;
    selected=[];pickKey='';
   }
-  if(next.error&&next.error!==error)toast(next.error);
+  if(room&&next.error&&next.error!==error)toast(next.error);
   busy=next.busy;error=next.error;render();
  });
  function welcome(){
   $('#new-button').hidden=true;
-  app.innerHTML='<section class="welcome"><div class="welcome-copy"><h1>出招，拆招，<br>再来点<em>变数。</em></h1><p>组合牌型拿分，留一张破招反击。</p></div>'+
-   '<div class="setup-card" id="setup"><label>玩家昵称<input id="nickname" maxlength="24" autocomplete="nickname"></label>'+
-   '<button class="primary" id="create-room">创建房间</button><details class="room-join"><summary>加入房间</summary>'+
-   '<form id="join-room"><input id="room-number" maxlength="10" placeholder="六位数字房号" aria-label="房间号" required><button>确认加入</button></form></details></div></section>';
-  $('#nickname').value=localStorage.getItem('board-player-name')||'';
-  $('#room-number').value=client.target;
+  if(!app.querySelector('#setup')){
+   app.innerHTML='<section class="welcome"><div class="welcome-copy"><h1>出招，拆招，<br>再来点<em>变数。</em></h1><p>组合牌型拿分，留一张破招反击。</p></div>'+
+    '<div class="setup-card" id="setup"><label>玩家昵称<input id="nickname" maxlength="24" autocomplete="nickname"></label>'+
+    '<button class="primary" id="create-room" aria-describedby="setup-feedback">创建房间</button><details class="room-join"><summary>加入房间</summary>'+
+    '<form id="join-room"><input id="room-number" maxlength="10" placeholder="数字房号或 CC 开头的房号" aria-label="房间号" aria-describedby="setup-feedback" required><button>确认加入</button></form></details>'+
+    '<p id="setup-feedback" role="status"></p></div></section>';
+   $('#nickname').value=localStorage.getItem('board-player-name')||'';
+   $('#room-number').value=client.target;
+   $('.room-join').open=Boolean(client.target);
+   const join=code=>client.join(code,$('#nickname').value);
+   $('#create-room').onclick=()=>join('');
+   $('#join-room').onsubmit=e=>{e.preventDefault();join($('#room-number').value);};
+  }
   $('#create-room').disabled=busy;
-  const join=code=>client.join(code,$('#nickname').value);
-  $('#create-room').onclick=()=>join('');
-  $('#join-room').onsubmit=e=>{e.preventDefault();join($('#room-number').value);};
+  $('#join-room button').disabled=busy;
+  const feedback=$('#setup-feedback'),next=error|| (busy?'正在连接房间…':'');
+  if(feedback.textContent!==next)feedback.textContent=next;
  }
  function lobby(){
   installWaitingRoomStyles();
   const host=room.host===human,me=room.seats.find(p=>p.id===human),on=busy?'disabled':'';
   $('#new-button').hidden=false;
-  app.innerHTML=renderWaitingRoom('card-chaos',room,{settings:host?'<button id="add-bot" '+(busy||room.seats.length>=5?'disabled':'')+'>添加电脑</button><button id="start-room" class="primary" '+(busy||room.seats.length<3||!room.membership?.canStart?'disabled':'')+'>开始对局</button>':'',
+  const fallbackCode=room.roomHub?.number?'':'<p class="waiting-code">房号：<strong>'+esc(room.code)+'</strong></p>';
+  app.innerHTML=renderWaitingRoom('card-chaos',room,{settings:fallbackCode+(host?'<button id="add-bot" '+(busy||room.seats.length>=5?'disabled':'')+'>添加电脑</button><button id="start-room" class="primary" '+(busy||room.seats.length<3||!room.membership?.canStart?'disabled':'')+'>开始对局</button>':''),
    seatActions:seat=>host&&seat.id!==human?'<button data-kick="'+esc(seat.id)+'" '+on+'>移除</button>':!host&&seat.id===human?'<button id="ready-room" '+on+'>'+(me.ready?'取消准备':'准备')+'</button>':''});
   $('#add-bot')?.addEventListener('click',()=>client.write('configure',{addAI:true}));
   $('#start-room')?.addEventListener('click',()=>client.write('start'));
@@ -48,8 +58,12 @@ import '/room-hub-client.mjs';
  }
  function nextRound(){
   const ready=room.seats.find(p=>p.id===human)?.ready;
-  return room.host===human?'<button id="again-inline" class="primary" '+(busy||!room.membership?.canStart?'disabled':'')+'>开始</button>':
-   '<button id="again-inline" class="primary" '+(busy?'disabled':'')+'>'+(ready?'取消准备':'准备')+'</button>';
+  const host=room.host===human;
+  const waiting=room.seats.filter(seat=>seat.id!==room.host&&!seat.ai&&!seat.away&&!seat.ready).length;
+  const explanation=host?(waiting?'还差 '+waiting+' 位玩家准备。':'玩家已就位，可以再来一局。'):
+   (ready?'已准备，等待房主再开。':'准备后，房主可以开始下一局。');
+  return {explanation,button:'<button id="again-inline" class="primary" aria-describedby="rematch-status" '+(busy||(host&&!room.membership?.canStart)?'disabled':'')+'>'+
+   (host?'再来一局':ready?'取消下一局准备':'准备下一局')+'</button>'};
  }
  const lockName=k=>k==='play'?'封手':'封摸';
  function label(a){const target=a.target?state.players.find(p=>p.id===a.target).name:'';
@@ -74,12 +88,16 @@ import '/room-hub-client.mjs';
    if(q.kind==='tripleResponse'){const attacker=state.players.find(p=>p.id===q.attacker),groups=G.counter235Combos(mine().hand);return `<section class="action-panel response-panel"><div class="response-kicker">235 吃豹子</div><h3>${esc(attacker.name)}打出了豹子，要反击吗？</h3><p>出任意花色的一组2、3、5：对方−1分，并自选弃1张。每人每次豹子限一组；不再反制235。</p><div class="suggestions">${groups.slice(0,8).map((ids,i)=>`<button data-235="${i}">${ids.map(id=>G.CARDS[id].label).join(' ')} · 一键选好</button>`).join('')}</div><div class="confirm-row"><button class="primary" id="respond-235" ${!G.is235(selected)?'disabled':''}>出235 · 反击豹子</button><button id="react-pass">保留牌，不反击</button></div></section>`;}
    return `<section class="action-panel pending-banner"><h3>你的私密预告 · 左侧是牌堆顶</h3><p>选1张移到底部，或保留原序；查看不算摸牌，不触发负面。</p><div class="pending-cards">${q.cards.map(id=>cardHTML(id)).join('')}</div><button class="primary" id="pending-confirm">${selected.length?'把所选牌移到底部':'保留原顺序'}</button></section>`;
   }
-  if(state.phase==='finished')return `<section class="action-panel"><h3>${state.finishReason==='goal'?'这局已分胜负':'本局流局'}</h3><div class="confirm-row"><button class="primary" id="view-results">查看结算</button>${nextRound()}</div></section>`;
+  if(state.phase==='finished'){
+   const rematch=nextRound();
+   return `<section class="action-panel"><h3>${state.finishReason==='goal'?'这局已分胜负':'本局流局'}</h3><p id="rematch-status" role="status">${esc(rematch.explanation)}</p><div class="confirm-row"><button class="primary" id="view-results">查看结算</button>${rematch.button}</div></section>`;
+  }
   if(!ownTurn())return `<section class="action-panel"><h3>${esc(state.players[state.active].name)}正在思考<span class="thinking"><i></i><i></i><i></i></span></h3><p>你可以查看手牌和规则；有反应机会时，会停下来等你。</p></section>`;
   if(!opts.some(a=>JSON.stringify(a)===pickKey))pickKey=opts[0]?JSON.stringify(opts[0]):'';const picked=opts.find(a=>JSON.stringify(a)===pickKey);
   return `<section class="action-panel"><h3>${selected.length?'已选'+selected.length+'张 · 选择用法':'点牌出招，或先冒险摸牌'}</h3><div class="action-choices">${opts.map((a,i)=>`<button class="choice-button ${JSON.stringify(a)===pickKey?'active':''}" data-choice="${i}" aria-pressed="${JSON.stringify(a)===pickKey}">${esc(label(a))}</button>`).join('')}</div><p>${picked?esc(explanation(picked)):selected.length?state.turn.blockPlay?'被封手时，只能选择移祸/破招自救，或用援护解封。':'当前不能按所选牌出招：检查单牌/组合额度，或另选1～2张整备。':'牌上说明随时可看，可用组合也能一键选好。反应牌不必提前在这里打出。'}</p><div class="confirm-row"><button class="primary" id="confirm-action" ${!picked?'disabled':''}>${picked?'确认 · '+esc(label(picked)):'先选牌，再确认'}</button><button id="clear-selection" class="quiet" ${!selected.length?'disabled':''}>取消选择</button></div></section>`;
  }
  function render(){
+  document.body.dataset.cardChaosView=state?'table':room?'waiting':'entry';
   $('#new-button').hidden=!room;if(awards)Promise.resolve().then(()=>awards?.presentAwards({kind:'card-chaos',game:state,key:room?.code}));if(state)window.updateLocalSeatBar?.(state,human);if(!state){room?lobby():welcome();return;}const scroll=$('#events')?.scrollTop||0,focused=document.activeElement?.dataset.card,q=state.pending;
   const eligible=q?.id===human&&q.kind==='scout'?q.cards:mine().hand;selected=selected.filter(id=>eligible.includes(id));
   const current=state.players[state.active],responding=q?state.players.find(p=>p.id===q.id):current,t=state.turn,me=mine(),isMine=ownTurn(),canSelect=isMine||q?.id===human&&['discard','tripleResponse'].includes(q.kind),combos=isMine&&!t.blockPlay&&!t.comboUsed?G.possibleCombos(me.hand).slice(0,8):[],lastPlay=[...state.log].reverse().find(e=>e.type==='play'),last=G.CARDS[lastPlay?.cards?.[0]];
@@ -100,6 +118,8 @@ import '/room-hub-client.mjs';
   $('#react-counter')?.addEventListener('click',()=>send({type:'counter',card:me.hand.find(id=>G.CARDS[id].effect==='counter')}));$('#react-pass')?.addEventListener('click',()=>send({type:'pass'}));$('#respond-235')?.addEventListener('click',()=>send({type:'counter235',ids:[...selected]}));
   $('#room-resume-seat')?.addEventListener('click',()=>client.write('resume'));
   $('#quick-rules')?.addEventListener('click',rules);$('#view-results')?.addEventListener('click',results);$('#again-inline')?.addEventListener('click',newGame);
+  playCardCue(app,cue,window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  cue=null;
   if(focused)app.querySelector(`[data-card="${focused}"]`)?.focus({preventScroll:true});
  }
  function send(action){
@@ -122,4 +142,4 @@ import '/room-hub-client.mjs';
  $('#modal-close').onclick=close;
  modal.addEventListener('cancel',e=>{e.preventDefault();close();});
  $('.brand').onclick=e=>{e.preventDefault();if(!room)welcome();};
- welcome();client.restore();
+ render();client.restore();

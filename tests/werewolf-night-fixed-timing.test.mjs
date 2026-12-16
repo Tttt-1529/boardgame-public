@@ -1,15 +1,27 @@
 import assert from 'node:assert/strict';
 import * as W from '../social/engine.mjs';
 const seats=Array.from({length:12},(_,i)=>({id:'p'+i,name:'玩家'+i}));
+function finishDeal(g){
+ assert.equal(g.phase,'deal-roles');
+ const {flipAt,until}=g.roleDeal;
+ assert.equal(W.view(g,g.players[0].id,flipAt-1).myRole,undefined);
+ const first=W.view(g,g.players[0].id,flipAt);
+ assert.equal(first.myRole,g.players[0].role);
+ assert(first.players.every(p=>p.role===undefined));
+ assert.throws(()=>W.advance(g,g.players[0].id,{type:'ack'},g.players[0].id,until-1),/等待身份牌发完/);
+ assert.equal(W.tick(g,until-1),false);
+ assert.equal(W.tick(g,until),true);
+ return until;
+}
 let now=Date.now();
 const g=W.create('werewolf',seats,'standard12',now,{count:12,sheriff:true});
-for(const p of seats)W.advance(g,p.id,{type:'ack'},seats[0].id,now);
+now=finishDeal(g);
 const wolf=g.players.filter(p=>['wolf','wolfking','whitewolf'].includes(p.role));
 const vill=g.players.filter(p=>p.role==='villager');
 assert(wolf.length>=3&&vill.length>=2);
-assert.equal(g.nightSchedule.at(-1).until-now,80000);
+assert.equal(g.nightSchedule.at(-1).until-now,100000);
 assert.deepEqual(g.nightSchedule.map(slot=>[slot.phase,slot.closes-slot.opens]),[
- ['night-seer',15000],['night-wolves',30000],['night-witch',20000],['night-hunter',5000],['night-dawn',0]
+ ['night-seer',15000],['night-wolves',30000],['night-witch',40000],['night-hunter',5000],['night-dawn',0]
 ]);
 const seer=g.players.find(p=>p.role==='seer');
 const seerSlot=g.nightSchedule[0];
@@ -45,8 +57,9 @@ assert.equal(g.witchWindow.at,g.nightSchedule[g.nightStep].opens);
 const witch=g.players.find(p=>p.role==='witch');
 const hunter=g.players.find(p=>p.role==='hunter');
 const witchOpen=g.witchWindow.at;
-assert.equal(W.view(g,witch.id,witchOpen+9999).witchWindow.stage,'heal');
-assert.equal(W.view(g,witch.id,witchOpen+10000).witchWindow.stage,'poison');
+assert.equal(W.view(g,witch.id,witchOpen+14999).witchWindow.stage,'heal');
+assert.equal(W.view(g,witch.id,witchOpen+15000).witchWindow.stage,'poison');
+assert.equal(W.view(g,witch.id,witchOpen+39999).witchWindow.stage,'poison');
 assert.equal(W.tick(g,g.deadline-1),false);
 W.tick(g,g.deadline);
 const hunterOpen=g.nightSchedule[g.nightStep].opens;
@@ -93,7 +106,7 @@ for(const id of ids)assert(runoff.eligibleVoters.includes(id));
 W.advance(g,withdrawnBeforeSpeech,{type:'target',target:left},null,g.phaseStartedAt+1);
 W.tick(g,g.deadline);
 assert.equal(g.sheriff,left);
-console.log('狼人杀｜夜间80秒、固定15/30/10+10/5秒、预言家先查验、刀票保密、冲突空刀、未选不影响、重复取消、退水标记、首轮无票权、平票重投恢复票权');
+console.log('狼人杀｜夜间100秒、固定15/30/15+25/5秒、预言家先查验、刀票保密、冲突空刀、未选不影响、重复取消、退水标记、首轮无票权、平票重投恢复票权');
 
 {
 const seats=Array.from({length:12},(_,i)=>({id:'p'+i,name:'玩家'+i}));
@@ -102,13 +115,13 @@ const phase=(g)=>g.nightSchedule[g.nightStep];
 const role=(g,name)=>g.players.find(p=>p.role===name);
 const make=(board)=>{
  const g=W.create('werewolf',seats,board,start,{count:12,sheriff:false});
- for(const p of seats)W.advance(g,p.id,{type:'ack'},null,start);
+ finishDeal(g);
  return g;
 };
 const move=(g)=>{const due=g.deadline;assert(due>0);assert(W.tick(g,due));return due;};
 const until=(g,to,max=32)=>{for(let n=0;n<max&&g.phase!==to;n++)move(g);assert.equal(g.phase,to);};
 function verifySchedule(g){
- const night=g.nightSchedule, slots={'night-seer':15000,'night-wolves':30000,'night-witch':20000,'night-hunter':5000,'night-guard':7000,'night-pureseer':15000,'night-wolfwitch':15000,'night-gargoyle':15000};
+ const night=g.nightSchedule, slots={'night-seer':15000,'night-wolves':30000,'night-witch':40000,'night-hunter':5000,'night-guard':7000,'night-pureseer':15000,'night-wolfwitch':15000,'night-gargoyle':15000};
  assert.equal(night[0].darkUntil-night[0].starts,1000);
  for(const [i,s] of night.entries()){
   if(i)assert.equal(s.starts,night[i-1].until);
@@ -120,10 +133,11 @@ function verifySchedule(g){
  return night.map(s=>[s.phase,s.until-s.starts]);
 }
 const g=make('standard12');
-assert.equal(g.nightSchedule.at(-1).until-start,80000);
+const nightStart=g.nightSchedule[0].starts;
+assert.equal(g.nightSchedule.at(-1).until-nightStart,100000);
 const schedule=verifySchedule(g),witch=role(g,'witch'),seer=role(g,'seer'),hunter=role(g,'hunter'),wolf=role(g,'wolf'),villagers=g.players.filter(p=>p.role==='villager');
-assert.equal(W.view(g,wolf.id,start).nightCue.step,'dark');
-assert.equal(W.fastForward(g,start+100),false);
+assert.equal(W.view(g,wolf.id,nightStart).nightCue.step,'dark');
+assert.equal(W.fastForward(g,nightStart+100),false);
 assert.throws(()=>W.advance(g,seer.id,{type:'target',target:wolf.id},null,phase(g).opens-1));
 W.advance(g,seer.id,{type:'target',target:wolf.id},null,phase(g).opens);
 assert.equal(W.view(g,seer.id,phase(g).opens+1).knowledge.at(-1).wolf,true);
@@ -137,12 +151,12 @@ W.advance(g,wolf.id,{type:'select-target',target:villagers[0].id},null,wolfOpen)
 assert.equal(W.tick(g,g.deadline-1),false);
 move(g);
 let opens=phase(g).opens;
-assert.equal(W.view(g,witch.id,opens+9999).witchWindow.stage,'heal');
-assert.equal(W.view(g,witch.id,opens+10000).witchWindow.stage,'poison');
+assert.equal(W.view(g,witch.id,opens+14999).witchWindow.stage,'heal');
+assert.equal(W.view(g,witch.id,opens+15000).witchWindow.stage,'poison');
 W.advance(g,witch.id,{type:'witch-heal',yes:true},null,opens);
-assert.equal(W.tick(g,opens+19999),false);
+assert.equal(W.tick(g,opens+39999),false);
 assert.equal(g.potions.heal,true);
-assert.equal(W.view(g,witch.id,opens+20000).nightCue.step,'close');
+assert.equal(W.view(g,witch.id,opens+40000).nightCue.step,'close');
 move(g);
 assert.equal(g.potions.heal,false);
 assert.equal(g.phase,'night-hunter');
@@ -160,11 +174,11 @@ assert.deepEqual(verifySchedule(g),schedule);
 until(g,'night-witch');
 opens=phase(g).opens;
 assert.equal(g.witchWindow.at,opens);
-assert.equal(W.view(g,witch.id,opens+9999).witchWindow.stage,'heal');
-assert.equal(W.view(g,witch.id,opens+10000).witchWindow.stage,'poison');
-assert.equal(W.tick(g,opens+20000),false);
-W.advance(g,witch.id,{type:'witch-poison-select',target:villagers[1].id},null,opens+11000);
-W.advance(g,witch.id,{type:'witch-poison-confirm',yes:true},null,opens+12000);
+assert.equal(W.view(g,witch.id,opens+14999).witchWindow.stage,'heal');
+assert.equal(W.view(g,witch.id,opens+15000).witchWindow.stage,'poison');
+assert.equal(W.tick(g,opens+40000),false);
+W.advance(g,witch.id,{type:'witch-poison-select',target:villagers[1].id},null,opens+16000);
+W.advance(g,witch.id,{type:'witch-poison-confirm',yes:true},null,opens+17000);
 assert.equal(W.tick(g,g.deadline-1),false);
 move(g);
 assert.equal(g.night.poison,villagers[1].id);
@@ -177,7 +191,7 @@ for(const [board] of W.CATALOG.werewolf.variants.filter(([id])=>id!=='custom')){
  while(night.phase.startsWith('night-'))move(night);
  assert(!night.phase.startsWith('night-'),board);
 }
-console.log(JSON.stringify({passed:true,standardNightMs:80000,secondNightAfterVotes:true,fixedPoison:true,configuredBoards:W.CATALOG.werewolf.variants.filter(([id])=>id!=='custom').length}));
+console.log(JSON.stringify({passed:true,standardNightMs:100000,secondNightAfterVotes:true,fixedPoison:true,configuredBoards:W.CATALOG.werewolf.variants.filter(([id])=>id!=='custom').length}));
 
 
 }

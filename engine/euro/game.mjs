@@ -3,6 +3,12 @@ export class EuroError extends Error{}
 const ensure=(ok,message)=>{if(!ok)throw new EuroError(message);};
 const GOODS=['wood','ore','cloth'];
 export const GOOD_NAMES={wood:'木材',ore:'矿石',cloth:'布料',steel:'钢材',cargo:'货箱'};
+export const GUILD_SPOTS=Object.freeze([
+ {key:'gather-wood',label:'采木',limit:4},{key:'gather-ore',label:'采矿',limit:4},{key:'gather-cloth',label:'织布',limit:4},
+ {key:'mint',label:'委托金',limit:3},{key:'build',label:'建造',limit:3},{key:'contract',label:'交付',limit:3},{key:'study',label:'研习',limit:2},
+].map(spot=>Object.freeze(spot)));
+const guildLimits=Object.fromEntries(GUILD_SPOTS.map(({key,limit})=>[key,limit]));
+const hasGuildSeat=(g,key)=>(g.occupied[key]??0)<guildLimits[key];
 export const GUILD_CONTRACTS=[
  {name:'河畔市集',cost:{wood:2,cloth:1},vp:4,coins:2},
  {name:'钟楼修缮',cost:{wood:1,ore:2},vp:5,coins:1},
@@ -55,11 +61,11 @@ export function createEuro(kind,seats){ensure(['guild','rail'].includes(kind),'�
 function costText(cost){return Object.entries(cost).map(([good,n])=>`${GOOD_NAMES[good]}×${n}`).join(' · ');}
 function reachable(g,p){const distance={[p.home]:0},queue=[p.home];for(let i=0;i<queue.length;i++){const current=queue[i];for(const link of RAIL_LINKS){if(g.links[link.id]!==p.id)continue;const to=link.a===current?link.b:link.b===current?link.a:null;if(to&&distance[to]===undefined){distance[to]=distance[current]+1;queue.push(to);}}}return distance;}
 export function euroOptions(g,id){if(euroActor(g)!==id)return [];const p=seat(g,id);if(g.kind==='guild'){
-  const options=[];for(const good of GOODS){const spot='gather-'+good;if((g.occupied[spot]??0)<4)options.push({id:spot,type:'gather',good,spot,label:`采集${GOOD_NAMES[good]} ×2`});}
-  if((g.occupied.mint??0)<3)options.push({id:'mint',type:'mint',spot:'mint',label:'领取委托金 +3'});
-  if((g.occupied.build??0)<3&&p.workshops.length<3&&p.goods.wood>=2&&p.goods.ore>=1&&p.coins>=3)for(const good of GOODS)options.push({id:'build-'+good,type:'build',good,spot:'build',label:`建造${GOOD_NAMES[good]}工坊 · 2分`});
-  if((g.occupied.contract??0)<3)for(let i=0;i<g.market.length;i++){const card=GUILD_CONTRACTS[g.market[i]];if(Object.entries(card.cost).every(([good,n])=>p.goods[good]>=n))options.push({id:'contract-'+i,type:'contract',index:i,spot:'contract',label:`交付「${card.name}」 · ${card.vp}分`});}
-  if((g.occupied.study??0)<2&&p.coins>=3&&p.knowledge<3)options.push({id:'study',type:'study',spot:'study',label:'研习技艺 · 3金币 / 终局2分'});
+  const options=[];for(const good of GOODS){const spot='gather-'+good;if(hasGuildSeat(g,spot))options.push({id:spot,type:'gather',good,spot,label:`采集${GOOD_NAMES[good]} ×2`});}
+  if(hasGuildSeat(g,'mint'))options.push({id:'mint',type:'mint',spot:'mint',label:'领取委托金 +3'});
+  if(hasGuildSeat(g,'build')&&p.workshops.length<3&&p.goods.wood>=2&&p.goods.ore>=1&&p.coins>=3)for(const good of GOODS)options.push({id:'build-'+good,type:'build',good,spot:'build',label:`建造${GOOD_NAMES[good]}工坊 · 2分`});
+  if(hasGuildSeat(g,'contract'))for(let i=0;i<g.market.length;i++){const card=GUILD_CONTRACTS[g.market[i]];if(Object.entries(card.cost).every(([good,n])=>p.goods[good]>=n))options.push({id:'contract-'+i,type:'contract',index:i,spot:'contract',label:`交付「${card.name}」 · ${card.vp}分`});}
+  if(hasGuildSeat(g,'study')&&p.coins>=3&&p.knowledge<3)options.push({id:'study',type:'study',spot:'study',label:'研习技艺 · 3金币 / 终局2分'});
   options.push({id:'rest',type:'rest',spot:'rest',label:'临时帮工 · 1金币'});return options;
  }
  const options=[{id:'wood',type:'gather',good:'wood',label:'采木 +2'},{id:'steel',type:'gather',good:'steel',label:'炼钢 +2'},{id:'cargo',type:'gather',good:'cargo',label:'装载货箱 +1'},{id:'mint',type:'mint',label:'运输补贴 +3 金币'}],distance=reachable(g,p);

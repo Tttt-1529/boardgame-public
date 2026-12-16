@@ -1,11 +1,11 @@
 import {createRoomAudience,audienceMeta,audienceIdentity,pinLobbyPositions} from './room-audience.mjs';
-import fs from'node:fs/promises';import path from'node:path';import{randomInt,randomBytes,createHash,timingSafeEqual}from'node:crypto';import{ROOM_GAMES,roomGame,switchOptions}from'../public/room-hub-catalog.mjs';
+import fs from'node:fs/promises';import path from'node:path';import{randomInt,randomBytes,createHash,timingSafeEqual}from'node:crypto';import{ROOM_GAMES,roomGame,seatsForGameSwitch,switchOptions}from'../public/room-hub-catalog.mjs';
 import {validRoomCode} from '../public/room-entry-code.mjs';
 import {playingRoom,roomPresence,removeSQLiteRoom,updateOfflineSeats} from './room-lifetime.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}}),fail=(ok,text,status=400)=>{if(!ok)throw Object.assign(Error(text),{status});},hash=t=>createHash('sha256').update(t).digest('hex');
 const social=id=>['werewolf','avalon','cheese-thief','werewords'].includes(id),indexed=id=>['splendor','exploding-kittens'].includes(id),key=(g,c)=>g+':'+c;
 export function identifyRoomPath(url){for(const g of ROOM_GAMES){const rest=url.pathname.slice(g.endpoint.length);if(url.pathname===g.endpoint||url.pathname.startsWith(g.endpoint+'/')){if(g.endpoint==='/api/social'&&g.id!=='werewolf')continue;const [code,op]=rest.replace(/^\//,'').split('/');return{game:g.id,code:code||null,op:op||null};}}return null;}
-export async function createRoomHub(dataDir,{stores,locked,choose=randomInt,lifetime}={}){
+export async function createRoomHub(dataDir,{stores,locked,choose=randomInt,lifetime,blindAudienceGames}={}){
  const file=path.join(dataDir,'room-directory-v1.json');let state={version:1,rooms:{},aliases:{}};
  try{state=JSON.parse(await fs.readFile(file,'utf8'));fail(state.version===1&&state.rooms&&state.aliases,'房号索引格式不正确');for(const[n,r]of Object.entries(state.rooms)){fail(/^\d{6,9}$/.test(n)&&roomGame(r.game)&&r.number===n,'房号索引校验失败');}}catch(e){if(e.code!=='ENOENT')throw e;}
  const store=g=>social(g)?stores.social:g==='richman'?stores.richman:g==='sports'?stores.sports:g==='magical-athlete'?stores.magical:stores.regular;
@@ -14,7 +14,7 @@ export async function createRoomHub(dataDir,{stores,locked,choose=randomInt,life
  const presence=lifetime&&roomPresence(lifetime);
  const voiceRooms=new Map();
  const seatMutations=new Set(['configure','add-ai','remove-ai','test-bot','kick','leave','start','rematch','again']);
- const audience=createRoomAudience();
+ const audience=createRoomAudience({blindOnly:game=>blindAudienceGames?.has(game)===true});
  async function persist(next){await fs.mkdir(dataDir,{recursive:true});const temp=file+'.'+randomBytes(6).toString('hex')+'.tmp';await fs.writeFile(temp,JSON.stringify(next),{flag:'wx'});try{await fs.rename(temp,file);}catch(e){await fs.unlink(temp).catch(()=>{});throw e;}state=next;}
  async function ensure(g,c){return locked('hub-index',async()=>{const known=state.aliases[key(g,c)];if(known)return state.rooms[known];let number;for(let digits=6;digits<=9&&!number;digits++){const low=10**(digits-1),span=9*low;for(let i=0;i<64;i++){const n=String(low+choose(span));if(!state.rooms[n]&&!await stores.regular.read(n)&&!await stores.social.read(n)&&!await stores.richman.read(n)&&!await stores.sports?.read(n)&&!await stores.magical?.read(n)){number=n;break;}}}fail(number,'可用房号已满，请稍后再试',503);const entry={number,game:g,code:c,revision:1,createdAt:Date.now()},next=structuredClone(state);next.rooms[number]=entry;next.aliases[key(g,c)]=number;await persist(next);return entry;});}
  function auth(r,request){const token=(request.headers.get('authorization')??'').replace(/^Bearer /,'');if(!/^[a-f0-9]{48,64}$/.test(token))return null;const digest=Buffer.from(hash(token),'hex');return r.seats.find(p=>typeof p.tokenHash==='string'&&/^[a-f0-9]{64}$/.test(p.tokenHash)&&timingSafeEqual(Buffer.from(p.tokenHash,'hex'),digest));}
@@ -90,6 +90,7 @@ export async function createRoomHub(dataDir,{stores,locked,choose=randomInt,life
   return locked('hub-room:'+number,async()=>{
    const entry=state.rooms[number];
    fail(entry&&!await expire(entry),'房间不存在或已解散',404);
+   fail(!blindAudienceGames||blindAudienceGames.has(entry.game),'当前本机游戏不开放观战',404);
    return locked(entry.code,async()=>{
     const backend=store(entry.game),room=await backend.read(entry.code);
     fail(valid(room),'房间不存在或已解散',404);
@@ -160,14 +161,14 @@ export async function createRoomHub(dataDir,{stores,locked,choose=randomInt,life
   return locked('hub-room:'+b.number,async()=>{const entry=state.rooms[b.number];fail(entry&&!await expire(entry),'房间不存在或已解散',404);const old=await get(entry.game,entry.code);fail(valid(old),'房间已解散',404);const me=auth(old,request);fail(me,'请恢复原席位',403);fail(me.id===old.host&&!me.away,'只有房主可以换游戏',403);fail(!old.game||old.game.phase==='finished','请在本局结束后更换游戏',409);fail(Number.isSafeInteger(b.version)&&old.version===b.version,'房间刚刚更新，请同步后再试',409);
    if(entry.game===b.game)return json({roomRedirect:meta(entry,old,me.id)});
    fail(store(b.game),'这款游戏的房间暂未开放',409);const target=roomGame(b.game),option=switchOptions(old.seats).find(g=>g.id===target.id);fail(!option.disabled,option.reason,409);
-   const keptHumans=old.seats.filter(p=>p.tokenHash),bots=old.seats.filter(p=>!p.tokenHash).slice(0,target.ai?Math.max(0,target.max-keptHumans.length):0),kept=old.seats.filter(p=>keptHumans.includes(p)||bots.includes(p));
+   const active=seatsForGameSwitch(old.seats),keptHumans=active.filter(p=>p.tokenHash),bots=active.filter(p=>!p.tokenHash).slice(0,target.ai?Math.max(0,target.max-keptHumans.length):0),kept=active.filter(p=>keptHumans.includes(p)||bots.includes(p));
    const url=new URL(target.endpoint,request.url),body={name:me.name,...(social(target.id)?{kind:target.id}:{})},headers={'Content-Type':'application/json'};
    const createdResponse=await dispatch(new Request(url,{method:'POST',headers,body:JSON.stringify(body)}));fail(createdResponse.ok,'新游戏房间准备失败，原房间保留',503);const created=await createdResponse.json(),fresh=await get(target.id,created.code);fail(fresh&&!fresh.game,'新游戏准备不完整',503);
    const ids=new Map(kept.map((p,i)=>[p.id,indexed(target.id)?'p'+i:randomBytes(16).toString('hex')]));fresh.host=ids.get(old.host);fresh.seats=kept.map((p,i)=>({id:ids.get(p.id),name:p.name,avatar:p.avatar??i,ready:false,away:false,...(p.tokenHash?{tokenHash:p.tokenHash,ai:indexed(target.id)?false:null}:{ai:indexed(target.id)?true:'professional'}),...(target.id==='holdem'?{buyIn:1000}:{})}));fresh.audience=old.audience?{mode:old.audience.mode,modeChangedAt:Date.now(),positions:{},members:old.audience.members.filter(p=>!p.waitingSeat)}:undefined;fresh.receipts=['richman','sports','magical-athlete'].includes(target.id)?[]:{};fresh.version++;if(target.id==='richman')fresh.status='lobby';
    fail(await store(target.id).save(fresh,fresh.version-1),'新游戏准备冲突，原房间保留',409);
    try{await locked('hub-index',async()=>{const next=structuredClone(state),updated={...entry,game:target.id,code:fresh.code,revision:entry.revision+1,switchedAt:Date.now(),...(presence&&{retired:[...(entry.retired??[]),{game:entry.game,code:entry.code}]})};next.rooms[b.number]=updated;next.aliases[key(target.id,fresh.code)]=b.number;await persist(next);});}catch(error){fresh.closed=true;fresh.status=target.id==='richman'?'closed':fresh.status;const version=fresh.version++;await store(target.id).save(fresh,version);throw error;}
    voiceRooms.delete(b.number);audience.forget(b.number);await track(state.rooms[b.number],me);
-   return json({roomRedirect:meta(state.rooms[b.number],fresh,fresh.host),removedBots:old.seats.length-kept.length});
+   return json({roomRedirect:meta(state.rooms[b.number],fresh,fresh.host),removedBots:active.length-kept.length});
   });
  }
  async function handle(request,dispatch){try{

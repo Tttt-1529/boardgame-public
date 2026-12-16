@@ -18,5 +18,8 @@ export const ROOM_GAMES=[
  {id:'werewords',name:'狼人真言',endpoint:'/api/social',min:4,max:10,ai:false},
 ];
 export const roomGame=id=>ROOM_GAMES.find(g=>g.id===id);
-export function switchOptions(seats){const humans=seats.filter(p=>p.human||p.tokenHash||!p.ai).length,bots=seats.length-humans;return ROOM_GAMES.map(g=>{const disabled=humans>g.max,removedBots=g.ai?Math.max(0,humans+bots-g.max):bots;return{...g,disabled,removedBots,reason:disabled?`已有${humans}位真人，${g.name}最多${g.max}人`:'',hint:removedBots?`自动移除${removedBots}位电脑`:humans+bots<g.min?`至少${g.min}人开局，可先换游戏再邀请朋友`:''};});}
+// Settled history may still contain explicitly departed seats. They are
+// not part of a new game's party or its capacity calculation.
+export const seatsForGameSwitch=seats=>seats.filter(seat=>!seat.away);
+export function switchOptions(seats){const active=seatsForGameSwitch(seats),humans=active.filter(p=>p.human||p.tokenHash||!p.ai).length,bots=active.length-humans;return ROOM_GAMES.map(g=>{const disabled=humans>g.max,removedBots=g.ai?Math.max(0,humans+bots-g.max):bots;return{...g,disabled,removedBots,reason:disabled?`已有${humans}位真人，${g.name}最多${g.max}人`:'',hint:removedBots?`自动移除${removedBots}位电脑`:humans+bots<g.min?`至少${g.min}人开局，可先换游戏再邀请朋友`:''};});}
 

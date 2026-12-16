@@ -13,7 +13,7 @@ export function createRoomVoice(fetchRoom){
  }
  const mic=button('microphone','麦克风'),listen=button('speaker','扬声器');
  controls.append(mic,listen);dock.append(controls,status);
- let room=null,key='',stream=null,capture=0,recorder,timer,cursor=-1,listening=false,polling=false,playing=null,queue=[],opening=false;
+ let room=null,key='',stream=null,closed=false,scope=0,capture=0,recorder,timer,cursor=-1,listening=false,polling=false,playing=null,queue=[],opening=false;
  const render=()=>{
   mic.disabled=opening;mic.setAttribute('aria-busy',String(opening));
   mic.title=stream?'关闭麦克风':'开启麦克风';mic.setAttribute('aria-pressed',String(!!stream));
@@ -44,12 +44,12 @@ export function createRoomVoice(fetchRoom){
  }
  async function poll(){
   if(!room||!listening||polling)return;
-  const connection=key;polling=true;
+  const connection=scope;polling=true;
   try{
    const response=await request('GET');
-   if(!response.ok||connection!==key||!listening)return;
+   if(!response.ok||connection!==scope||!listening)return;
    const data=await response.json();
-   if(connection!==key||!listening)return;
+   if(connection!==scope||!listening)return;
    if(data.seq<cursor)clearPlayback();
    cursor=data.seq;queue.push(...data.chunks);queue=queue.slice(-8);playNext();
   }catch{}finally{polling=false;}
@@ -77,6 +77,7 @@ export function createRoomVoice(fetchRoom){
  }
  mic.onclick=async()=>{
   status.textContent='';
+  if(closed||!room)return;
   if(stream){stopMic();return;}
   if(opening)return;
   const turn=++capture;opening=true;render();
@@ -93,18 +94,19 @@ export function createRoomVoice(fetchRoom){
    stopMic();status.textContent=error.name==='NotAllowedError'?'请允许使用麦克风':error.message;
   }
  };
- listen.onclick=()=>{status.textContent='';listening=!listening;cursor=-1;if(!listening)clearPlayback();render();void poll();};
+ listen.onclick=()=>{if(closed||!room)return;scope++;status.textContent='';listening=!listening;cursor=-1;if(!listening)clearPlayback();render();void poll();};
  const pollTimer=setInterval(poll,680);
- window.addEventListener('pagehide',()=>{stopMic();clearPlayback();});
+ const release=()=>{scope++;stopMic();clearPlayback();listening=false;cursor=-1;render();};
+ window.addEventListener('pagehide',release);
  render();
  return {
   update(model,token){
-   const next=model&&token&&!restricted.has(model.game)?model.number+':'+model.game:'';
-   if(next!==key){stopMic();clearPlayback();listening=false;cursor=-1;status.textContent='';render();}
+   const next=!closed&&model&&token&&!restricted.has(model.game)?model.number+':'+model.game+':'+(model.revision??''):'';
+   if(next!==key||room?.token!==token){release();status.textContent='';}
    room=next?{number:model.number,token}:null;key=next;
    if(!room){dock.remove();return null;}
    return dock;
   },
-  close(){stopMic();clearInterval(pollTimer);clearPlayback();dock.remove();},
+  close(){closed=true;room=null;key='';release();clearInterval(pollTimer);window.removeEventListener('pagehide',release);dock.remove();},
  };
 }

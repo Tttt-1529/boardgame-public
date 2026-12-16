@@ -1,6 +1,7 @@
 import {createHash,randomInt,timingSafeEqual} from 'node:crypto';
 import {readFcmPresentation} from './fcm-presentation.mjs';
 import {closeVacantRoom,needsImmediateClose} from './room-close.mjs';
+import {playingRoom} from './room-lifetime.mjs';
 const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}});
 const fault=(message,status=400)=>Object.assign(Error(message),{status});
 const human=p=>!!p.tokenHash;
@@ -66,10 +67,19 @@ export async function withRoomMembership(request,store,kind,next){
   if(r?.closed)return json({error:'房间已解散',closed:true,code},404);
   if(['ready','kick','leave','resume'].includes(op)){
    if(request.method!=='POST')throw fault('需要提交房间操作',405);if(!seat)throw fault('请使用原浏览器的席位',403);
-   if(!Number.isSafeInteger(b.version)||b.version!==r.version)throw fault('房间已更新，请同步后重试',409);
+   // Different social seats may ready at once after the same known completed
+   // game. Apply only an authenticated absolute Ready/Not Ready value to that
+   // finished epoch; stale lobby, game and other membership writes still fail.
+   const socialFinish=kind==='social'&&op==='ready'&&r.game?.phase==='finished'&&
+    Number.isSafeInteger(r.game.createdAt)&&b.readyForMatch===r.game.createdAt;
+   const sameFinishedReady=socialFinish&&typeof b.ready==='boolean'&&
+    Number.isSafeInteger(b.version)&&b.version>=0&&b.version<r.version;
+   if(kind==='social'&&op==='ready'&&b.readyForMatch!==undefined&&!socialFinish)
+    throw fault('这次准备属于另一局，请在当前房间重新准备',409);
+   if(!Number.isSafeInteger(b.version)||b.version!==r.version&&!sameFinishedReady)throw fault('房间已更新，请同步后重试',409);
    const expected=r.version;changeMembership(r,seat.id,op,b);r.version++;
    if(!await store.save(r,expected))throw fault('房间已更新，请重试',409);
-   if(op==='leave')return json({left:true,closed:!!r.closed,returnable:!!r.game&&!r.closed,code:r.code,version:r.version});
+   if(op==='leave')return json({left:true,closed:!!r.closed,returnable:!r.closed&&playingRoom(r),code:r.code,version:r.version});
    // Use the original game's private view instead of reconstructing hidden state.
    const freshRequest=new Request(new URL(request.url).origin+parts.slice(0,kind==='table-rooms'?4:3).join('/').replace(/^/,'/'),{headers:request.headers});
    return withRoomMembership(freshRequest,store,kind,next);

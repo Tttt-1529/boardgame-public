@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {RoleArt} from './role-art-v6';
 import './werewords-controls.css';
 
@@ -26,6 +26,10 @@ export function JudgmentChips({game,id,editIndex,onEdit}:any) {
 export default function WerewordsControls({game,id,busy,act,pn,seatNo,clock,editIndex,onEdit,selected}:any) {
   const [custom,setCustom] = useState('');
   const [word,setWord] = useState('');
+  // In a fast same-room replay React can keep this component alive across deals.
+  // The next mayor must never inherit an editable word from the preceding deal.
+  useEffect(()=>{setCustom('');setWord('');},[game.createdAt,game.mayor]);
+
   const mayor = id === game.mayor;
   const timed = game.wordsVersion>=32;
   const stage = 'words-controls'+(timed?' words-table-stage':'');

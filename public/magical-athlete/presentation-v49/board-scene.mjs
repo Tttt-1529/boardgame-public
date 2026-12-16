@@ -9,6 +9,7 @@ import {athleteModel,cloneAthlete,poseAthlete,openMouth,groundContacts,groundFal
 import {createStickyGel} from './sticky-gel.mjs';
 import {duelField,duelDieStates} from './duel-field.mjs';
 import {createShowcaseScene} from './showcase-scene.mjs?v=76';
+import {yieldFrame} from './asset-loading.mjs';
 
 import {drawTrackMark} from './presentation-icons.mjs?v=76';
 
@@ -607,13 +608,12 @@ export function createBoardScene(canvas,{reduced=false}={}){
     gl.finish();
     if(gl.isContextLost())throw Error('图形连接中断');
   }
-  async function warm(report,signal){
-    const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  async function warm(report,signal,{courses,roles}){
     async function ready(label){
       completeDraw();
       signal.throwIfAborted();
       report(label);
-      await nextFrame();
+      await yieldFrame();
     }
     display.unmount();
     warming=true;
@@ -625,7 +625,8 @@ export function createBoardScene(canvas,{reduced=false}={}){
     const state=course=>({cup:{course,racers:[],turn:0},walks:new Map()});
     const oldRenderMode=canvas.dataset.renderMode;
     try{
-      for(const [index,course] of COURSES.entries()){
+      for(const index of courses){
+        const course=COURSES[index];
         const picture=state(index);
         const label=index?'狂野赛道':'温和赛道';
         lastDraw=-Infinity;
@@ -654,7 +655,8 @@ export function createBoardScene(canvas,{reduced=false}={}){
       }
       map.visible=false;
       const point=coordinate(7);
-      for(const [index,role] of RACERS.entries()){
+      for(const index of roles){
+        const role=RACERS[index];
         signal.throwIfAborted();
         const model=figure(index);
         if(!await model.ready)throw Error(role.name+'的模型加载失败');

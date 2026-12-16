@@ -15,7 +15,7 @@ form.addEventListener('submit',async event=>{
   const data=await response.json();
   if(!response.ok)throw Error(data.error);
   installPlayer(data);
-  location.replace(playerDestination(params.get('next'),data.seats));
+  location.replace(playerDestination(params.get('next'),data.seats,data.unavailableRooms));
  }catch(error){
   status.textContent=error.message||'暂时无法登录，请重试';
   button.disabled=false;

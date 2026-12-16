@@ -41,3 +41,19 @@
 .eu-error{color:#b83d35}.eu-page footer{padding:25px 0;color:#7b8a80;font-size:12px;background:transparent}
 @media(max-width:960px){.eu-layout{grid-template-columns:1fr}.eu-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.eu-sidebar .eu-log{grid-column:1/-1}}
 @media(max-width:650px){.eu-page{padding:12px}.eu-hero{align-items:flex-start;flex-wrap:wrap}.eu-hero h1{font-size:26px}.eu-mode{margin-left:0}.eu-setup{grid-template-columns:1fr}.eu-status{flex-wrap:wrap}.eu-status>div{min-width:75px}.eu-contracts{grid-template-columns:1fr}.eu-contract{gap:5px}.eu-contract p{min-height:0}.eu-sidebar{grid-template-columns:1fr}.eu-map{height:390px}.eu-city{min-width:37px;padding:2px}.eu-city span{font-size:8px}}
+
+/* One shared placement capacity, visible whether or not it is your turn. */
+.eu-spot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.eu-spot-grid>span{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px;padding:7px 9px;background:#f2f7ef;border-radius:6px;color:#315842;font-size:13px}
+.eu-spot-grid small{color:#355747;white-space:nowrap}
+.eu-spot-grid>span[data-open="0"]{background:#f1e6d8;color:#643d22}
+.eu-spot-grid>span[data-open="0"] small{color:inherit}
+.eu-contract button:disabled{color:#596259}
+.eu-map line{vector-effect:non-scaling-stroke;stroke-width:1.5px}
+.eu-map line.buildable{stroke-width:2.5px;stroke-dasharray:6 4}
+.eu-map line.owned{stroke-width:4px}
+.eu-map button.eu-edge-action{width:44px;height:44px;border:0;border-radius:50%;padding:0;background:transparent;box-shadow:none}
+.eu-map .eu-edge-action span{display:grid;place-items:center;width:25px;height:25px;background:#f6fffa;color:#164d43;border:1px solid #2f7761;border-radius:50%;font:700 19px/1 system-ui,sans-serif}
+.eu-map .eu-edge-action:hover span{background:#ddf3e7}
+.eu-page .seat-card{column-gap:6px}
+@media(max-width:650px){.eu-spot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.eu-section-heading{display:grid;justify-content:stretch;gap:5px}}

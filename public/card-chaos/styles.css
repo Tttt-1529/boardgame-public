@@ -8,3 +8,33 @@
 .turn-controls{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:14px}.quota-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}.quota-chips span{font-size:11px;border-radius:99px;padding:4px 9px;background:#edf2e6;color:#456151}.quota-chips .blocked{background:#fae7df;color:#a44432}.draw-end-row{display:flex;gap:8px}.draw-end-row button{min-height:46px}.draw-end-row .primary{flex:1}.control-note{font-size:11px;line-height:1.65;color:var(--muted);margin:9px 0 0}.response-panel{background:#eff4fc;border:2px solid #839eb9}.response-kicker{font-size:11px;font-weight:600;letter-spacing:.08em;color:#315c7b;margin-bottom:8px}.event.counter{color:#315c7b;background:#eef4fa;border-radius:7px;padding:8px 6px}.event.control{color:#a04d35}.bad-card .suit-large{font-family:system-ui,sans-serif;font-size:29px;font-weight:700}.playing-card .skill-label{font-size:11px}.hand{row-gap:13px}.badges .badge{white-space:normal}.draw-end-row button:disabled{opacity:.65}.control-note strong{font-weight:600}
 @media(max-width:460px){.turn-controls{padding:12px 10px}.quota-chips span{font-size:10px;padding:4px 7px}.draw-end-row{flex-wrap:wrap}.draw-end-row .primary{min-width:165px}.draw-end-row button{font-size:12px}.playing-card .skill-label{font-size:10px}.response-panel .confirm-row button{font-size:12px}.control-note{font-size:11px}.turn-controls .danger-note{font-size:12px}.hand .playing-card{height:112px}}
 @media(max-width:460px){.topbar{align-items:flex-start}.topbar nav{max-width:190px;gap:4px}.library-link{font-size:10px}.brand small{font-size:8px}.special-card .corner,.bad-card .corner{font-size:10px}.card-legend{font-size:10px}.table-center{gap:8px}.turn-pill{white-space:normal;max-width:105px}.confirm-row .primary{min-width:min(100%,180px)}.pending-cards .playing-card{max-width:75px}.hand .special-card .suit-large{font-size:26px}}
+
+/* Card Chaos entry and waiting surfaces already use dark artwork. Keep
+   controls legible over every crop without changing the in-game parchment. */
+body:is([data-card-chaos-view="entry"],[data-card-chaos-view="waiting"])>.topbar{
+ background:#24192e;color:#f6eaff;border-bottom:1px solid #60486f;
+}
+body:is([data-card-chaos-view="entry"],[data-card-chaos-view="waiting"])>.topbar :is(.brand,.quiet,.library-link){
+ color:#f6eaff;
+}
+body:is([data-card-chaos-view="entry"],[data-card-chaos-view="waiting"])>.topbar .quiet{
+ border-color:#a18ab0;
+}
+body:is([data-card-chaos-view="entry"],[data-card-chaos-view="waiting"])>.topbar :is(.brand,.quiet,.library-link):focus-visible{
+ outline:2px solid #ffe1a5;outline-offset:2px;
+}
+body:is([data-card-chaos-view="entry"],[data-card-chaos-view="waiting"])>.topbar :is(.quiet,.library-link):hover{
+ background:#40304e;
+}
+.stage .card-back{
+ position:relative;
+ box-shadow:2px 3px 0 #eee1bb,4px 5px 0 #4a6a5d,6px 7px 0 #b5b09d,8px 10px 15px #092a2566;
+ background:repeating-linear-gradient(135deg,#285248 0 4px,#315e52 4px 5px);
+}
+.stage .card-back::before{
+ content:"";position:absolute;inset:4px;border:1px solid #d5c18a;border-radius:5px;pointer-events:none;
+}
+.stage .card-back span{
+ z-index:1;background:#2a5147;border-style:double;border-width:3px;
+}
+#setup-feedback:empty{display:none}

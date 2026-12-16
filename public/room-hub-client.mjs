@@ -3,10 +3,14 @@ import{createRoomHeader,roomHeaderModel}from'./room-header.mjs';
 import{roomGame}from'./room-hub-catalog.mjs';
 import{createRoomVoice}from'./room-voice.mjs';
 import {createAudienceControls,enterSpectator,watchStorage} from './room-audience-ui.mjs';
-import {accountFetch,watchPlayer} from './player-session.mjs';
+import {accountFetch,refreshPlayerSeats,unreadPlayerRooms,watchPlayer} from './player-session.mjs';
 import {installRoomStage} from './room-stage.mjs';
 const originalFetch=accountFetch(window.fetch.bind(window)),cacheKey='board-room-hub-sessions-v1';let current=null,token=null,bar=null,menu=false,sending=false,navigating=false;
-watchPlayer(originalFetch);
+let accountRestoreUnavailable=false;
+watchPlayer(originalFetch,result=>{
+ accountRestoreUnavailable=result.state==='unavailable';
+ window.dispatchEvent(new Event('board:player-seats-reconciled'));
+});
 installRoomStage();
 const voice=window.top===window?createRoomVoice(originalFetch):null;
 const audience=window.top===window?createAudienceControls(originalFetch):null;
@@ -52,6 +56,11 @@ const narrowTable=window.matchMedia('(max-width: 700px)');
 const compactVoiceGames=new Set(['holdem','sichuan-mahjong']);
 if(window.top===window)narrowTable.addEventListener('change',()=>{if(current)placeVoice();});
 function placeVoice(){
+ if(current?.previewOnly){
+  audience?.update(null,null);
+  voice?.update(null,null);
+  return;
+ }
  audience?.update(current,token);
  const dock=voice.update(current,token);
  if(!dock)return;
@@ -78,22 +87,33 @@ export async function enterRoomCode(input,{stay=false}={}){const r=await lookupR
  if(stay&&r.game==='magical-athlete'){remember(r.game,r.code,credential,r.number);history.replaceState(null,'',r.path);return {code:r.code,token:credential};}
  navigate(r,credential);
 }
-export async function savedRoomSeats(){
- const results=await Promise.all(Object.values(cache()).map(async saved=>{
-  if(!saved.token||!/^\d{6,9}$/.test(saved.number??''))return null;
+export async function savedRoomSeats({onUnavailable}={}){
+ const unread=new Set(unreadPlayerRooms().map(room=>room.number));
+ const results=await Promise.all(Object.values(cache()??{}).map(async saved=>{
+  if(!saved?.token||!/^\d{6,9}$/.test(saved.number??''))return null;
   try{
    const reply=await originalFetch('/api/room-hub/seat?number='+saved.number,{headers:{Authorization:'Bearer '+saved.token},cache:'no-store',signal:AbortSignal.timeout(3500)});
-   if(!reply.ok){if([401,403,404].includes(reply.status))forget(saved.code);return null;}
+   if(!reply.ok){
+    if([403,404].includes(reply.status))forget(saved.code);
+    else unread.add(saved.number);
+    return null;
+   }
    const room=await reply.json();
-   if(!roomGame(room.game)||room.path!=='/'+room.game+'?room='+room.code)return null;
+   if(!roomGame(room.game)||room.path!=='/'+room.game+'?room='+room.code){unread.add(saved.number);return null;}
    remember(room.game,room.code,saved.token,room.number,{count:room.count,capacity:room.capacity,at:saved.at});
    return {...room,at:saved.at};
-  }catch{return null;}
+  }catch{unread.add(saved.number);return null;}
  }));
+ onUnavailable?.(unread.size||Number(accountRestoreUnavailable));
  return results.filter(Boolean).sort((a,b)=>b.at-a.at);
 }
+export async function refreshAccountRoomSeats(){
+ const result=await refreshPlayerSeats(originalFetch,localStorage,{checkCookie:accountRestoreUnavailable});
+ accountRestoreUnavailable=result.state==='unavailable';
+ return result;
+}
 export async function savedRoomFor(game){
- if(!Object.values(cache()).some(item=>item.game===game))return null;
+ if(!Object.values(cache()??{}).some(item=>item?.game===game))return null;
  return (await savedRoomSeats()).find(room=>room.game===game)??null;
 }
 const entryGame=location.pathname.replace(/^\/|\/$/g,'');

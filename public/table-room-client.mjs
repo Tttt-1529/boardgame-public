@@ -1,5 +1,5 @@
 import {gameRoomCode} from './room-entry-code.mjs';
-import {tableSessions,rememberTableSession} from './table-entry.mjs?v=1.0.0';
+import {tableSessions,rememberTableSession,forgetTableSession,tableOverviewSnapshot} from './table-entry.mjs?v=1.0.0';
 // Shared, authenticated friend rooms. Credentials never enter a URL or share text.
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={splendor:'璀璨宝石','exploding-kittens':'拆弹猫'};
@@ -46,8 +46,8 @@ export class RoomClient{
   document.querySelector('#room-join-form').onsubmit=e=>{e.preventDefault();this.join(document.querySelector('#room-code').value.trim().toUpperCase(),document.querySelector('#room-name').value);};
   this.root().querySelectorAll('[data-resume-room]').forEach(b=>b.onclick=()=>this.open(b.dataset.resumeRoom));
  }
- async join(code,name){if(this.busy)return;const generation=this.serial;this.busy=true;this.notify('正在连接…');try{if(code)code=await gameRoomCode(code,this.kind);if(code&&this.sessions()[code]){this.token=this.sessions()[code].token;const resumed=await this.request('/'+code);if(generation!==this.serial||!this.opened)return;this.accept(resumed,true);}else{const data=await this.request(code?'/'+code+'/join':'',{name},null);if(generation!==this.serial||!this.opened)return;this.token=data.token;this.room=data;this.keep(data.code,data.token);this.accept(data,true);}history.replaceState(null,'',location.pathname+'?room='+this.room.code);this.pollSoon();}catch(e){this.notify(e.message);}finally{if(generation===this.serial){this.busy=false;this.updateStatus();}}}
- accept(data,force=false){if(!this.opened)return;if(this.room?.code===data.code&&Number.isFinite(this.room.version)&&Number.isFinite(data.version)&&data.version<this.room.version)return;if(data.closed){this.notify('房间已解散。');this.leave();return;}this.connected=true;this.room=data;if(!this.options.managesOverview&&window.parent&&window.parent!==window&&data.game)window.parent.postMessage({kind:'table-public-overview',room:data},location.origin);if(data.version!==this.lastRendered||force){this.lastRendered=data.version;if(data.game)this.options.onView(data.game,data.myId,data);else if(this.embeddedRoom)this.renderOpening(data.code);else this.renderLobby();}this.updateStatus();}
+ async join(code,name){if(this.busy)return;const generation=this.serial;this.busy=true;this.notify('正在连接…');try{if(code)code=await gameRoomCode(code,this.kind);if(generation!==this.serial||!this.opened)return;const saved=this.sessions()[code];if(code&&saved){const resumed=await this.request('/'+code,null,saved.token);if(generation!==this.serial||!this.opened)return;this.token=saved.token;this.accept(resumed,true);}else{const data=await this.request(code?'/'+code+'/join':'',{name},null);if(generation!==this.serial||!this.opened)return;this.token=data.token;this.room=data;this.keep(data.code,data.token);this.accept(data,true);}history.replaceState(null,'',location.pathname+'?room='+this.room.code);this.pollSoon();}catch(e){if(generation===this.serial)this.notify(e.message);}finally{if(generation===this.serial){this.busy=false;this.updateStatus();}}}
+ accept(data,force=false){if(!this.opened)return;if(this.room?.code===data.code&&Number.isFinite(this.room.version)&&Number.isFinite(data.version)&&data.version<this.room.version)return;if(data.closed){this.notify('房间已解散。');this.leave();return;}this.connected=true;this.room=data;if(!this.options.managesOverview&&window.parent&&window.parent!==window&&data.game)window.parent.postMessage({kind:'table-public-overview',room:tableOverviewSnapshot(data,this.kind)},location.origin);if(data.version!==this.lastRendered||force){this.lastRendered=data.version;if(data.game)this.options.onView(data.game,data.myId,data);else if(this.embeddedRoom)this.renderOpening(data.code);else this.renderLobby();}this.updateStatus();}
  renderLobby(){
   const r=this.room,host=r.host===r.myId,max=this.kind==='splendor'?4:5;
   this.root().className='room-entry';this.root().innerHTML=this.bar()+`<section class="room-welcome"><span class="room-eyebrow">WAITING FOR FRIENDS</span><h1>这桌还差你。</h1><p>复制邀请，分享给好友。${host?'等大家坐好，由你开始。':'等房主开始后，将自动进入牌桌。'}</p><div class="room-seats">${r.seats.map(p=>this.seatRow(p)).join('')}${Array.from({length:max-r.seats.length},()=>'<article class="empty-seat"><span>＋</span><b>等待朋友</b><small>分享上方邀请链接</small></article>').join('')}</div>${host?`<div class="room-entry-actions"><button id="room-start" class="primary" ${r.seats.length>=2&&r.membership?.canStart!==false?'':'disabled'}>开始对局 · ${r.seats.length}人</button><div>${r.seats.length<max?'<button id="room-add-ai">补1位电脑</button>':''}</div></div>`:''}<p id="room-message" role="status"></p><small class="room-note">开局后退出会保留原席位；返回此浏览器可接回操作。</small></section>`;
@@ -62,7 +62,7 @@ export class RoomClient{
  updateStatus(){const el=document.querySelector('#connection-status');if(el)el.textContent=this.busy?'提交中…':this.connected?'':'连接中断，正在重连';}
  async write(op,extra={}){
   if(this.busy||!this.room)return false;if(!this.connected){this.notify('连接中断，请等待重连，不会先行扣牌或资源。');return false;}
-  this.busy=true;this.updateStatus();const generation=this.serial,code=this.room.code,requestId=crypto.randomUUID(),version=this.room.version;try{const data=await this.request('/'+this.room.code+'/'+op,{...extra,version,requestId});if(generation!==this.serial||!this.opened||this.room?.code!==code)return false;this.accept(data,true);return true;}catch(e){if(generation!==this.serial||!this.opened)return false;this.notify(e.status===409?'操作冲突，正在同步；请根据新局面重新选择。':e.message+'；操作结果以服务器同步为准。');try{this.accept(await this.request('/'+this.room.code),true);}catch{this.connected=false;}return false;}finally{if(generation===this.serial){this.busy=false;this.updateStatus();}}
+  this.busy=true;this.updateStatus();const generation=this.serial,code=this.room.code,requestId=crypto.randomUUID(),version=this.room.version;try{const data=await this.request('/'+this.room.code+'/'+op,{...extra,version,requestId});if(generation!==this.serial||!this.opened||this.room?.code!==code)return false;this.accept(data,true);return true;}catch(e){if(generation!==this.serial||!this.opened)return false;this.notify(e.status===409?'操作冲突，正在同步；请根据新局面重新选择。':e.message+'；操作结果以服务器同步为准。');try{const updated=await this.request('/'+code);if(generation===this.serial&&this.room?.code===code)this.accept(updated,true);}catch{if(generation===this.serial)this.connected=false;}return false;}finally{if(generation===this.serial){this.busy=false;this.updateStatus();}}
  }
  async action(action){if(this.room?.membership?.away){this.notify('席位正在托管，请先接回操作。');return false;}return this.write('action',{action});}
  refreshLobby=()=>{clearTimeout(this.timer);void this.poll();};
@@ -75,6 +75,20 @@ export class RoomClient{
  }
  async poll(){if(!this.opened||!this.room)return;if(this.busy){this.pollSoon();return;}const serial=this.serial;try{const r=await this.request('/'+this.room.code);if(serial===this.serial)this.accept(r);}catch(e){if(serial===this.serial){this.connected=false;this.updateStatus();if(e.status===401||e.status===403||e.status===404){this.blocked=true;this.stop();if(this.embeddedRoom&&!this.room.game)this.renderOpening(this.room.code,e.message);else this.notify(e.message+'；原本机存档未受影响。');}}}this.pollSoon();}
  stop(){window.removeEventListener('board-room-seat-refresh',this.refreshLobby);clearTimeout(this.timer);this.timer=null;this.serial++;}
- async exitRoom(){if(this.busy||!this.room)return;this.busy=true;try{await this.request('/'+this.room.code+'/leave',{version:this.room.version,requestId:crypto.randomUUID()});this.leave();}catch(e){this.notify(e.message);try{this.accept(await this.request('/'+this.room.code),true);}catch{}}finally{this.busy=false;}}
+ async exitRoom(){
+  if(this.busy||!this.room)return;
+  const generation=this.serial,{code,version}=this.room;
+  this.busy=true;
+  try{
+   const result=await this.request('/'+code+'/leave',{version,requestId:crypto.randomUUID()});
+   if(generation!==this.serial||this.room?.code!==code)return;
+   if(!result.returnable)try{forgetTableSession(this.kind,code);}catch{}
+   this.leave();
+  }catch(e){
+   if(generation!==this.serial)return;
+   this.notify(e.message);
+   try{const data=await this.request('/'+code);if(generation===this.serial&&this.room?.code===code)this.accept(data,true);}catch{}
+  }finally{if(generation===this.serial)this.busy=false;}
+ }
  leave(){this.stop();this.opened=false;this.room=null;this.token=null;this.connected=false;this.busy=false;this.lastRendered=-1;if(new URLSearchParams(location.search).get('embed')==='1'&&window.parent&&window.parent!==window){window.parent.postMessage({type:'table-room-exit',game:this.kind},location.origin);return;}history.replaceState(null,'',location.pathname);this.options.onExit?.();}
 }

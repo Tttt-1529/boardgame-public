@@ -8,7 +8,20 @@ const seats = n => Array.from({length:n},(_,i)=>({id:'p'+i,name:'玩家'+i,token
 const setup = (n=6,preset={}) => create('werewords',seats(n),'classic',1,preset);
 const step = (game,id,action) => advance(game,id,action,null,game.phaseStartedAt+1);
 function confirmIdentities(game) {
-  for (const player of game.players) step(game,player.id,{type:'ack'});
+  assert.equal(game.phase,'deal-roles');
+  const {flipAt,until}=game.roleDeal;
+  assert.equal(game.deadline,until);
+  for(const player of game.players){
+   assert.equal(view(game,player.id,flipAt-1).myRole,undefined);
+   const visible=view(game,player.id,flipAt);
+   assert.equal(visible.myRole,player.role);
+   assert.equal(visible.canSpeak,false);
+   assert(visible.players.every(p=>p.role===undefined));
+   assert.throws(()=>advance(game,player.id,{type:'ack'},null,until-1),/等待身份牌发完/);
+  }
+  assert.equal(tick(game,until-1),false);
+  assert.equal(tick(game,until),true);
+  assert.equal(game.phase,'mayor-setup');
 }
 function start(game) {
   confirmIdentities(game);
@@ -138,15 +151,10 @@ test('the Observer privately sees the Seer without reading the word, and is not 
 
 test('single night keeps every window on the clock, limits each clue to its owner, and starts counterclockwise',()=>{
   const g=create('werewords',seats(7),'minion',1000,{mayorCanSpeak:true});
-  const [a,...rest]=g.players;
+  const [a]=g.players;
   const roleId = role => g.players.find(player=>player.role===role).id;
-  assert.equal(view(g,a.id,1000).mayor,null);
-  step(g,a.id,{type:'ack'});
-  step(g,a.id,{type:'ack'});
-  assert.equal(g.phase,'reveal');
-  assert.equal(g.acks.length,1);
-  for(const p of rest)step(g,p.id,{type:'ack'});
-  assert.equal(g.phase,'mayor-setup');
+  assert.equal(view(g,a.id,1000).mayor,undefined,'no public mayor while identity cards are dealing');
+  confirmIdentities(g);
   assert.equal(view(g,a.id,g.phaseStartedAt).mayor,g.mayor);
   step(g,g.mayor,{type:'keep-mayor'});
   assert.equal(g.phaseDurationMs,60000);
@@ -216,6 +224,7 @@ test('single night keeps every window on the clock, limits each clue to its owne
 test('older modern rooms and Werewords tables without optional night roles can finish normally',()=>{
   const old=setup(5);
   old.wordsVersion=28;
+  delete old.roleDeal;
   old.phase='mayor-setup';
   old.firstDraw={order:old.players.map(p=>p.id)};
   step(old,old.mayor,{type:'keep-mayor'});

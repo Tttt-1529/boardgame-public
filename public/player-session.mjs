@@ -4,6 +4,7 @@ const HUB_KEY='board-room-hub-sessions-v1';
 const PROFILE='board-player-name';
 const ACCOUNT='board-account-name-v1';
 const PENDING='board-player-legacy-pending-v1';
+const UNAVAILABLE='board-player-unavailable-rooms-v1';
 const TOKEN=/^(?:[a-f0-9]{48}|[a-f0-9]{64})$/;
 const keyFor=game=>({'food-chain':'fcm','power-grid':'pg',holdem:'th','island-trade':'it'})[game]??'social-'+game;
 function seatKeys(game){
@@ -28,10 +29,22 @@ export function legacySeats(storage=localStorage) {
 }
 export function installPlayer(data,storage=localStorage) {
  const seats=data.seats??[];
- if(Array.isArray(data.pendingLegacy)){
-  if(data.pendingLegacy.length)storage.setItem(PENDING,JSON.stringify(data.pendingLegacy));
-  else storage.removeItem(PENDING);
+ const sameAccount=storage.getItem(ACCOUNT)===data.name;
+ const unavailable=Array.isArray(data.unavailableRooms)?data.unavailableRooms:[];
+ const retryCodes=new Set(unavailable.flatMap(room=>[room.code,room.number]));
+ const currentTokens=new Set(seats.map(room=>room.token));
+ const pending=new Map();
+ const candidates=Array.isArray(data.pendingLegacy)?data.pendingLegacy:
+  sameAccount?(read(storage,PENDING)??[]):[];
+ for(const item of [...(Array.isArray(candidates)?candidates:[]),
+  ...(sameAccount?legacySeats(storage).filter(item=>retryCodes.has(item.code)):[])]){
+  if(TOKEN.test(item?.token??'')&&typeof item.code==='string'&&!currentTokens.has(item.token))
+   pending.set(item.token,item);
  }
+ if(pending.size)storage.setItem(PENDING,JSON.stringify([...pending.values()].slice(-40)));
+ else storage.removeItem(PENDING);
+ if(unavailable.length)storage.setItem(UNAVAILABLE,JSON.stringify(unavailable));
+ else storage.removeItem(UNAVAILABLE);
  for(const key of keys)storage.removeItem(key);
  for(const room of [...seats].reverse()){
   if(!roomGame(room.game)||!TOKEN.test(room.token??'')||!room.code||!room.number)continue;
@@ -44,13 +57,19 @@ export function installPlayer(data,storage=localStorage) {
  storage.setItem(PROFILE,data.name);
  storage.setItem(ACCOUNT,data.name);
 }
-export function playerDestination(next,seats=[]) {
+export function unreadPlayerRooms(storage=localStorage){
+ const result=read(storage,UNAVAILABLE);
+ return Array.isArray(result)?result:[];
+}
+
+export function playerDestination(next,seats=[],unavailable=[]) {
  if(typeof next==='string'&&next.startsWith('/')&&!next.startsWith('//')&&!/[\\"<>\s]/.test(next)){
   const url=new URL(next,'https://board.invalid');
   if(url.origin==='https://board.invalid'&&url.pathname!=='/player-login.html'){
    if(url.pathname!=='/'||url.search)return url.pathname+url.search+url.hash;
   }
  }
+ if(unavailable.length)return '/';
  const recent=seats.find(room=>room.phase!=='finished')??seats[0];
  if(recent&&roomGame(recent.game)&&recent.path==='/'+recent.game+'?room='+recent.code)return recent.path;
  return '/';
@@ -85,19 +104,30 @@ export function accountFetch(fetcher) {
   return response;
  };
 }
-export function watchPlayer(fetcher){
+export async function refreshPlayerSeats(fetcher,storage=localStorage,{checkCookie=false}={}){
+ try{
+  if(!checkCookie&&!storage.getItem(ACCOUNT))return {state:'anonymous'};
+  const response=await fetcher('/api/player/session',{cache:'no-store',signal:AbortSignal.timeout(4500)});
+  if(response.status===401)return {state:'signed-out'};
+  if(!response.ok)return {state:'unavailable'};
+  const data=await response.json();
+  if(!data?.name||!Array.isArray(data.seats))return {state:'unavailable'};
+  installPlayer(data,storage);
+  return {state:data.unavailableRooms?.length?'partial':'ready',data};
+ }catch{return {state:'unavailable'};}
+}
+export function watchPlayer(fetcher,onRecovery){
  if(window.top!==window)return;
  if(!sessionStorage.getItem('board-player-opened')){
   sessionStorage.setItem('board-player-opened','1');
   if(location.pathname==='/'&&!location.search){
-   void fetcher('/api/player/session',{cache:'no-store'}).then(async response=>{
-    if(!response.ok)return;
-    const data=await response.json(),next=playerDestination('/',data.seats);
-    if(next!=='/'&&location.pathname==='/'&&!location.search){
-     installPlayer(data);
-     location.replace(next);
-    }
-   }).catch(()=>{});
+   void refreshPlayerSeats(fetcher,localStorage,{checkCookie:true}).then(result=>{
+    onRecovery?.(result);
+    const data=result?.data;
+    if(!data||location.pathname!=='/'||location.search)return;
+    const next=playerDestination('/',data.seats,data.unavailableRooms);
+    if(next!=='/')location.replace(next);
+   });
   }
  }
  let checking=false;

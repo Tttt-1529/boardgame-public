@@ -2,7 +2,7 @@ import { RuleError, requireRule, int, has, working, active, log } from './rules/
 import { grant, removeEmployee, validateOrg, trainEmployee, virtualTrainingFeasible } from './rules/employees.mjs';
 import { award } from './rules/milestones.mjs';
 import { price, payIncome, dinner } from './rules/dinner.mjs';
-import { wages } from './rules/payroll.mjs';
+import { wages, planPayday } from './rules/payroll.mjs';
 import { cleanup } from './rules/inventory.mjs';
 import { startCampaign, marketing } from './rules/marketing.mjs';
 import { produce } from './rules/production.mjs';
@@ -66,9 +66,10 @@ export function applyAction(state,playerId,a){
     else throw new RuleError('行动不属于当前子阶段');
   }else if(g.phase==='dinner'){requireRule(a.type==='resolve','请结算晚餐');dinner(g);}
   else if(g.phase==='payday'){
-    requireRule(a.type==='pay'&&Array.isArray(a.fire??[]),'请提交发薪选择');const fire=a.fire??[];requireRule(new Set(fire).size===fire.length,'不能重复解雇');
-    for(const id of fire){const e=p.employees.find(e=>e.id===id);requireRule(e,'员工不存在');if(e.status==='busy'){requireRule(!has(p,'billboard'),'永久营销人员不能解雇');requireRule(wages(g,p)>p.cash&&!p.employees.some(x=>x.status!=='busy'&&CARDS[x.kind].salary>0),'只有先解雇所有其他带薪员工后仍无力支付，才可强制解雇 busy 员工');}removeEmployee(g,p,e);}
-    requireRule(!has(p,'cash100')||!p.employees.some(e=>e.kind==='cfo'),'首次 $100 后必须解雇 CFO');const amount=wages(g,p);requireRule(p.cash>=amount,'现金不足，请先选择解雇员工');p.cash-=amount;g.bank+=amount;p.lastSalary=amount;if(amount>=20)award(g,p,'salary20');g.ready.push(p.id);log(g,`${p.name} 支付工资 $${amount}`);if(g.ready.length===g.players.length){g.phase='marketing';g.ready=[];}
+    requireRule(a.type==='pay'&&Array.isArray(a.fire??[]),'请提交发薪选择');
+    const {amount,dismissed}=planPayday(g,p,a.fire??[]);
+    for(const e of dismissed)removeEmployee(g,p,e);
+    p.cash-=amount;g.bank+=amount;p.lastSalary=amount;if(amount>=20)award(g,p,'salary20');g.ready.push(p.id);log(g,`${p.name} 支付工资 $${amount}`);if(g.ready.length===g.players.length){g.phase='marketing';g.ready=[];}
   }else if(g.phase==='marketing'){requireRule(a.type==='resolve','请结算营销');marketing(g);}
   else if(g.phase==='cleanup'){requireRule(a.type==='cleanup','请选择保留库存');cleanup(g,p,a.keep??{});g.ready.push(p.id);if(g.ready.length===g.players.length){for(const p of g.players)p.hiredRound=0;finishRound(g);}}
   for(const player of g.players)requireRule(virtualTrainingFeasible(g,player),'空牌堆招聘必须保留可完成的当轮晋升路线和培训点');

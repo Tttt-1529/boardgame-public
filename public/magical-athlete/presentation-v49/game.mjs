@@ -4,6 +4,8 @@ import {COURSES,coordinate,tileAt,arrowHeading} from './scene-config.mjs?v=45';
 import {chineseLabel,MAPS} from './roster.mjs';
 import {drawTrackMark,prizeIcon,trackSymbol} from './presentation-icons.mjs?v=76';
 import {turnCues} from './turn-cues.mjs?v=76';
+import {slipAndStarReceipt,LANDING_NOTE_HOLD_MS,starScoreRevealOffset} from './landing-receipt.mjs';
+import {yieldFrame,warmPlan} from './asset-loading.mjs';
 import {duelField,duelDieStates,visibleDuel} from './duel-field.mjs?v=74';
 import {createSpotlight} from './spotlight.mjs?v=74';
 import {makeSequence,sampleSequence,playbackRunners,tripPose} from './motion.mjs?v=76';
@@ -12,6 +14,8 @@ import {installWaitingRoomStyles,renderWaitingRoom} from '/room-waiting.mjs';
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const localKey='board.magical-athlete.local.v1',sessionKey='social-magical-athlete-sessions';
 const assetLoadTimeout=180000;
+let warmAbort=null,graphicsAttempt=0;
+let pendingLanding=null,lastLanding=null;
 const colors=['#ff9a83','#ffd273','#aea0fa','#84dcc8','#89bbec','#dfa6d8'];
 const reduced=false;
 let awardDismissed=false,finishMarkup='';
@@ -33,7 +37,9 @@ const roleName=id=>BY_ID[id]?.name??'选手';
 const portraits=new Map();
 function portraitFor(role){
  if(!portraits.has(role.id)){
-  const img=new Image();img.src=role.image;portraits.set(role.id,img);
+  const img=new Image(),url=new URL(role.image,location.href);
+  if(graphicsAttempt>1)url.searchParams.set('3dretry',String(graphicsAttempt));
+  img.src=url.href;portraits.set(role.id,img);
  }
  return portraits.get(role.id);
 }
@@ -80,6 +86,12 @@ function captureEvents(old,next){
  const sameRace=old?.race===next.race&&next.phase!=='draft'&&next.phase!=='select';
  const began=room?.game.actionAt?Math.min(now,now-(room.serverTime-room.game.actionAt)):now;
  const timing=racePlayback(old,next);
+ const landing=slipAndStarReceipt(timing.beats);
+ if(!sameRace)lastLanding=null;
+ pendingLanding=landing;
+ if(landing)setTimeout(()=>{
+  if(assetsReady&&pendingLanding===landing)render();
+ },Math.max(0,began+landing.revealAt-now)+18);
  previousActionOwner=old?.pending?.owner??old?.runners?.[old.turn]?.owner??null;
  playback=timing.beats;
  lastBeat=null;
@@ -104,7 +116,7 @@ function receive(data){
  room=data;lastVersion=data.version;state=data.game?.state??null;
  if(state?.phase==='draft'&&old?.phase!=='draft')resetDraftPresentation();
  if(state&&!old&&!assetsReady)void prepareGame();
- if(!state){spotlight.reset();awaitingPaint=false;localDue=0;}
+ if(!state){spotlight.reset();awaitingPaint=false;localDue=0;pendingLanding=lastLanding=null;paintLanding(performance.now());}
  owner=actorOwner();
  if(!(old?.phase==='select'&&state?.phase==='select'&&old.race===state.race))selected=[];
  if(state){
@@ -150,44 +162,74 @@ function resetDraftPresentation(){
  localClock=null;
  pausedClock=null;
 }
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const noWebGL=error=>/WebGL context.*(?:creat|disabled)|WebGL\s*2.*不支持|Error creating WebGL|WebGL not supported/i.test(String(error?.message));
 function prepareGame(){
  if(assetsReady)return Promise.resolve(true);
  if(gameLoad)return gameLoad;
- const stage=$('draft-loading'),bar=$('draft-load-progress'),count=$('draft-load-count'),detail=$('draft-load-detail');
- const total=RACERS.length+5,starts=performance.now();
- let completed=0;
- const report=label=>{
-  const percent=Math.floor(++completed*100/total);
-  bar.value=percent;count.textContent=percent+'%';
-  detail.textContent=label+'就绪';
- };
- bar.value=0;count.textContent='0%';detail.textContent='正在读取游戏资源';
+ const stage=$('draft-loading'),bar=$('draft-load-progress'),count=$('draft-load-count'),detail=$('draft-load-detail'),retry=$('draft-load-return');
+ const starts=performance.now();
+ retry.hidden=true;
  stage.dataset.load='running';
- $('draft-load-return').hidden=true;
  if(!stage.open)stage.showModal();
+ render();
  gameLoad=(async()=>{
-  const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   try{
-   await nextFrame();
-   await nextFrame();
-   await ensureScene(true);
-   if(!board3d)throw Error('无法启动 3D，检查浏览器的图形加速设置后再试。');
-   await Promise.all(RACERS.map(role=>portraitFor(role).decode().catch(()=>{portraits.delete(role.id);throw Error(role.name+'的卡牌加载失败');})));
-   report('角色卡牌');
-   await scene.warm(report,AbortSignal.timeout(assetLoadTimeout));
-   scene.draw({cup:{course:(state?.race??0)%2,racers:[],turn:0},walks:new Map()},performance.now()/1000);
-   await nextFrame();
-   assetsReady=true;stage.dataset.load='ready';
-   if(stage.open)stage.close();
-   return true;
-  }catch(error){
-   console.warn('比赛资源暂不可用',error);
+   let failure;
+   for(let pass=0;pass<2;pass++){
+    const attempt=++graphicsAttempt,controller=new AbortController();
+    stage.dataset.attempt=String(pass+1);
+    warmAbort=controller;
+    let completed=0;
+    const activeRace=state&&['race','raceResult','finished'].includes(state.phase);
+    const activeRoles=activeRace?state.runners.map(runner=>runnerAppearance(state,runner).model):null;
+    const plan=warmPlan(RACERS,activeRace?state.race%2:null,activeRoles);
+    const total=2*plan.courses.length+plan.roles.length+1;
+    bar.value=0;count.textContent='0%';
+    detail.textContent=pass?'正在重新加载立体资源（自动重试 1/1）…':'正在读取立体赛道与角色模型…';
+    const report=label=>{
+     const percent=Math.floor(++completed*100/total);
+     bar.value=percent;count.textContent=percent+'%';detail.textContent=label+'就绪';
+    };
+    try{
+     await yieldFrame();
+     await Promise.all(RACERS.map(role=>{
+      const img=portraitFor(role);
+      return img.decode().catch(()=>{if(portraits.get(role.id)===img)portraits.delete(role.id);throw Error(role.name+'的角色卡未加载');});
+     }));
+     report('角色卡牌');
+     const loaded=await ensureScene(attempt);
+     if(!loaded)throw Error('立体场景未能启动。');
+     await loaded.warm(report,AbortSignal.any([controller.signal,AbortSignal.timeout(assetLoadTimeout)]),plan);
+     if(controller.signal.aborted||!board3d)throw Error('图形连接中断');
+     const drawn=loaded.draw({cup:{course:(state?.race??0)%2,racers:[],turn:0},walks:new Map()},performance.now()/1000);
+     if(!drawn)throw Error('立体棋盘没有成功绘制。');
+     await yieldFrame();
+     if(controller.signal.aborted||!board3d)throw Error('图形连接中断');
+     assetsReady=true;stage.dataset.load='ready';
+     if(stage.open)stage.close();
+     return true;
+    }catch(error){
+     failure=error;
+     closeScene();
+     if(noWebGL(error)||pass===1)break;
+     await pause(350);
+    }
+   }
+   console.warn('比赛 3D 资源暂不可用',failure);
+   stage.dataset.load='error';
    if(!stage.open)stage.showModal();
-   stage.dataset.load='error';detail.textContent=error.name==='TimeoutError'?'加载超时，请重试。':error.message+'。';
-   $('draft-load-return').hidden=false;
+   detail.textContent=noWebGL(failure)
+    ?'无法启动 3D。请开启浏览器图形加速，或改用支持 WebGL 2 的设备，再重新加载。'
+    :failure?.name==='TimeoutError'?'3D 加载超时。你的房间仍然保留，请重新加载。'
+    :'3D 资源未能加载。'+String(failure?.message??'').replace(/[。.]$/,'')+'。请重新加载；房间进度不会重置。';
+   retry.hidden=false;
    return false;
   }finally{
-   if(state){
+   warmAbort=null;
+   // Only the on-device game pauses its local presentation clock. Online
+   // guests retain the latest authoritative view while their own GPU retries.
+   if(state&&!room){
     const paused=performance.now()-starts;
     spotlight.delayQueued(paused);
     if(sequence.duration){animationStart+=paused;nativeDue+=paused;}
@@ -370,11 +412,24 @@ function renderChampionReference(s,available){
  }).join('')+'</div>';
 }
 function pointsWaiting(owner,time){
- return playback.filter(beat=>beat.kind==='skill'&&beat.event?.kind==='star'&&beat.event.owner===owner&&time<animationStart+beat.start+810).length;
+ return playback.filter(beat=>beat.kind==='skill'&&beat.event?.kind==='star'&&beat.event.owner===owner&&time<animationStart+beat.start+starScoreRevealOffset).length;
+}
+function paintLanding(time){
+ const node=$('landing-receipt');
+ if(!node)return;
+ if(pendingLanding&&time>=animationStart+pendingLanding.revealAt){
+  lastLanding={...pendingLanding,expires:time+LANDING_NOTE_HOLD_MS};
+  pendingLanding=null;
+ }
+ const v=lastLanding&&time<lastLanding.expires?lastLanding:null;
+ const label=v?'刚才 · '+roleName(v.id)+'到第 '+v.at+' 格：绊倒（下次跳过掷骰），星格 +1 分。':'';
+ if(node.textContent!==label)node.textContent=label;
+ node.hidden=!v;
 }
 function showBeat(beat){
  const node=$('skill-callout'),event=beat?.skillSource??beat?.event;
  node.hidden=!event;
+ node.dataset.beat=beat?.event?.kind??'';
  if(!event){
   if(beat?.kind==='motion'){
    const first=beat.events[0];
@@ -397,6 +452,7 @@ function showBeat(beat){
  }else $('live-note').textContent=state.players[runner?.owner??event.owner]?.name??'';
 }
 function render(){
+ if(assetsReady)paintLanding(performance.now());
  const s=myState();if(s?.phase!=='finished')awardDismissed=false;document.body.dataset.phase=s?.phase??(room?'lobby':'setup');
  document.body.dataset.course=s?s.race%2:0;
  let native=$('native-controls');if(room&&!native){native=document.createElement('div');native.id='native-controls';native.className='sitebar';document.body.append(native);}if(native){native.innerHTML=room?`<button id="room-leave" data-room="leave">退出房间</button>${room.seats[owner]?.away?'<button id="room-resume-seat" data-room="resume">接回操作</button>':''}`:'';}
@@ -414,6 +470,7 @@ function render(){
    :!host&&seat.id===room.myId?`<button data-wait-seat-action="ready" data-room="ready" ${busy?'disabled':''}>${seat.ready?'取消准备':'准备'}</button>`:'';
   $('lobby').innerHTML=renderWaitingRoom('magical-athlete',room,{settings,seatActions});
  }
+ if(!assetsReady){$('action').hidden=true;return;}
  if(!s){$('scores').innerHTML='';$('action').innerHTML='<h3>每一步，都可能有惊喜。</h3><p class="muted">组队选秀，四场竞速。</p>';return;}
  $('round').textContent=`第 ${s.race+1} 场`;
  $('track').textContent=MAPS[s.race%2].name;
@@ -495,112 +552,50 @@ function render(){
  $('action').innerHTML=`<h3>${esc(locked&&animating(performance.now())?'赛道结算中':title)}</h3>${locked?'':duelPanel(s)}<div class="actions">${active&&!locked?options.map(x=>actionCard(x,s.players)).join(''):''}${locked?'':publicActionNote(s)}</div>${locked?'':skillDetails(s)}`;
  }
 }
-function fallback(canvas){
- const c=canvas.getContext('2d');
- const shades={start:'#78cfb9',finish:'#ffce6f',relay:'#c5a9eb',star:'#efce7b',boost:'#77d6c4',mud:'#ee9eaf',plain:'#ffe6b7'};
- let bg;
- function renderMap(w,h,courseIndex,pixelRatio){
-   const m=document.createElement('canvas');m.width=Math.round(w*pixelRatio);m.height=Math.round(h*pixelRatio);
-   const ctx=m.getContext('2d');ctx.scale(pixelRatio,pixelRatio);
-   const course=COURSES[courseIndex],storm=courseIndex===1,scale=Math.min(w/32,h/17);
-   const pos=({x,z})=>({x:w/2+x*scale,y:h*.53+z*scale});
-   ctx.fillStyle=storm?'#8f82aa':'#a1d8d4';ctx.fillRect(0,0,w,h);
-   ctx.fillStyle=storm?'#c47769':'#73b7ac';ctx.beginPath();ctx.ellipse(w*.48,h*.53,w*.29,h*.16,0,0,2*Math.PI);ctx.fill();
-   ctx.strokeStyle=storm?'#c09da3':'#c7a881';ctx.lineWidth=Math.min(13,w*.019);ctx.beginPath();
-   for(let i=0;i<=course.finish;i++){
-     const p=pos(coordinate(i));if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
-   }
-   ctx.stroke();
-   const width=1.67*scale,height=1.52*scale;
-   for(let i=0;i<=course.finish;i++){
-     const p=pos(coordinate(i)),kind=tileAt(course,i);
-     const before=pos(coordinate(Math.max(0,i-1))),after=pos(coordinate(Math.min(course.finish,i+1)));
-     ctx.save();ctx.translate(p.x,p.y);
-     ctx.rotate(Math.atan2(after.y-before.y,after.x-before.x));
-     ctx.fillStyle='#846774';ctx.fillRect(-width/2,-height/2+2,width,height);
-     ctx.fillStyle=shades[kind];ctx.fillRect(-width/2,-height/2,width,height);
-     ctx.restore();
-     drawTrackMark(ctx,kind,p.x,p.y,Math.min(width*.92,height*.69),i,course.arrows[i],arrowHeading(i,course.arrows[i],point=>{const p=pos(point);return {x:p.x,z:p.y};}));
-   }
-   return {m,courseIndex,w,h,pixelRatio,pos};
- }
- return {draw({cup,walks,roll,casting=[],bite=null,cue=null,slimed=[],duel=null}){
-   canvas.dataset.renderMode='2d';
-   const w=canvas.clientWidth,h=canvas.clientHeight,pixelRatio=Math.min(1.5,devicePixelRatio||1);
-   if(!w||!h)return;
-   if(!bg||bg.w!==w||bg.h!==h||bg.courseIndex!==cup.course||bg.pixelRatio!==pixelRatio){
-     bg=renderMap(w,h,cup.course,pixelRatio);canvas.width=bg.m.width;canvas.height=bg.m.height;
-   }
-   c.setTransform(1,0,0,1,0,0);c.drawImage(bg.m,0,0);c.setTransform(pixelRatio,0,0,pixelRatio,0,0);
-   const stacks=new Map();
-   for(const racer of cup.racers){
-     const walk=walks.get(racer.id),p=bg.pos(walk??coordinate(racer.position));
-     const n=walk?0:stacks.get(racer.position)??0;
-     if(!walk)stacks.set(racer.position,n+1);
-     const pose=casting.find(e=>e.id===racer.key);
-     const pulse=pose?Math.sin(Math.PI*pose.progress):0;
-     const affected=cue?.id===racer.key||cue?.tripTargets?.includes(racer.key);
-     const trip=walk?null:tripPose(racer.tripped,affected?cue:null);
-     const target=bite&&racer.key===bite.target;
-     const pull=target?Math.min(1,Math.max(0,(bite.progress-.26)/.51)):0;
-     const mouth=target&&cup.racers.find(r=>r.key===bite.id);
-     const mouthPoint=mouth?bg.pos(coordinate(mouth.position)):p;
-     c.save();
-     c.translate(p.x+(mouthPoint.x-p.x)*pull+(n%2)*12+(trip?.offsetX??0)*12,
-       p.y+(mouthPoint.y-p.y)*pull-13-Math.floor(n/2)*13-(walk?.height??0)*10-12*pulse-(trip?.lift??0)*12);
-     if(target)c.scale(Math.max(.001,1-pull),Math.max(.001,1-pull));
-     if(pose)c.rotate(Math.sin(pose.progress*Math.PI*2)*.18);
-     c.scale(walk?.scale??1,walk?.scale??1);
-     if(trip)c.rotate(trip.lean*.54);
-     c.font='20px system-ui';c.textAlign='center';const form=RACERS[racer.modelId??racer.id];const portrait=portraitFor(form);if(portrait.complete&&portrait.naturalWidth)c.drawImage(portrait,-15,-25,30,31);else c.fillText(form.name[0],0,0);c.restore();
-   }
-   canvas.dataset.effect=cue?.kind==='skill'?cue.ability:cue?.kind??'';
-   if(duel){
-     const field=duelField(duel.at,COURSES[cup.course].finish),states=duelDieStates(duel,roll);
-     const size=w<550?20:27;
-     states.forEach((die,i)=>{
-      if(!die.shown)return;
-      const spot=bg.pos(field.slots[i]),value=die.value;
-      c.save();c.translate(spot.x,spot.y);
-      if(die.rolling&&!value)c.rotate((performance.now()-roll.start)*.014);
-      c.fillStyle=die.lost?'#a4a9ac':'#fff1cf';
-      c.beginPath();c.roundRect(-size/2,-size/2,size,size,4);c.fill();
-      c.fillStyle=die.lost?'#454c55':'#26354c';
-      c.font='900 '+Math.floor(size*.78)+'px system-ui';c.textAlign='center';c.textBaseline='middle';
-      c.fillText(value??'',0,0);c.restore();
-     });
-   }else if(roll){
-     c.fillStyle='#fff0c7';c.fillRect(w*.5-17,h*.5-17,34,34);
-     c.fillStyle='#343449';c.font='900 23px system-ui';c.textAlign='center';
-     c.fillText(String(roll.value),w*.5,h*.5+8);
-   }
- },flip(){return '平面';}};
-}
 let board3d=false,boardLoad=null,previewBoard=false,staticBoardKey='',boardReady=false;
-function switchToPlanar(error){
- console.warn('立体场景暂不可用，使用平面棋盘',error.message);
- try{scene?.dispose?.();}catch{}
- const old=$('board'),next=old.cloneNode();delete next.dataset.renderMode;old.replaceWith(next);
- scene=fallback(next);board3d=false;staticBoardKey='';
- $('camera').textContent='镜头 · 平面';
+function closeScene(){
+ const active=scene;
+ scene=null;board3d=false;boardLoad=null;boardReady=false;assetsReady=false;staticBoardKey='';
+ const old=$('board'),next=old.cloneNode();
+ delete next.dataset.renderMode;delete next.dataset.rigs;
+ old.replaceWith(next);
+ try{active?.dispose?.();}catch{}
 }
-function ensureScene(inRace){
- if(boardLoad||!inRace&&!previewBoard&&state?.phase!=='select')return boardLoad;
- boardLoad=import('./board-scene.mjs?v=83').then(m=>{
-  const old=$('board'),next=old.cloneNode();
-  old.replaceWith(next);
-  const ready=m.createBoardScene(next,{reduced});
+function recoverScene(error,canvas=$('board')){
+ if($('board')!==canvas)return;
+ console.warn('立体场景中断',error.message);
+ if(gameLoad){warmAbort?.abort();return;}
+ assetsReady=false;boardReady=false;
+ closeScene();
+ void prepareGame();
+}
+function ensureScene(attempt){
+ if(scene&&board3d)return Promise.resolve(scene);
+ if(boardLoad)return boardLoad;
+ const prefix=document.querySelector('meta[name="athlete-preview-3d-root"]')?.content;
+ const requested=attempt===1?import('./board-scene.mjs?v=83'):prefix
+  // A fresh URL directory also recovers cached failed imports further down
+  // the original graph; relative references keep resolving in that attempt.
+  ?import(prefix+'/'+attempt+'/magical-athlete/presentation-v49/board-scene.mjs?v=83')
+  :import('./board-scene.mjs?v=83&retry='+String(attempt));
+ const pending=requested.then(m=>{
+  const canvas=$('board');
+  const ready=m.createBoardScene(canvas,{reduced});
   scene=ready;board3d=true;
-  next.addEventListener('webglcontextlost',()=>{
-   if($('board')===next)switchToPlanar(Error('图形连接中断'));
+  canvas.addEventListener('webglcontextlost',event=>{
+   event.preventDefault();
+   recoverScene(Error('图形连接中断'),canvas);
   },{once:true});
-  if(previewBoard&&!state){scene.showcase();$('camera').textContent='镜头 · 棋子';}
- }).catch(switchToPlanar);
- return boardLoad;
+  return ready;
+ });
+ boardLoad=pending;
+ // Retain neither a failed promise nor an invalid WebGL canvas for retries.
+ pending.then(()=>{if(boardLoad===pending)boardLoad=null;},()=>{if(boardLoad===pending)boardLoad=null;});
+ return pending;
 }
 let lastFrameAt=0,lastResultPaint=null;
 function frame(time){
- if(gameLoad||state&&!assetsReady){
+ if(gameLoad||!assetsReady||!scene||!board3d){
   lastFrameAt=time;
   requestAnimationFrame(frame);
   return;
@@ -626,7 +621,7 @@ function frame(time){
  const diceLabel=$('dice-result');
  const settled=dice&&time<dice.hideAt&&(dice.still||time>=dice.start+dice.duration);
  diceLabel.hidden=!settled||!!dice.duel;
- if(settled&&diceLabel.textContent!==String(dice.value))diceLabel.textContent=dice.value;
+ if(settled&&diceLabel.textContent!==String(dice.value)){diceLabel.textContent=dice.value;diceLabel.setAttribute('aria-label','掷出 '+dice.value+' 点');}
  const notice=$('timeout-notice');notice.hidden=time>=autoNoticeUntil;
  const bite=cue?.kind==='swallow'?cue:null;
  const casting=cue?.kind==='skill'?[cue]:[];
@@ -638,8 +633,8 @@ function frame(time){
    if(node.textContent!==String(score)){node.textContent=score;node.setAttribute('aria-label',score+' 分');}
   }
  }
+ paintLanding(time);
  const inRace=state&&['race','raceResult','finished'].includes(state.phase);
- ensureScene(inRace);
  const loading=$('board-loading'),loadingBoard=Boolean(inRace&&!boardReady||previewBoard&&!state&&!$('board').dataset.renderMode);
  if(loading&&loading.hidden===loadingBoard)loading.hidden=!loadingBoard;
  const canvas=$('board'),stageKey=[state?.phase,state?.race,canvas.clientWidth,canvas.clientHeight].join(':');
@@ -695,7 +690,7 @@ function frame(time){
   const picture={cup,walks,roll:dice,effect:sample.effect,previewId:showcase,casting,bite,cue,routes,slimed,duel};
    try{
      const drawn=scene.draw(picture,time/1000);
-     if(!board3d||drawn){
+     if(drawn){
        if(inRace&&!boardReady){
          boardReady=true;
          if(board3d){
@@ -708,8 +703,7 @@ function frame(time){
        lastResultPaint=result;staticBoardKey=stageKey;
      }
    }catch(error){
-     if(board3d)switchToPlanar(error);
-     else console.warn('棋盘绘制暂时异常',error.message);
+     recoverScene(error,canvas);
    }
  }
  if(awaitingPaint&&time>=localDue&&!spotlight.blocking){
@@ -759,15 +753,13 @@ document.addEventListener('click',e=>{
  const role=e.target.closest('[data-role]');if(role&&state){const id=role.dataset.role;if(state.phase==='draft'){if(role.getAttribute('aria-disabled')!=='true')submit({id});return;}if(state.phase==='select'){if(selected.includes(id))selected=selected.filter(x=>x!==id);else {const limit=state.players.length===2?2:1;if(selected.length>=limit)selected.splice(limit-1,1,id);else selected.push(id);}render();}return;}
  const command=e.target.closest('[data-command]:enabled');if(command){submit({id:command.dataset.command,pendingId:state.pending?.id});return;}
  const roomButton=e.target.closest('[data-room]:enabled');if(roomButton){void roomAction(roomButton);return;}
- const profile=e.target.closest('[data-preview]');if(profile){preview=profile.dataset.preview;if(!state){previewBoard=true;ensureScene(false);scene?.showcase?.();if(scene?.showcase)$('camera').textContent='镜头 · 棋子';$('board').scrollIntoView({block:'nearest'});}return;}
+ const profile=e.target.closest('[data-preview]');if(profile){preview=profile.dataset.preview;if(!state&&assetsReady){previewBoard=true;scene?.showcase?.();if(scene?.showcase)$('camera').textContent='镜头 · 棋子';$('board').scrollIntoView({block:'nearest'});}return;}
  if(e.target.closest('#dismiss-sports-award')){awardDismissed=true;render();$('finish').querySelector('button:not(:disabled)')?.focus();return;}
 
 });
 $('confirm').onclick=()=>submit({roles:selected});
 $('draft-loading').addEventListener('cancel',event=>event.preventDefault());
-$('draft-load-return').onclick=()=>{
- location.reload();
-};
+$('draft-load-return').onclick=()=>{void prepareGame();};
 $('handoff').addEventListener('cancel',e=>e.preventDefault());$('handoff-ok').onclick=()=>{acceptedOwner=owner;$('handoff').close();render();};
 $('rules').onclick=()=>openReference($('help'));$('close-help').onclick=$('help-ok').onclick=()=>closeReference($('help'));
 $('help').addEventListener('close',()=>{if(!$('help').open&&!skillDialog.open)releaseClock();});
@@ -777,7 +769,8 @@ document.addEventListener('keydown',event=>{
  if(open){event.preventDefault();closeReference(open);}
 });
 $('camera').onclick=()=>{
- if(!state&&!board3d){previewBoard=true;ensureScene(false);return;}
+ if(!assetsReady||!board3d)return;
+ if(!state){previewBoard=true;scene.showcase?.();}
  if(board3d){$('camera').textContent='镜头 · '+scene.flip();staticBoardKey='';}
 };
 $('create-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{const response=await fetch('/api/magical-athlete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('name').value})}),r=await response.json();if(!response.ok)throw Error(r.error);token=r.token;saveSession(r.code,{token,code:r.code});history.replaceState(null,'','/sports/index.html?room='+r.code);receive(r);}catch(e){$('message').textContent=/[a-z]/i.test(e.message)?'连接暂时中断，请稍后重试。':chineseLabel(e.message);}finally{busy=false;render();}};
@@ -804,13 +797,22 @@ installWaitingRoomStyles();
 render();
 if(wanted?.startsWith('DS'))location.replace('/sports/original.html'+location.search);
 else {
- const loading=prepareGame();
+ let loading=wanted?null:prepareGame();
+ if(wanted){
+  const gate=$('draft-loading');
+  gate.dataset.load='running';
+  if(!gate.open)gate.showModal();
+ }
  if(!wanted&&!params.has('new')&&!params.has('closed')){
   const saved=await savedRoomFor('magical-athlete');
   if(saved){wanted=saved.code;history.replaceState(null,'',saved.path);}
  }
  if(wanted){
   token=stored(sessionKey)?.[wanted]?.token;
+  if(!token){
+   $('room-code').value=wanted;
+   $('join-form').closest('details').open=true;
+  }
   try{
    if(!token)token=(await enterRoomCode(wanted,{stay:true}))?.token;
    if(token)await refresh();
@@ -824,6 +826,7 @@ else {
    $('message').textContent=chineseLabel(e.message);
   }
  }
+ loading??=prepareGame();
  await loading;
 }
 render();requestAnimationFrame(frame);

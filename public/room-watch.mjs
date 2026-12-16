@@ -5,7 +5,9 @@ const number=new URLSearchParams(location.search).get('room')??'',
  token=/^\d{6,9}$/.test(number)?sessionStorage.getItem(watchStorage(number)):null;
 const fetcher=globalThis.fetch.bind(globalThis),root=document.getElementById('watch-room');
 const header=node('header','','watch-header'),title=node('h1','观战席'),roomName=node('span'),message=node('p','','audience-error'),
- stage=node('section','','watch-stage'),seats=node('div','','watch-seats'),watchers=node('p','','audience-status');
+ stage=node('section','','watch-stage'),seats=node('div','','watch-seats'),watchers=node('p','','audience-status'),
+ visibility=node('p','','audience-status watch-visibility');
+visibility.setAttribute('role','status');
 const returnToLobby=()=>location.assign('/');
 const leave=button('退出房间',async()=>{
  if(token)try{await roomAudience(fetcher,number,token,'leave',{});}catch(e){message.textContent=e.message;return;}
@@ -20,7 +22,7 @@ const chat=createLobbyChat(async text=>{
  const packet=await roomAudience(fetcher,number,token,'chat',{text});
  chat.update(table.game,packet.chat);
 });
-header.append(title,roomName,audio,ready,leave);root.append(header,message,stage,seats,watchers,chat.section);
+header.append(title,roomName,audio,ready,leave);root.append(header,message,visibility,stage,seats,watchers,chat.section);
 let table=null,signature='',stateSignature='',listening=false,closed=false,cursor=Date.now(),using=null,queue=[],seen=new Set(),mode,media;
 audio.hidden=true;ready.hidden=true;
 function stopAudio(){
@@ -61,18 +63,19 @@ function draw(packet){
  table=packet;const a=packet.audience;
  const nextMode=a.mode==='god'?'god':'blind';if(mode&&mode!==nextMode){stopAudio();cursor=Date.now();}
  mode=nextMode;
+ visibility.textContent=!packet.watching?'':mode==='god'?'上帝视角 · 包含非公开信息':'闭眼视角 · 仅公开内容';
  title.textContent=packet.watching?'观战席':'等待下一局';
  roomName.textContent=packet.name+' · '+packet.number;
- audio.hidden=!packet.watching;
+ audio.hidden=!packet.watching||packet.noAudio===true;
  ready.hidden=!packet.nextSeat;
  const my=a.slots.find(p=>p?.id===packet.seat);
  if(my)ready.textContent=my.ready?'取消准备':'准备';
- chat.section.hidden=!a.lobby;chat.update(packet.game,packet.chat);
+ chat.section.hidden=!a.lobby||packet.readOnly===true;chat.update(packet.game,packet.chat);
  watchers.textContent=a.watchers.length?'观战 '+a.watchers.length+' 人 · '+a.watchers.map(p=>p.name).join('、'):'';
- const next=JSON.stringify({slots:a.slots,lobby:a.lobby,watching:packet.watching});
+ const next=JSON.stringify({slots:a.slots,lobby:a.lobby,watching:packet.watching,readonly:packet.readOnly});
  if(signature!==next){
   signature=next;seats.replaceChildren(...a.slots.map((p,i)=>{
-   if(!p&&a.lobby&&packet.watching){
+   if(!p&&a.lobby&&packet.watching&&!packet.readOnly){
     const empty=button('',()=>void sit(i+1));
     empty.className='watch-seat';
     empty.setAttribute('aria-label',(i+1)+'号空位，入座');
@@ -150,7 +153,7 @@ async function poll(){
   message.textContent='';draw(packet);
  }catch(e){
   stopAudio();table=null;stateSignature='';signature='';message.textContent=e.message;
-  stage.replaceChildren();seats.replaceChildren();chat.section.hidden=true;audio.hidden=true;
+  visibility.textContent='';stage.replaceChildren();seats.replaceChildren();chat.section.hidden=true;audio.hidden=true;
   if([403,404].includes(e.status)){
    closed=true;
    sessionStorage.removeItem(watchStorage(number));

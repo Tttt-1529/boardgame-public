@@ -448,10 +448,9 @@ export function createAudienceControls(fetcher){
   rosterNames.replaceChildren(...(a.watchers.length?moderationRows(a.watchers,'kick-watch','踢出观众'):[node('li','暂无观众')]));
   seatRoster.hidden=!otherSeats.length;
   seatNames.replaceChildren(...moderationRows(otherSeats,'kick-seat','踢出在座玩家'));
-  if(!a.lobby){
-   status.textContent='';message.textContent='';
-   return;
-  }
+  const privacy=a.mode==='god'?'观战：上帝视角 · 可见手牌、身份及私密语音':'观战：闭眼视角 · 仅公开内容';
+  status.textContent=privacy;
+  if(!a.lobby){message.textContent='';return;}
   settings.append(node('strong','观战席'));
   if(table.host){
    const picker=node('select');picker.setAttribute('aria-label','观战权限');
@@ -459,7 +458,6 @@ export function createAudienceControls(fetcher){
    picker.value=a.mode;picker.onchange=()=>action('mode',{mode:picker.value});settings.append(picker);
   }
   if(a.canMove)settings.append(button('进入观战席',()=>action('watch',{})));
-  status.textContent=a.mode==='god'?'可见手牌、身份及私密语音':'';
   list.replaceChildren(...unused.map(i=>{
    const b=button((i+1)+'号空位',()=>action('seat',{slot:i+1}));b.disabled=!a.canMove;return b;
   }));
@@ -491,7 +489,7 @@ export function createAudienceControls(fetcher){
    if(model?.version!==nativeModel?.version||model?.number!==nativeModel?.number||token!==auth)audienceEpoch++;
    nativeModel=model;table=model;auth=token;
   }
-  if(!table){section?.remove();chat?.section.remove();playingChat.reset();return;}
+  if(!table?.audience||!auth){section?.remove();chat?.section.remove();playingChat.reset();return;}
   repaint();
   if(!clock&&table.audience&&auth){void poll();clock=setInterval(poll,1800);}
  }

@@ -48,3 +48,22 @@
 .cat-fun-layer .fun-emoji{animation:none;translate:0 0;rotate:0deg}.cat-fun-layer .fun-emoji>svg{animation:fun22-expression .7s infinite alternate ease-in-out;transform-origin:center}.cat-fun-layer .fun-emoji.angry>svg{animation-name:fun22-expression-angry;animation-duration:.23s}.cat-fun-layer .fun-emoji.sleep>svg{animation-name:fun22-expression-sleep;animation-duration:1.4s}@keyframes fun22-expression{to{transform:scale(1.04) rotate(4deg)}}@keyframes fun22-expression-angry{to{transform:translateX(2px) rotate(3deg)}}@keyframes fun22-expression-sleep{to{transform:scale(.93)}}
 /* Give top-edge avatars enough canvas for a tilted bucket and orbiting stars. */
 .embedded .cat-physical-scene.cinematic-cat-table{margin-top:120px}
+
+/* Narrow native tables: keep the brand and controls readable above the table. */
+@media (max-width: 600px) {
+ body:not(.embedded) .topbar {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+ }
+ body:not(.embedded) .topbar > .brand { min-width: 0; white-space: nowrap; }
+ body:not(.embedded) .topbar > nav { justify-self: end; white-space: nowrap; }
+ body:not(.embedded) .topbar > .room-hub-toolbar {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+ }
+ body:not(.embedded) .topbar:has(> .room-hub-toolbar) nav > :is(#rules,#new) { display: none; }
+ body:not(.embedded) .topbar :is(.brand small,.room-header-number) { color: #52645a; }
+}

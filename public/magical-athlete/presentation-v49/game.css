@@ -15,3 +15,10 @@
 .portrait{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;margin-bottom:9px;pointer-events:none}.athlete{min-height:0}.athlete b{font-size:14px}.athlete p{margin-top:7px}.profile{display:grid;grid-template-columns:46px 1fr;column-gap:10px;align-items:center}.profile-portrait{width:46px;height:46px;border-radius:7px;grid-row:span 2}.profile small{margin:3px 0 0!important}.track-label small{display:block;max-width:255px;margin-top:5px;font-size:10px;line-height:1.6;font-weight:400}.track-label span{font-size:10px}.roster{margin-top:15px}.bar h1{letter-spacing:1px}.choice-tag,.eyebrow{display:none}.profile span{display:none}
 @media(max-width:760px){.track-label small{max-width:190px;font-size:9px}.portrait{margin-bottom:7px}.athlete b{font-size:12px}.athlete p{font-size:10px}.stage{height:340px}}
 #round{display:none}
+
+.stage .landing-receipt{
+ margin:0;padding:9px 14px;border:1px solid #a78b54;border-radius:10px;
+ background:#233a36;color:#fff0c1;line-height:1.45;font-weight:700;
+}
+.landing-receipt[hidden]{display:none}
+.stage:has(.landing-receipt:not([hidden])) #live-note{visibility:hidden}

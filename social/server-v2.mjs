@@ -12,7 +12,12 @@ export function createSocialRouter(dataDir){const db=new DatabaseSync(join(dataD
   const game=r.game?view(r.game,id):null;
   const historical=r.kind==='werewords'&&r.game&&!r.game.wordsVersion;
   const preset=r.kind==='werewords'&&!r.game?upgradeWordsPreset(r.preset,n):r.preset;
-  if(game)game.voiceChannel=voiceChannel(r.game,id);
+  if(game){
+   game.voiceChannel=voiceChannel(r.game,id);
+   // Some legacy social projections omit this public per-match timestamp.
+   // Replays need the same identity for every seat to safely set readiness.
+   if(Number.isSafeInteger(r.game.createdAt))game.createdAt=r.game.createdAt;
+  }
   const ownTestRole=!game&&preset.testMode?r.seats.find(p=>p.id===id)?.testRole??null:null;
   return{code:r.code,kind:r.kind,host:r.host,myId:id,version:r.version,preset:{...defaultPreset(r.kind),...preset},
     seats:r.seats.map(({id,name,ai})=>({id,name,ai:!!ai})),testRole:ownTestRole,game,messages:(r.messages??[]).filter(m=>m.channel!=='wolves'||game?.wolfChat),
@@ -54,7 +59,7 @@ export function createSocialRouter(dataDir){const db=new DatabaseSync(join(dataD
   else if(op==='action'){check(r.game,'尚未开局');advance(r.game,id,b.action,r.host);}
   else if(op==='message'){check(false,'语音房间不支持文字交流',403);check(typeof b.text==='string'&&b.text.trim().length>0&&b.text.trim().length<=240,'消息需为1–240字');const wolfChat=r.game&&view(r.game,id).wolfChat;check(!r.game||canSpeak(r.game,id)||wolfChat,'当前请保持安静',403);r.messages.push({id,name:s.name,text:b.text.trim(),at:Date.now(),...(wolfChat?{channel:'wolves'}:{})});r.messages=r.messages.slice(-80);}
   else if(op==='again'){check(r.host===id&&r.game?.phase==='finished','本局结束后由房主再开一局',403);r.game=null;r.messages=[];voices.delete(code);voiceState.clear(code);}
-  else if(op==='close'){check(r.host===id,'仅房主可以解散',403);r.closed=true;voices.delete(code);}else check(false,'没有此操作',404);r.version++;save(r);return json(r.closed?{closed:true,code}:roomView(r,id));
+  else if(op==='close'){check(r.host===id,'仅房主可以解散',403);r.closed=true;voices.delete(code);voiceState.clear(code);}else check(false,'没有此操作',404);r.version++;save(r);return json(r.closed?{closed:true,code}:roomView(r,id));
  }catch(e){return json({error:e.message},e.status??400);}}
  function audienceVoice(code,mode,after){
   const channels=voices.get(code),now=Date.now();

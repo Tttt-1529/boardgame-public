@@ -9,8 +9,14 @@ export function RoomHistory({game,onClose}:{game:string;onClose:()=>void}){
  const table=isTableGame(game);
  const [rows,setRows]=useState<any[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[confirm,setConfirm]=useState<any>(null),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{let alive=true;setLoading(true);setError('');void Promise.all(savedSessions(game).map(async s=>{try{
-  const res=await fetch(roomEndpoint(game)+'/'+s.code,{headers:{Authorization:'Bearer '+s.token},cache:'no-store'});
-  if([401,403,404].includes(res.status)){if(table)return null;const publicRes=await fetch('/api/replays/'+s.code);if(!publicRes.ok)return null;const publicRow:any=await publicRes.json();return {...publicRow,publicOnly:true,session:s};}
+  const res=await fetch(roomEndpoint(game)+'/'+s.code,{headers:{Authorization:'Bearer '+s.token},cache:'no-store',signal:AbortSignal.timeout(3500)});
+  if([403,404].includes(res.status)){
+   if(table)return null;
+   const publicRes=await fetch('/api/replays/'+s.code,{cache:'no-store',signal:AbortSignal.timeout(3500)});
+   if([403,404].includes(publicRes.status))return null;
+   if(!publicRes.ok)throw new Error();
+   const publicRow:any=await publicRes.json();return {...publicRow,publicOnly:true,session:s};
+  }
   if(!res.ok)throw new Error();const r:any=await res.json();return {...r,session:s};
  }catch{return {code:s.code,unavailable:true,session:s};}})).then(items=>{if(alive){setRows(items.filter(Boolean));setLoading(false);}});return()=>{alive=false;};},[game,retry,table]);
  function enter(row:any){if(!table)localStorage.setItem(sessionKey(game)+'-session',JSON.stringify(row.session));location.assign('/'+game+'?room='+encodeURIComponent(row.code));}
