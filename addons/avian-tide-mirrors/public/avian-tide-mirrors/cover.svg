@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img">
+<title>潮镜与海翎倒影</title><desc>一座被潮水与铜边包围的六格镜盘上，有刻上羽毛和弯月的青铜、青瓷棋子。</desc>
+<defs>
+ <linearGradient id="sea" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#1c2447"/><stop offset=".57" stop-color="#32566f"/><stop offset="1" stop-color="#65b3a5"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#dec38c"/><stop offset="100%" stop-color="#5caaa3" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#ddca9a"/><stop offset=".54" stop-color="#9a7a62"/><stop offset="1" stop-color="#524860"/></linearGradient>
+ <pattern id="cross" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M21 5 38 21 21 37 4 21Z" fill="none" stroke="#88b4ad" opacity=".38"/><circle cx="21" cy="21" r="2" fill="#75a89e" opacity=".7"/></pattern>
+ <pattern id="waves" width="132" height="94" patternUnits="userSpaceOnUse"><path d="M-30 49q25-30 63 0t66-2 67 0m-184 11q27-32 66 0t65-1 67 0M12 90q13-12 25-9" stroke="#9bc7bc" stroke-width="1.6" fill="none" opacity=".37"/></pattern>
+ <g id="malachite"><ellipse cy="11" rx="49" ry="27" fill="#153942" opacity=".76"/><path d="M-40 0v11c0 14 18 24 40 24s40-10 40-24V0Z" fill="#284e56" stroke="#beceb5" stroke-width="1.5"/><ellipse rx="40" ry="25" fill="#6ab7b1" stroke="#dae3bb" stroke-width="3"/><ellipse rx="32" ry="20" fill="#378885" stroke="#83c3aa"/><path d="M-15 11q-12-13 5-21 12-7 26-7 0 16-12 24-7 6-19 4Zm-2 6L5-7m-9 9-3-5m10 0 8-2" fill="none" stroke="#e8ead3" stroke-width="2.4" stroke-linejoin="round"/><path d="M-29-1q6-12 25-16" fill="none" stroke="#bce4cb" stroke-width="2"/></g>
+ <g id="ember"><ellipse cy="11" rx="48" ry="27" fill="#1a3342" opacity=".75"/><path d="M-40 0v11c0 14 18 24 40 24s40-10 40-24V0Z" fill="#86565a" stroke="#d5bc9e" stroke-width="1.5"/><ellipse rx="40" ry="25" fill="#eab085" stroke="#f1d9a7" stroke-width="3"/><ellipse rx="32" ry="19" fill="#c67d69" stroke="#f0b493"/><path d="M-18 3q5-15 20-18-5 10 4 14 6 2 14-3-4 16-20 18-12 0-18-11Z" fill="none" stroke="#fdf0cd" stroke-width="2.3"/><circle cx="-8" cy="1" r="2" fill="#f9edcd"/><path d="M-20-7q10-8 22-9" fill="none" stroke="#f3c19d" stroke-width="1.6"/></g>
+</defs>
+<rect width="1280" height="720" fill="url(#sea)"/><ellipse cx="1033" cy="250" rx="411" ry="311" fill="url(#glow)" opacity=".48"/>
+<rect width="1280" height="720" fill="url(#waves)"/>
+<g stroke="#9fc0ab" fill="none" opacity=".55"><circle cx="964" cy="333" r="227"/><circle cx="964" cy="333" r="251" stroke-dasharray="4 8"/><circle cx="964" cy="333" r="288" stroke-width="2"/><path d="M964 34v49m0 510v37m-298-297h50m493 0h54m-517-209 40 44m394 366 26 31" stroke-width="2.2"/></g>
+<path d="M430 650q185-58 390 7 238 75 460-15v78H358Z" fill="#407c80" opacity=".8"/>
+<g transform="translate(505 172) matrix(.83 .29 -.78 .61 270 -80)">
+ <rect x="24" y="28" width="554" height="545" rx="35" fill="#1c3d4c" opacity=".72"/>
+ <rect x="0" y="0" width="550" height="533" rx="31" stroke="#edcea1" stroke-width="6" fill="url(#metal)"/>
+ <rect x="26" y="26" width="498" height="481" rx="19" stroke="#f2d5a3" stroke-width="3" fill="#1d5160"/>
+ <rect x="36" y="36" width="478" height="461" rx="14" fill="url(#cross)"/>
+ <path d="M113 36v461m79-461v461m79-461v461m79-461v461m79-461v461m-393-385h478m-478 77h478m-478 77h478m-478 77h478m-478 77h478" fill="none" stroke="#aac2a8" opacity=".67" stroke-width="2"/>
+ <g stroke="#eed9a0" fill="#a19870" stroke-width="2.5"><path d="m153 126 29 29-29 29-29-29Z"/><path d="m389 126 29 29-29 29-29-29Z"/><path d="m153 356 29 29-29 29-29-29Z"/><path d="m389 356 29 29-29 29-29-29Z"/></g>
+ <use href="#malachite" x="153" y="157"/><use href="#ember" x="227" y="234"/><use href="#ember" x="307" y="227"/><use href="#malachite" x="382" y="232"/><use href="#malachite" x="230" y="309"/><use href="#ember" x="303" y="309"/><use href="#ember" x="382" y="384"/>
+</g>
+<g transform="translate(1000 527) rotate(-11) scale(1.78)"><use href="#malachite"/></g>
+<g transform="translate(1105 587) rotate(14) scale(1.64)"><use href="#ember"/></g>
+<path d="M1024 426v35m-17-18h34m132-5v20m-10-10h20m-67-126v26m-13-13h26" stroke="#ffdea7" stroke-width="2.3" stroke-linecap="round"/>
+<path d="M433 563q76-46 154-15m346 87q129-18 181 23m8-445q84 1 158-41" fill="none" stroke="#a2ddd0" opacity=".62" stroke-width="2"/>
+</svg>

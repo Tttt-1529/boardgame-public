@@ -1,0 +1,11 @@
+{
+ "id":"avian-tide-mirrors",
+ "title":"潮镜翻羽",
+ "english":"Avian Tide Mirrors",
+ "players":[2,2],
+ "design":"original-weighted-reef-and-one-use-shield",
+ "presentation":"native-2d-with-css-chip-flips",
+ "entry":"/avian-tide-mirrors/",
+ "assets":["cover.svg","felt.svg","emblem.svg"],
+ "notAnOfficialAdaptation":true
+}
