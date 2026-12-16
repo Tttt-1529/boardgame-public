@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img">
+<title>霜窗边的木刻印册</title><desc>蓝色霜窗投下一束暖光，木印摊在两册靛蓝和莓红的桌签旁，卡片上刻有雪松、星和飞鸟。</desc>
+<defs>
+ <linearGradient id="night" x2="1" y2="1"><stop stop-color="#252d4c"/><stop offset=".55" stop-color="#4f607f"/><stop offset="1" stop-color="#ae9a9b"/></linearGradient>
+ <linearGradient id="window" x2="1" y2="1"><stop stop-color="#738fae"/><stop offset="1" stop-color="#c6d8e1"/></linearGradient>
+ <linearGradient id="desk" x2="1" y2="1"><stop stop-color="#645974"/><stop offset="1" stop-color="#403555"/></linearGradient>
+ <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#fff1d7"/><stop offset="1" stop-color="#d7d9cd"/></linearGradient>
+ <pattern id="grain" width="83" height="51" patternUnits="userSpaceOnUse"><path d="M-23 13q38-11 79-2 19 5 41 3m-110 14q41-10 64-3 26 6 48 2m-60 14h34m-65-5 12 2" stroke="#cdb2ae" opacity=".28" fill="none"/></pattern>
+ <g id="flake"><path d="M0-32v64M-32 0h64m-55-23 46 46m0-46-46 46M-10-25 0-16l10-9m-20 50 10-9 10 9M-25-10l9 10-9 10m50-20-9 10 9 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></g>
+ <g id="tag"><rect x="-55" y="-68" width="111" height="140" rx="12" fill="#342b4d" opacity=".6"/><rect x="-57" y="-75" width="111" height="140" rx="12" fill="url(#paper)" stroke="#fff0cf" stroke-width="3"/><path d="M-44-52v-10h15m55 0h14v10m0 99v10H26m-55 0h-15V47" fill="none" stroke="#a4959b" stroke-width="2"/></g>
+</defs>
+<rect width="1280" height="720" fill="url(#night)"/><path d="M610 44h594v410H610Z" fill="url(#window)" stroke="#d3dbe3" stroke-width="4"/>
+<path d="M755 44v409m147-409v409m151-409v409M611 249h592" stroke="#4e6886" stroke-width="8"/>
+<circle cx="1058" cy="122" r="66" fill="#f2e6c1" opacity=".84"/>
+<path d="M611 370q102-92 213-69 89 22 118-13 120-83 261 4v162H611Z" fill="#7294ac" opacity=".76"/>
+<path d="M612 395q75-51 149-39 139 18 200-9 136-90 242-9v115H612Z" fill="#a9c0cf"/>
+<g color="#eef5e9" opacity=".73"><use href="#flake" transform="translate(680 112) scale(.8)"/><use href="#flake" transform="translate(778 284) scale(.59)"/><use href="#flake" transform="translate(1191 56) scale(.77)"/><use href="#flake" transform="translate(1099 264) scale(.48)"/><use href="#flake" transform="translate(1111 358) scale(.68)"/><use href="#flake" transform="translate(864 129) scale(.34)"/></g>
+<path d="M0 492 614 413h666v307H0Z" fill="url(#desk)"/><path d="M0 493 610 413h670v307H0Z" fill="url(#grain)"/>
+<path d="M366 680 619 468l447-12 214 133v131H317Z" fill="#ad94a7" opacity=".34"/>
+<g transform="translate(750 542) rotate(-13)">
+ <rect x="-150" y="-70" width="315" height="162" rx="16" fill="#383550" opacity=".69"/>
+ <rect x="-160" y="-82" width="318" height="161" rx="16" fill="#506989" stroke="#ebd3ae" stroke-width="3"/>
+ <path d="M-153-63h304M-153 62h304M-149-41h295m-293 83h292" fill="none" stroke="#aac0c5" stroke-width="2" opacity=".57"/>
+ <g color="#dfe5cf"><use href="#flake" transform="translate(-1 -4) scale(1.28)"/></g>
+ <path d="m140 32 43 15-47 25Z" fill="#d7b7a1"/>
+</g>
+<g transform="translate(1007 522) rotate(14)">
+ <rect x="-109" y="-67" width="218" height="133" rx="15" fill="#42344f" opacity=".66"/>
+ <rect x="-113" y="-77" width="223" height="133" rx="15" fill="#936377" stroke="#edcfb1" stroke-width="3"/>
+ <path d="M-102-62h200m-200 102h200" stroke="#efd0ae" fill="none"/><use href="#flake" color="#e3cbb7" transform="translate(-1 -10) scale(.9)"/>
+</g>
+<g transform="translate(834 598) rotate(-10) scale(.78)"><use href="#tag"/><path d="M0-39-30 16h13l-10 15h54L16 16h14ZM0 31v12" stroke="#4c7182" stroke-width="4" fill="none" stroke-linejoin="round"/></g>
+<g transform="translate(967 630) rotate(9) scale(.8)"><use href="#tag"/><path d="m0-40 10 28 29 3L16 10l8 29L0 23l-26 16 8-29-22-20 29-2Z" stroke="#9f695e" stroke-width="4" fill="none" stroke-linejoin="round"/></g>
+<g transform="translate(1082 544) rotate(24) scale(.59)"><use href="#tag"/><path d="M-36-17q22 0 36 14 14-14 37-14m-54 29q10 0 17 11 9-10 18-11M-13-26l13 7 13-7" fill="none" stroke="#625583" stroke-width="5" stroke-linecap="round"/></g>
+<path d="M1188 509v-68q1-5 15-8t16 8v70l-10 16h-11Z" fill="#c5937e" stroke="#493d55" stroke-width="2"/><path d="M1188 489q17 7 31-1m-29 15q13 7 27 2" stroke="#f2caac" fill="none" stroke-width="2"/>
+<path d="M438 582q63-20 139-17m579 98q76-13 124-32" stroke="#e6cdbd" stroke-width="2" fill="none" opacity=".63"/>
+</svg>

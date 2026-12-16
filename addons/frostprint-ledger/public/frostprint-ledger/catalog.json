@@ -1,0 +1,11 @@
+{
+ "id":"frostprint-ledger",
+ "title":"霜笺寻印",
+ "english":"Frostprint Ledger",
+ "players":[2,2],
+ "design":"original-art-2-player-spatial-memory-with-public-shift",
+ "presentation":"native-2d",
+ "entry":"/frostprint-ledger/",
+ "assets":["cover.svg","felt.svg","emblem.svg"],
+ "notAnOfficialAdaptation":true
+}
