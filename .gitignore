@@ -11,3 +11,7 @@
 *.pem
 *.tsbuildinfo
 npm-debug.log*
+
+# Local v79 release build and room data
+/.home-build/
+/dist-home/
