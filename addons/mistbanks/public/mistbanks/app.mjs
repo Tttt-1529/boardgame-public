@@ -6,24 +6,52 @@ const A=()=>snapshot?.game?.legal??[];
 const set=(s='')=>{status.textContent=s;};
 const SYNC='暂未同步，正在重试…';
 const valid=x=>x&&typeof x.code==='string'&&typeof x.token==='string'&&/^[A-Z2-9]{6}$/.test(x.code)&&/^[a-f0-9]{48}$/.test(x.token);
-let localState={current:null,rooms:[]};
-try{
- const p=JSON.parse(localStorage.getItem(storage)||'null');
- if(Array.isArray(p?.rooms)){
-  localState.rooms=p.rooms.filter(valid).slice(0,5);
-  localState.current=localState.rooms.some(x=>x.code===p.current)?p.current:null;
+const roomKey=code=>storage+'/desk/'+code, chosen=storage+'/tab', cap=5;
+const inMemory=new Map();
+function readJson(k){
+ try{return JSON.parse(localStorage.getItem(k));}catch{return null;}
+}
+function listDesks(){
+ const found=new Map(inMemory);
+ try{
+  const prefix=roomKey('');
+  for(const k of Object.keys(localStorage)){
+   if(!k.startsWith(prefix))continue;
+   const record=readJson(k);
+   if(valid(record)&&roomKey(record.code)===k)found.set(record.code,record);
+  }
+ }catch{}
+ return [...found.values()].sort((a,b)=>(b.time||0)-(a.time||0)||a.code.localeCompare(b.code));
+}
+function choose(code){try{sessionStorage.setItem(chosen,code??'-');}catch{}}
+function readChoice(){try{return sessionStorage.getItem(chosen);}catch{return null;}}
+function keep(t,time=Date.now()){
+ const record={code:t.code,token:t.token,time};
+ try{localStorage.setItem(roomKey(t.code),JSON.stringify(record));inMemory.delete(t.code);return true;}
+ catch{inMemory.set(t.code,record);return false;}
+}
+function migrateDesks(){
+ const old=readJson(storage);
+ if(!Array.isArray(old?.rooms))return null;
+ let all=true;
+ const eligible=old.rooms.filter(valid);
+ for(let j=0;j<eligible.length;j++){
+  const t=eligible[j];
+  if(!valid(readJson(roomKey(t.code)))&&!keep(t,eligible.length-j))all=false;
  }
-}catch{}
-function persist(){try{localStorage.setItem(storage,JSON.stringify(localState));return true;}catch{return false;}}
-function remember(t){
- localState.rooms=[t,...localState.rooms.filter(x=>x.code!==t.code)];
- localState.current=t.code;return persist();
+ if(all){try{localStorage.removeItem(storage);}catch{}}
+ return typeof old.current==='string'?old.current:null;
 }
 function assign(v){if(snapshot&&snapshot.code===v.code&&snapshot.rev>=v.rev)return;snapshot=v;draw();}
 function resetDesk(){
- epoch++;polling=false;locked=false;seat=null;snapshot=null;preview=null;mode='walk';localState.current=null;persist();set();draw();
+ epoch++;polling=false;locked=false;seat=null;snapshot=null;preview=null;mode='walk';choose(null);set();draw();
 }
-function forget(code){localState.rooms=localState.rooms.filter(x=>x.code!==code);if(localState.current===code)localState.current=null;persist();}
+function forget(code,token){
+ const item=readJson(roomKey(code));
+ if(token&&valid(item)&&item.token!==token)return;
+ try{localStorage.removeItem(roomKey(code));}catch{}
+ inMemory.delete(code);if(readChoice()===code)choose(null);
+}
 const startArgs={method:'POST',headers:{'Content-Type':'application/json'}};
 function withRoom(path=''){return '/'+seat.code+path;}
 async function call(path='',data){
@@ -33,18 +61,28 @@ async function call(path='',data){
 async function poll(){
  if(!seat||polling)return;const before=seat,tag=epoch;polling=true;
  try{const v=await call(withRoom());if(before===seat&&tag===epoch){assign(v);if(status.textContent===SYNC)set();}}
- catch(err){if(before===seat&&tag===epoch){if(err.authoritative){forget(before.code);resetDesk();set(err.message);}else if(!status.textContent)set(SYNC);}}
+ catch(err){if(before===seat&&tag===epoch){if(err.authoritative){forget(before.code,before.token);resetDesk();set(err.message);}else if(!status.textContent)set(SYNC);}}
  finally{if(tag===epoch)polling=false;}
 }
 
 const hero='<section class="hero"><div><p class="eyebrow">MISTBANKS · TWO COURIERS</p><h1>雾汐渡线</h1><p>先抵达对岸。走一格、铺一道闸，或者找时机转动自己的旧闸。两岸再险，都得替另一位渡者留一条路。</p></div><img src="/mistbanks/mark.svg" alt=""></section>';
+function recoverDesks(items){
+ return items.length?'<section class="card saved"><h2>恢复本机原座</h2><p>返回入口不会退出已入座的房间。每个标签页可保持不同牌桌。</p>'+
+  items.map(t=>'<div class="flex" data-local-code="'+t.code+'"><b class="code">'+t.code+'</b><button data-resume="'+t.code+'">恢复原座位</button><button data-forget="'+t.code+'">忘记本机凭证</button></div>').join('')+
+  (items.length>=cap?'<p>已存 '+items.length+' 个席位，忘记一个再创建或加入。</p>':'')+'</section>':'';
+}
 function homes(){
- const full=localState.rooms.length>=5,dis=full?'disabled':'';
- const recover=localState.rooms.length?'<section class="card saved"><h2>恢复本机原座</h2><p>返回入口不会退座，同一浏览器可恢复；房间保留 24 小时。</p>'+localState.rooms.map(t=>'<div class="flex"><b class="code">'+t.code+'</b><button data-resume="'+t.code+'">恢复原座位</button><button data-forget="'+t.code+'">忘记本机凭证</button></div>').join('')+(full?'<p>本机已存满 5 个席位，忘记一个再创建或加入。</p>':'')+'</section>':'';
- return hero+recover+'<div class="rooms"><section class="card"><form id="create"><h2>创建双人桌</h2><label>你的昵称<input name="name" type="text" maxlength="18" required autocomplete="nickname"></label><button class="prime" '+dis+'>创建房间</button></form></section>'+
+ const items=listDesks(),dis=items.length>=cap?'disabled':'';
+ return hero+'<div id="known-desks">'+recoverDesks(items)+'</div><div class="rooms"><section class="card"><form id="create"><h2>创建双人桌</h2><label>你的昵称<input name="name" type="text" maxlength="18" required autocomplete="nickname"></label><button class="prime" '+dis+'>创建房间</button></form></section>'+
  '<section class="card"><form id="join"><h2>凭房号入座</h2><label>六位房号<input name="code" minlength="6" maxlength="6" required autocomplete="off" autocapitalize="characters"></label><label>你的昵称<input name="name" type="text" maxlength="18" required autocomplete="nickname"></label><button '+dis+'>加入房间</button></form></section></div>'+
  '<section class="card facts"><h2>航前看三步</h2>'+help()+'</section>';
 }
+function updateDesks(){
+ const host=$('#known-desks');if(!host)return;
+ const items=listDesks();host.innerHTML=recoverDesks(items);
+ for(const button of stage.querySelectorAll('#create button,#join button'))button.disabled=items.length>=cap;
+}
+window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(roomKey('')))updateDesks();});
 function help(){return '<p>每手只选一项：移动、铺闸，或把自己已铺的闸原位转九十度（每人全局限一次）。闸占两条相邻边，不能相交、重叠或封死任一方的到岸路线。</p><p>平时横竖走。正面遇对手且中间没闸时，可以直跃；对手身后是闸或盘边，只能从对手旁边通得过的一侧斜绕。不把“到岸最短”提示当成战术算分：提示不计临时棋子和跳痕。</p><p>先到对岸任一格获胜。完全相同局面和轮次第三次出现，或到 160 手无人过岸，判和。</p>';}
 function waiting(){
  const h=snapshot.host,p=snapshot.players[snapshot.seat];
@@ -100,11 +138,21 @@ function draw(){
  if(focusCell!==undefined)stage.querySelector('[data-square="'+focusCell+'"]:not(:disabled)')?.focus({preventScroll:true});
 }
 stage.addEventListener('submit',async ev=>{
- ev.preventDefault();if(locked)return;if(localState.rooms.length>=5){set('请先忘记一个旧的本机席位。');return;}locked=true;const stamp=epoch, f=new FormData(ev.target);
- try{
-  const v=await call(ev.target.id==='join'?'/'+String(f.get('code')).trim().toUpperCase()+'/join':'',{name:f.get('name')});
-  if(stamp!==epoch)return;seat={code:v.code,token:v.token};const saved=remember(seat);assign(v);set(saved?'':'浏览器不允许保存座位；请不要关闭此标签页。');
- }catch(err){if(stamp===epoch)set(err.message);}finally{if(stamp===epoch)locked=false;}
+ ev.preventDefault();if(locked)return;locked=true;const stamp=epoch,f=new FormData(ev.target),joining=ev.target.id==='join';
+ const run=async()=>{
+  if(stamp!==epoch)return;
+  const items=listDesks(),code=String(f.get('code')??'').trim().toUpperCase();
+  const existing=joining&&items.find(t=>t.code===code);
+  if(existing){seat=existing;choose(seat.code);keep(seat);set();poll();return;}
+  if(items.length>=cap){updateDesks();set('请先忘记一个不用的旧席位。');return;}
+  const v=await call(joining?'/'+code+'/join':'',{name:f.get('name')});
+  const t={code:v.code,token:v.token},stored=keep(t);
+  if(stamp!==epoch)return;
+  seat=t;choose(t.code);assign(v);set(stored?'':'浏览器不允许保存座位；请不要关闭此标签页。');
+ };
+ try{if(navigator.locks)await navigator.locks.request(storage+'/seat-cap',run);else await run();}
+ catch(err){if(stamp===epoch)set(err.message);}
+ finally{if(stamp===epoch)locked=false;}
 });
 async function send(op,extras){
  if(locked||!snapshot||!seat)return;locked=true;const stamp=epoch,old=snapshot;
@@ -118,11 +166,11 @@ async function send(op,extras){
 stage.addEventListener('click',ev=>{
  const hit=ev.target.closest('button');if(!hit||locked)return;
  if(hit.dataset.resume){
-  const token=localState.rooms.find(t=>t.code===hit.dataset.resume);
-  if(token){seat=token;remember(token);set();poll();}return;
+  const token=listDesks().find(t=>t.code===hit.dataset.resume);
+  if(token){seat=token;choose(token.code);keep(token);set();poll();}return;
  }
  if(hit.dataset.forget){
-  if(window.confirm('忘记 '+hit.dataset.forget+' 的本机凭证？这不会踢人，但此浏览器将不能恢复席位。')){forget(hit.dataset.forget);draw();}return;
+  if(window.confirm('忘记 '+hit.dataset.forget+' 的本机凭证？这不会踢人，但此浏览器将不能恢复席位。')){forget(hit.dataset.forget);updateDesks();}return;
  }
  if(hit.dataset.mode){mode=hit.dataset.mode;preview=null;draw();return;}
  if(hit.dataset.clear!==undefined){preview=null;draw();return;}
@@ -135,4 +183,6 @@ stage.addEventListener('click',ev=>{
  if(hit.dataset.room){const k=hit.dataset.room,p=snapshot.players[snapshot.seat];send(k,k==='ready'?{ready:!p.ready}:k==='again'?{ready:!p.again}:{});}
 });
 $('#exit').addEventListener('click',resetDesk);
-seat=localState.rooms.find(t=>t.code===localState.current)??null;draw();poll();setInterval(poll,570);
+const oldSelection=migrateDesks(), desks=listDesks(), fromTab=readChoice();
+seat=(fromTab===null?(desks.find(t=>t.code===oldSelection)??desks[0]):desks.find(t=>t.code===fromTab))??null;
+choose(seat?.code);draw();poll();setInterval(poll,570);
