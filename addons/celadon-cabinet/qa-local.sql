@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS rooms (
+ code TEXT PRIMARY KEY NOT NULL,
+ version INTEGER NOT NULL,
+ payload TEXT NOT NULL,
+ updated_at INTEGER NOT NULL
+);
