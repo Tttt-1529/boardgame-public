@@ -1142,6 +1142,7 @@ server/power-grid-turns.mjs
 server/qualified-grid3-policy.mjs
 server/quick-rooms.mjs
 server/replay.mjs
+server/richman/handler.mjs
 server/richman/server.mjs
 server/room-audience.mjs
 server/room-close.mjs
