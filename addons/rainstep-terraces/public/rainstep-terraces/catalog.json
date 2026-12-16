@@ -1,0 +1,11 @@
+{
+  "id": "rainstep-terraces",
+  "title": "雨阶花台",
+  "english": "Rainstep Terraces",
+  "players": [2, 2],
+  "design": "original-rain-garden",
+  "presentation": "native-2d-illustrated-tiles",
+  "entry": "/rainstep-terraces/",
+  "assets": ["cover.svg", "felt.svg", "emblem.svg"],
+  "notAnOfficialAdaptation": true
+}
