@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="530" viewBox="0 0 1200 530" role="img" aria-label="薄雾山坡间的茗具、茶果与瓷盏的原创封面">
+<defs>
+ <linearGradient id="fog" x2="0" y2="1"><stop stop-color="#b8ae8e"/><stop offset=".62" stop-color="#b8a47f"/><stop offset="1" stop-color="#687869"/></linearGradient>
+ <linearGradient id="wood" x2=".55" y2="1"><stop stop-color="#a47a57"/><stop offset="1" stop-color="#422e31"/></linearGradient>
+ <linearGradient id="cup" x2=".2" y2="1"><stop stop-color="#f9e7b7"/><stop offset=".58" stop-color="#e3d1aa"/><stop offset="1" stop-color="#8e9e90"/></linearGradient>
+ <linearGradient id="tea" x2="0" y2="1"><stop stop-color="#be7540"/><stop offset="1" stop-color="#e9a258"/></linearGradient>
+ <linearGradient id="cloth" x2=".3" y2="1"><stop stop-color="#6a8d7b"/><stop offset="1" stop-color="#374e40"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#fbe5bc" stop-opacity=".88"/><stop offset="1" stop-color="#f9d5a5" stop-opacity="0"/></radialGradient>
+ <pattern id="wire" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 1h8M0 6h8M1 0v8m5-8v8" stroke="#e6dbb0" opacity=".28" stroke-width=".55"/></pattern>
+ <filter id="shade"><feDropShadow dx="0" dy="13" stdDeviation="11" flood-color="#241923" flood-opacity=".56"/></filter>
+</defs>
+<path fill="url(#fog)" d="M0 0h1200v530H0Z"/>
+<circle cx="916" cy="99" r="176" fill="url(#light)"/><circle cx="918" cy="99" r="44" fill="#f6d8ad" opacity=".75"/>
+<path d="M0 248c81-68 151-41 226-96s169-54 220 1 92 12 116-15 133-55 167-12 104 74 186 29 154-68 285-39v210H0Z" fill="#7a8d7d"/>
+<path d="M0 295c157-43 252-35 324-72s128-21 187 5 145-13 220 10 193-39 253-41 150 42 216 4v195H0Z" fill="#5d7869"/>
+<path d="M0 298q263 38 513-5t687-29v104H0z" fill="#b5b69a" opacity=".42"/>
+<path d="m-46 449 440-183 812-17v281H0Z" fill="url(#wood)"/>
+<path d="M-10 430q344-101 550-121t672-47M-22 478q483-129 650-126t586-43M229 539q474-141 597-120t377-42" stroke="#e9b484" fill="none" opacity=".27" stroke-width="2"/>
+<path d="m525 375 468-104 207 61v198H740Z" fill="url(#cloth)"/><path d="m525 375 468-104 207 61v198H740Z" fill="url(#wire)"/>
+<path d="M576 385 1000 288l200 59m-560 51 360-92 200 57" fill="none" stroke="#d6cca1" stroke-width="1.4" stroke-dasharray="3 3" opacity=".7"/>
+<g transform="translate(870 348)" filter="url(#shade)">
+ <ellipse rx="129" ry="42" fill="#b8b39b" stroke="#fdecc7" stroke-width="2"/>
+ <ellipse rx="113" ry="33" fill="#799383" stroke="#ebe0bc" stroke-width="2" opacity=".6"/>
+ <path d="M-82-52H80c0 47-34 74-81 72-49-2-78-30-81-72z" fill="url(#cup)" stroke="#fff0cb" stroke-width="2"/>
+ <path d="M74-30c57-35 59 13 18 22-10 2-15-1-24-1" fill="none" stroke="#d8c8a5" stroke-width="10" stroke-linecap="round"/>
+ <ellipse cy="-53" rx="82" ry="31" fill="#f2dfb5"/>
+ <ellipse cy="-53" rx="72" ry="23" fill="url(#tea)" stroke="#997454"/>
+ <path d="M-59-54q39-14 61-7t55 5m-98 9q31 4 72-7" fill="none" stroke="#f5c184" opacity=".85" stroke-width="1.7"/>
+ <path d="m-13-50 21-8 9 6-15 8z" fill="#7e6942" opacity=".8"/>
+ <path d="M-62-8q65 41 126-4" stroke="#477666" fill="none" stroke-width="1.5" opacity=".52"/>
+</g>
+<g transform="translate(665 339) rotate(-11)" filter="url(#shade)">
+ <ellipse rx="83" ry="36" fill="#d1c5a1" stroke="#f5e5bc" stroke-width="2"/>
+ <ellipse rx="68" ry="27" fill="#688879" opacity=".78"/>
+ <path d="M-40 6q3-30 28-28 18 12 4 28-13 17-32 0zm28 1q13-21 34-23 16 4 7 19-14 20-41 4zm24 13q11-21 31-24 11 11-7 22-11 7-24 2z" fill="#d7a46c" stroke="#f0c88d" stroke-width="2"/>
+ <path d="m-25-5 10-10m7 25 24-15m5 15 15-11" stroke="#927256" opacity=".7"/>
+</g>
+<g transform="translate(1105 373) rotate(16)" filter="url(#shade)">
+ <path d="M-63-10q7-46 72-38 51 4 63 45 5 36-56 50-74 11-79-57z" fill="#697e66" stroke="#d4c093" stroke-width="2"/>
+ <path d="M-20-50q19-22 51 2m-64-2 53 6" stroke="#9eab83" stroke-width="3" fill="none"/>
+ <path d="M-55-12q-35 7-52 23 27-7 50 2m114-20q19-26 39 4 15 22-9 28-10 2-23-1" stroke="#708164" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <path d="M-45 20q58 27 102-5" fill="none" stroke="#c9b78b" stroke-width="1.4"/>
+</g>
+<g fill="none" stroke="#f8e9cb" stroke-linecap="round"><path d="M843 270c48-30-36-45-18-71 14-18 19-27-1-47m55 99c-37-29 43-58 14-88-10-10-35-4-20-36" opacity=".72" stroke-width="2.5"/><path d="M917 258c-13-12-15-21 0-38 13-13 16-26 3-46" opacity=".55" stroke-width="1.8"/></g>
+<g fill="#efbc95"><path d="M626 247q22-16 43 0-20 16-43 0zM701 210q18-18 38-1-18 15-38 1zM1087 120q24-9 28 13-20 8-28-13z"/><circle cx="672" cy="215" r="2"/><circle cx="1044" cy="182" r="2"/></g>
+<path d="M0 0h510l-74 530H0z" fill="#1d322a" opacity=".34"/><path d="M42 45h111m-111 0v54m0 380v-52m0 52h111m1007-434h-96m96 0v47m0 387v-50m0 50h-96" stroke="#f3ddae" stroke-width="2" fill="none" opacity=".65"/>
+</svg>
