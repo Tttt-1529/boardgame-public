@@ -11,24 +11,48 @@ const b=(a,s,highlight=false)=>'<button type="button" data-act="'+A().indexOf(a)
 const set=(s='')=>{status.textContent=s;};
 const SYNC='暂未同步，正在重试…';
 const valid=x=>x&&typeof x.code==='string'&&typeof x.token==='string'&&/^[A-Z2-9]{6}$/.test(x.code)&&/^[a-f0-9]{48}$/.test(x.token);
-let localState={current:null,rooms:[]};
-try{
- const p=JSON.parse(localStorage.getItem(storage)||'null');
- if(Array.isArray(p?.rooms)){
-  localState.rooms=p.rooms.filter(valid).slice(0,5);
-  localState.current=localState.rooms.some(x=>x.code===p.current)?p.current:null;
- }
-}catch{}
-function persist(){try{localStorage.setItem(storage,JSON.stringify(localState));return true;}catch{return false;}}
-function remember(t){
- localState.rooms=[t,...localState.rooms.filter(x=>x.code!==t.code)];
- localState.current=t.code;return persist();
+// Each dock is saved independently. Refresh cannot follow another tab's last room.
+const seatsPath='tideglass/seat/', activeTab='tideglass/tab-seat', seatLimit=5, volatile={};
+function getItem(k){
+ try{return JSON.parse(localStorage.getItem(k));}catch{return null;}
+}
+function savedSeats(){
+ const table={...volatile};
+ try{
+  const names=Array.from({length:localStorage.length},(_,n)=>localStorage.key(n));
+  for(const k of names){
+   if(!k?.startsWith(seatsPath))continue;
+   const item=getItem(k);if(valid(item)&&seatsPath+item.code===k)table[item.code]=item;
+  }
+ }catch{}
+ return Object.values(table).sort((a,b)=>((b.recent||0)-(a.recent||0))||a.code.localeCompare(b.code));
+}
+function chooseSeat(code){try{sessionStorage.setItem(activeTab,code||'-');}catch{}}
+function tabSeat(){try{return sessionStorage.getItem(activeTab);}catch{return null;}}
+function saveSeat(t,recent=Date.now()){
+ const record={code:t.code,token:t.token,recent};
+ try{localStorage.setItem(seatsPath+t.code,JSON.stringify(record));delete volatile[t.code];return true;}
+ catch{volatile[t.code]=record;return false;}
+}
+function legacySelection(){
+ const old=getItem(storage);if(!Array.isArray(old?.rooms))return null;
+ let copied=true;
+ old.rooms.filter(valid).forEach((t,j,list)=>{
+  if(!valid(getItem(seatsPath+t.code))&&!saveSeat(t,list.length-j))copied=false;
+ });
+ if(copied){try{localStorage.removeItem(storage);}catch{}}
+ return typeof old.current==='string'?old.current:null;
 }
 function assign(v){if(snapshot&&snapshot.code===v.code&&snapshot.rev>=v.rev)return;snapshot=v;draw();}
 function resetDesk(){
- epoch++;polling=false;locked=false;seat=null;snapshot=null;marked=[];mode='take';localState.current=null;persist();set();draw();
+ epoch++;polling=false;locked=false;seat=null;snapshot=null;marked=[];mode='take';chooseSeat(null);set();draw();
 }
-function forget(code){localState.rooms=localState.rooms.filter(x=>x.code!==code);if(localState.current===code)localState.current=null;persist();}
+function forget(code,onlyToken){
+ const record=getItem(seatsPath+code);
+ if(onlyToken&&valid(record)&&record.token!==onlyToken)return;
+ try{localStorage.removeItem(seatsPath+code);}catch{}
+ delete volatile[code];if(tabSeat()===code)chooseSeat(null);
+}
 const startArgs={method:'POST',headers:{'Content-Type':'application/json'}};
 function withRoom(path=''){return '/'+seat.code+path;}
 async function call(path='',data){
@@ -38,17 +62,28 @@ async function call(path='',data){
 async function poll(){
  if(!seat||polling)return;const before=seat,tag=epoch;polling=true;
  try{const v=await call(withRoom());if(before===seat&&tag===epoch){assign(v);if(status.textContent===SYNC)set();}}
- catch(err){if(before===seat&&tag===epoch){if(err.authoritative){forget(before.code);resetDesk();set(err.message);}else if(!status.textContent)set(SYNC);}}
+ catch(err){if(before===seat&&tag===epoch){if(err.authoritative){forget(before.code,before.token);resetDesk();set(err.message);}else if(!status.textContent)set(SYNC);}}
  finally{if(tag===epoch)polling=false;}
 }
 const hero='<section class="hero"><div><p class="eyebrow">TIDEGLASS WORKSHOP</p><h1>潮港宝石工坊</h1><p>在潮盘拣材、造出会让下一张图纸更好做的工坊，用属于你的路线夺得港城执照。</p></div><img src="/tideglass/mark.svg" alt=""></section>';
+function seatChoices(items){
+ return items.length?'<section class="box saved"><h2>恢复本机旧座位</h2><p class="muted">关闭标签页不会退座。不同标签页可以保留不同桌，房间最长保留 24 小时。</p>'+
+  items.map(t=>'<div class="navrow" data-local-code="'+t.code+'"><b class="room-code">'+t.code+'</b><button data-resume="'+t.code+'">恢复原座位</button><button data-forget="'+t.code+'">忘记本机凭证</button></div>').join('')+
+  (items.length>=seatLimit?'<p>已经保存 '+items.length+' 个席位；忘记一个旧席位后可以继续。</p>':'')+'</section>':'';
+}
 function homes(){
- const storageFull=localState.rooms.length>=5,disabled=storageFull?'disabled':'';
- const recover=localState.rooms.length?'<section class="box saved"><h2>恢复本机旧座位</h2><p class="muted">返回入口或关掉标签页不会退座。只在原浏览器恢复；房间保留 24 小时。</p>'+localState.rooms.map(t=>'<div class="navrow"><b class="room-code">'+t.code+'</b><button data-resume="'+t.code+'">恢复原座位</button><button data-forget="'+t.code+'">忘记本机凭证</button></div>').join('')+(storageFull?'<p>这个浏览器已保存 5 个席位；忘记一个旧席位可继续创建或加入。</p>':'')+'</section>':'';
- return hero+recover+'<div class="panes"><section class="box"><form id="create"><h2>邀请一位朋友</h2><label>你的昵称<input maxlength="18" name="name" required autocomplete="nickname"></label><button class="primary" '+disabled+'>创建房间</button></form></section>'+
+ const items=savedSeats(),disabled=items.length>=seatLimit?'disabled':'';
+ return hero+'<div id="local-tide-seats">'+seatChoices(items)+'</div>'+'<div class="panes"><section class="box"><form id="create"><h2>邀请一位朋友</h2><label>你的昵称<input maxlength="18" name="name" required autocomplete="nickname"></label><button class="primary" '+disabled+'>创建房间</button></form></section>'+
  '<section class="box"><form id="join"><h2>加入牌桌</h2><label>好友发来的六位房号<input maxlength="6" minlength="6" name="code" required autocapitalize="characters" autocomplete="off"></label><label>你的昵称<input maxlength="18" name="name" required autocomplete="nickname"></label><button '+disabled+'>加入房间</button></form></section></div>'+
  '<section class="box"><h2>三条胜路任选一条</h2><ul><li>港城声望达到 18</li><li>工坊冠印达到 8</li><li>任意单色工坊得分达到 9</li></ul><details><summary>看规则与局内操作</summary>'+help()+'</details></section>';
 }
+function updateSeatChoices(){
+ const panel=document.getElementById('local-tide-seats');if(!panel)return;
+ const items=savedSeats();
+ panel.innerHTML=seatChoices(items);
+ document.querySelectorAll('#create button,#join button').forEach(b=>{b.disabled=items.length>=seatLimit;});
+}
+window.addEventListener('storage',ev=>{if(ev.key===null||ev.key.startsWith(seatsPath))updateSeatChoices();});
 function help(){return '<p>每手先选做：耗航标单捡；或补潮盘，给对手一枚航标。随后只做一个主行动：沿直线取 1–3 枚连续非金材料；拿一枚金钥并留一份图纸；或者支付材料买图纸。已有工坊颜色会减免对应新图纸的费用。</p><p>取到同色三枚或两枚月贝，对手得一枚航标。冠印到 3、6 选执照。回合结束先把材料留到 10 枚，再检查三条胜路，满足任一条即获胜。</p><p>金钥补任何缺料。留住的图纸仅其持有人能查阅。航标公共总量为 3；供给空时可从对手转入。完整规则与差异随源码说明。</p>';}
 function waiting(){
  return hero+'<section class="box" id="waiting" data-rev="'+snapshot.rev+'"><h2>房间 <span class="room-code">'+snapshot.code+'</span></h2><p class="muted">把六位房号发给朋友。两人都准备好后，由房主开始。</p><ul>'+snapshot.players.map(p=>'<li>'+e(p.name)+' · '+(p.ready?'已准备':'未准备')+'</li>').join('')+'</ul><div class="navrow">'+
@@ -115,12 +150,24 @@ function draw(){
  stage.innerHTML=snapshot?(snapshot.game?boardGame(snapshot.game):waiting()):homes();
  if(focusCell!==undefined)stage.querySelector('[data-cell="'+focusCell+'"]:not(:disabled)')?.focus({preventScroll:true});
 }
-stage.addEventListener('submit',async ev=>{
- ev.preventDefault();if(locked)return;if(localState.rooms.length>=5){set('请先忘记一个旧的本机席位。');return;}locked=true;const stamp=epoch, f=new FormData(ev.target);
- try{
-  const v=await call(ev.target.id==='join'?'/'+String(f.get('code')).trim().toUpperCase()+'/join':'',{name:f.get('name')});
-  if(stamp!==epoch)return;seat={code:v.code,token:v.token};const saved=remember(seat);assign(v);set(saved?'':'浏览器不允许保存座位；请不要关闭此标签页。');
- }catch(err){if(stamp===epoch)set(err.message);}finally{if(stamp===epoch)locked=false;}
+stage.addEventListener('submit',async event=>{
+ event.preventDefault();if(locked)return;locked=true;
+ const stamp=epoch,form=new FormData(event.target),joining=event.target.id==='join';
+ const request=async()=>{
+  if(stamp!==epoch)return;
+  const list=savedSeats(),code=String(form.get('code')??'').trim().toUpperCase();
+  const previous=joining?list.find(t=>t.code===code):null;
+  if(previous){seat=previous;chooseSeat(previous.code);saveSeat(previous);set();poll();return;}
+  if(list.length>=seatLimit){updateSeatChoices();set('请先忘记一个旧的本机席位。');return;}
+  const view=await call(joining?'/'+code+'/join':'',{name:form.get('name')});
+  const current={code:view.code,token:view.token},saved=saveSeat(current);
+  if(stamp!==epoch)return;
+  seat=current;chooseSeat(current.code);assign(view);
+  set(saved?'':'浏览器不允许保存座位；请不要关闭此标签页。');
+ };
+ try{if(typeof navigator.locks?.request==='function')await navigator.locks.request('tideglass/new-seat',request);else await request();}
+ catch(err){if(stamp===epoch)set(err.message);}
+ finally{if(stamp===epoch)locked=false;}
 });
 async function send(op,extras){
  if(locked||!snapshot||!seat)return;locked=true;const stamp=epoch,old=snapshot;
@@ -133,12 +180,12 @@ async function send(op,extras){
 stage.addEventListener('click',ev=>{
  const item=ev.target.closest('button');if(!item||locked)return;
  if(item.dataset.resume){
-  const ticket=localState.rooms.find(x=>x.code===item.dataset.resume);
-  if(ticket){seat=ticket;remember(ticket);set();poll();}
+  const ticket=savedSeats().find(x=>x.code===item.dataset.resume);
+  if(ticket){seat=ticket;chooseSeat(ticket.code);saveSeat(ticket);set();poll();}
   return;
  }
  if(item.dataset.forget){
-  if(window.confirm('忘记 '+item.dataset.forget+' 的本机凭证？这不会踢掉房间里的玩家，但你无法用此浏览器恢复这个席位。')){forget(item.dataset.forget);draw();}
+  if(window.confirm('忘记 '+item.dataset.forget+' 的本机凭证？这不会踢掉房间里的玩家，但你无法用此浏览器恢复这个席位。')){forget(item.dataset.forget);updateSeatChoices();}
   return;
  }
  if(item.dataset.mode){mode=item.dataset.mode;marked=[];draw();return;}
@@ -156,4 +203,6 @@ stage.addEventListener('click',ev=>{
  if(item.dataset.room){const k=item.dataset.room,p=snapshot.players[snapshot.seat];send(k,k==='ready'?{ready:!p.ready}:k==='again'?{ready:!p.again}:{});}
 });
 $('#exit').addEventListener('click',resetDesk);
-seat=localState.rooms.find(x=>x.code===localState.current)??null;draw();poll();setInterval(poll,570);
+const legacy=legacySelection(), recent=savedSeats(), preferred=tabSeat();
+seat=(preferred===null?(recent.find(t=>t.code===legacy)??recent[0]):recent.find(t=>t.code===preferred))??null;
+chooseSeat(seat?.code);draw();poll();setInterval(poll,570);
