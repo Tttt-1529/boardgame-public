@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="glaze-title">
+  <title id="glaze-title">五彩釉坊：窗前的五块样砖</title>
+  <defs>
+    <linearGradient id="worktop" x2=".92" y2="1">
+      <stop stop-color="#e4c6a2"/><stop offset="1" stop-color="#b48869"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".7" y2="1">
+      <stop stop-color="#fff0cb"/><stop offset="1" stop-color="#faf1db" stop-opacity=".05"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" rx="30" fill="url(#worktop)"/>
+  <path d="M29 32h422v151Q295 127 29 204Z" fill="url(#light)"/>
+  <path d="M29 222c141-41 281-44 421-20m-421 68c142-36 281-39 421-17" fill="none" stroke="#a47159" stroke-width="2" opacity=".38"/>
+  <path d="M98 26v163m138-163v154m-206-49h420" fill="none" stroke="#fff3d8" stroke-width="5" opacity=".58"/>
+  <g stroke="#fff6dd" stroke-width="4" stroke-linejoin="round">
+    <path d="M56 201 120 168 162 213 100 247Z" fill="#2f6785"/>
+    <path d="M147 141 214 107 257 152 191 187Z" fill="#a9534a"/>
+    <path d="m252 111 70-36 49 49-70 34Z" fill="#d2a84b"/>
+    <path d="m258 216 65-34 45 43-65 37Z" fill="#266e65"/>
+    <path d="m352 175 49-28 43 44-51 28Z" fill="#69516d"/>
+  </g>
+  <g fill="none" stroke="#fff7df" stroke-width="3" stroke-linecap="round">
+    <path d="m88 207 34-17m-20 30 26-13"/>
+    <path d="M172 141q21 6 46-11m-36 25q21 5 45-12"/>
+    <path d="m285 113 34-18 19 19-35 18Z"/>
+    <path d="M294 225q12-25 37-11m-23 23q10-16 27-13"/>
+    <path d="m380 179 18-10 18 18-17 9Z"/>
+  </g>
+</svg>
