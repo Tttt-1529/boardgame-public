@@ -1,0 +1,11 @@
+{
+ "id":"amber-caravan-auction",
+ "title":"驼铃竞市",
+ "english":"Amber Caravan Auction",
+ "players":[2,2],
+ "design":"original-open-auction-and-private-simultaneous-orders",
+ "presentation":"native-2d",
+ "entry":"/amber-caravan-auction/",
+ "assets":["cover.svg","felt.svg","emblem.svg"],
+ "notAnOfficialAdaptation":true
+}
