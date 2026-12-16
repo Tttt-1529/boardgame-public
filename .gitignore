@@ -1,0 +1,13 @@
+/node_modules/
+/.next/
+/.vinext/
+/out/
+/dist/
+/coverage/
+/.wrangler/
+/.sites-runtime/
+/.openai/hosting.json
+.env*
+*.pem
+*.tsbuildinfo
+npm-debug.log*
