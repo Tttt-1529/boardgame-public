@@ -17,6 +17,7 @@ export const games=[
  {id:'power-grid',name:'电力公司',category:'economy',art:8,href:'/power-grid',players:'2–6 人',online:true,terms:'Power Grid Funkenschlag 发电 电厂',description:'竞拍电厂，扩张城市电网'},
  {id:'richman',name:'大富翁',category:'economy',art:9,href:'/richman/index.html',players:'2–4 人',online:true,local:true,terms:'Richman 大富翁11 地产 骰子 骑士庄园 天使岛',description:'购买地产，争夺财富'},
  {id:'splendor',name:'璀璨宝石',category:'strategy',art:10,href:'/splendor',players:'2–4 人',online:true,local:true,terms:'Splendor 宝石 贵族 珠宝',description:'收集宝石，建立永久折扣'},
+ {id:'tideglass',name:'潮港宝石工坊',category:'strategy',art:10,cover:'/tideglass/mark.svg',href:'/tideglass/index.html',players:'2 人',online:true,local:false,terms:'Tideglass Workshop 宝石 工坊 双人 珍珠 冠印',description:'潮盘取材、建工坊，任选三条胜路'},
  {id:'island-trade',name:'群岛商路',category:'strategy',art:11,href:'/island-trade',players:'2–4 人',online:true,terms:'Island Trade 海岛 航海 贸易 卡坦',description:'航海贸易，建立商站'},
  {id:'guild-workshop',name:'工坊行会',category:'strategy',art:12,href:'/guild-workshop',players:'2–4 人',online:true,local:true,terms:'Workshop Guild 工人放置',description:'抢占行动位，完成委托'},
  {id:'valley-rail',name:'山谷铁道',category:'strategy',art:13,href:'/valley-rail',players:'2–4 人',online:true,local:true,terms:'Valley Railways 铁路 货运',description:'铺设线路，连通城市'},
