@@ -9,6 +9,7 @@ let focusSeat=null,firstSeat=0,animateTiles=false;
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(label,id,cls='',disabled=false)=>'<button class="'+cls+'" type="button" data-op="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
 const api='/api/glaze-studio/rooms';
+const workerHost=document.documentElement.dataset.glazeHost==='worker';
 async function req(path,body){
  const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(body?7000:3800),headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
  const out=await res.json();if(!res.ok){const e=new Error(out.error||'暂不可用');e.status=res.status;throw e;}return out;
@@ -23,7 +24,12 @@ function accept(x,ticket){
   data=x;render();animateTiles=false;
  }
 }
-function poll(){clearTimeout(timer);if(!code||!token)return;timer=setTimeout(async()=>{if(!busy){const ticket=snapshots.capture();try{const fresh=await req(roomPath());if(!snapshots.isCurrent(ticket))return;accept(fresh,ticket);missed=0;if(status.startsWith('连接暂时中断')){status='';announce();}}
+function poll(){clearTimeout(timer);if(!code||!token)return;timer=setTimeout(async()=>{if(!busy){const ticket=snapshots.capture();try{const fresh=await req(roomPath());if(!snapshots.isCurrent(ticket))return;accept(fresh,ticket);
+ if(workerHost&&fresh.botPending&&snapshots.isCurrent(ticket)){
+  try{accept(await req(roomPath()+'/advance',{match:fresh.match,revision:fresh.revision}),ticket);}
+  catch(e){if(e.status!==409)throw e;}
+ }
+ missed=0;if(status.startsWith('连接暂时中断')){status='';announce();}}
  catch(e){if(!snapshots.isCurrent(ticket))return;if([401,404].includes(e.status)){snapshots.leave();sessionStorage.removeItem('glaze-study:'+code);token=null;data=null;error=e.message;render();return;}missed=Math.min(5,missed+1);status='连接暂时中断，正在重试。操作请等重新同步。';announce();}}poll();},missed?Math.min(4200,310*(2**missed)):(document.hidden?1800:310));}
 function announce(){const el=q('#notice');if(el)el.textContent=error||status;}
 function panel(title,tag,body,cls=''){return '<section class="panel '+cls+'"><div class="section-head"><div><p class="eyebrow">'+tag+'</p><h2>'+title+'</h2></div></div>'+body+'</section>';}
@@ -31,7 +37,7 @@ function settings(){return '<label for="variant">墙面</label><select id="varia
 function entry(){
  return '<div class="hero entry"><div class="hero-content"><p class="eyebrow">桌游大全 · 原版规则复现 · 非官方</p><h1>五彩釉坊</h1><p class="lead">同色整取，一回合只填一行。</p><p>先让图案行满格，再在轮末将一块砖铺到墙面。多出来的砖进地板，会扣分。</p></div><img src="./cover.svg" alt="" aria-hidden="true"></div>'+
  '<div class="entry-grid">'+panel('新开一桌','2–4 人','<form id="create"><label for="create-name">昵称</label><input id="create-name" name="name" required maxlength="18" autocomplete="off">'+settings()+'<div class="form-actions"><button name="mode" value="solo" class="primary">开始人机</button><button name="mode" value="friends">创建好友房</button></div></form>')+
- panel('加入房间','同一电脑可用另一个会话','<form id="join"><label for="join-code">房间号</label><input id="join-code" name="code" required maxlength="6" autocomplete="off" autocapitalize="characters" pattern="[A-Za-z2-9]{6}" value="'+h(code)+'"><label for="join-name">昵称</label><input id="join-name" name="name" required maxlength="18" autocomplete="off"><button class="primary">加入</button></form>')+'</div>'+rules();
+ panel('加入房间',workerHost?'请朋友输入你的房间号':'同一电脑可用另一个会话','<form id="join"><label for="join-code">房间号</label><input id="join-code" name="code" required maxlength="6" autocomplete="off" autocapitalize="characters" pattern="[A-Za-z2-9]{6}" value="'+h(code)+'"><label for="join-name">昵称</label><input id="join-name" name="name" required maxlength="18" autocomplete="off"><button class="primary">加入</button></form>')+'</div>'+rules();
 }
 function rules(){
  return '<details class="rules"><summary>第一次玩？先看最重要的四条</summary><ol><li>从一只工厂盘或中央拿一种颜色的全部砖。取自工厂时，盘上其余颜色移入中央。</li><li>只可填一条图案行，也可整捆落地。图案行不能混色；墙面对应行已有该色时不能再填。首次取中央的人还拿下轮先手标记。</li><li>所有砖取完后，满的图案行从上到下各铺1砖。横竖相连计分、地板扣分，未满图案保留。</li><li>有人铺满一条墙面横行才结束当前轮，再算横行、竖列和同色5砖加分。分数相同先比完整横行，再同分则并列。</li></ol></details>';
