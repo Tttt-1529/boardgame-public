@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "id": "angel-cast-v15",
+  "axis": "Y-up glTF, front +Z, metres, ground pivot",
+  "license": "Original project assets",
+  "models": [
+    {
+      "id": "char-courier",
+      "label": "岚舟 · 潮汐信使",
+      "category": "character",
+      "url": "char-courier.glb",
+      "bytes": 423404,
+      "sha256": "fcac0f524deb41a64ba6c5d9f657e5658a720b9e03f10772a17cb9fb3ea0e60f",
+      "triangles": 12192,
+      "nodes": 80,
+      "clips": [
+        "Step",
+        "Cast",
+        "Flinch",
+        "Celebrate",
+        "Idle"
+      ],
+      "spec": {
+        "articulation": "original keyed rigid parts",
+        "movement": "stride",
+        "sockets": [
+          "socket_hand_L",
+          "socket_hand_R",
+          "socket_back",
+          "socket_item",
+          "socket_ground",
+          "socket_head",
+          "socket_effect"
+        ],
+        "snap_origin": "feet-ground",
+        "expressions": [
+          "blink",
+          "gaze",
+          "smile",
+          "cast",
+          "recoil"
+        ],
+        "style": "coastal-spotlight"
+      },
+      "collection": "char-courier · 岚舟 · 潮汐信使"
+    },
+    {
+      "id": "char-fox",
+      "label": "绒团 · 赤尾向导",
+      "category": "character",
+      "url": "char-fox.glb",
+      "bytes": 423304,
+      "sha256": "099d11092610a54b2d596ff96339cf4a443115cf57452398310627a8afdcbe99",
+      "triangles": 12280,
+      "nodes": 88,
+      "clips": [
+        "Step",
+        "Cast",
+        "Flinch",
+        "Celebrate",
+        "Idle"
+      ],
+      "spec": {
+        "articulation": "original keyed rigid parts",
+        "movement": "hop",
+        "sockets": [
+          "socket_hand_L",
+          "socket_hand_R",
+          "socket_back",
+          "socket_item",
+          "socket_ground",
+          "socket_head",
+          "socket_effect"
+        ],
+        "snap_origin": "feet-ground",
+        "expressions": [
+          "blink",
+          "gaze",
+          "smile",
+          "cast",
+          "recoil"
+        ],
+        "style": "coastal-spotlight"
+      },
+      "collection": "char-fox · 绒团 · 赤尾向导"
+    },
+    {
+      "id": "char-pilot",
+      "label": "阿墨 · 轨舵技师",
+      "category": "character",
+      "url": "char-pilot.glb",
+      "bytes": 438972,
+      "sha256": "61347c5ebe77102b745ff00cde8196f619b184108808496411ece1c203581840",
+      "triangles": 10648,
+      "nodes": 92,
+      "clips": [
+        "Step",
+        "Cast",
+        "Flinch",
+        "Celebrate",
+        "Idle"
+      ],
+      "spec": {
+        "articulation": "original keyed rigid parts",
+        "movement": "glide",
+        "sockets": [
+          "socket_hand_L",
+          "socket_hand_R",
+          "socket_back",
+          "socket_item",
+          "socket_ground",
+          "socket_head",
+          "socket_effect"
+        ],
+        "snap_origin": "feet-ground",
+        "expressions": [
+          "blink",
+          "gaze",
+          "smile",
+          "cast",
+          "recoil"
+        ],
+        "style": "coastal-spotlight"
+      },
+      "collection": "char-pilot · 阿墨 · 轨舵技师"
+    },
+    {
+      "id": "char-garden",
+      "label": "蒲公英 · 花伞园艺师",
+      "category": "character",
+      "url": "char-garden.glb",
+      "bytes": 671832,
+      "sha256": "fb098052f66e441e82077f1929d6d2f744171c7395254143450970991927074e",
+      "triangles": 22964,
+      "nodes": 125,
+      "clips": [
+        "Step",
+        "Cast",
+        "Flinch",
+        "Celebrate",
+        "Idle"
+      ],
+      "spec": {
+        "articulation": "original keyed rigid parts",
+        "movement": "float",
+        "sockets": [
+          "socket_hand_L",
+          "socket_hand_R",
+          "socket_back",
+          "socket_item",
+          "socket_ground",
+          "socket_head",
+          "socket_effect"
+        ],
+        "snap_origin": "feet-ground",
+        "expressions": [
+          "blink",
+          "gaze",
+          "smile",
+          "cast",
+          "recoil"
+        ],
+        "style": "coastal-spotlight"
+      },
+      "collection": "char-garden · 蒲公英 · 花伞园艺师"
+    }
+  ]
+}

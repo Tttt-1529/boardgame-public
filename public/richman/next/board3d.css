@@ -1,0 +1,390 @@
+.board-wrap.board3d{position:relative;isolation:isolate;background:#1c545b}
+.board3d>.richman-canvas{position:absolute;z-index:0;inset:0;width:100%;height:100%;display:block}
+.board3d>svg.board{position:relative;z-index:1;pointer-events:none}
+.board3d>svg.board>image,.board3d>svg.board>.road,.board3d>svg.board>.bridge,.board3d>svg.board>.pawn,.board3d>svg.board>.pawn-point{opacity:0}
+.board3d .tile{pointer-events:all}
+.board3d .tile rect{fill:transparent!important;stroke:transparent}
+.board3d .tile text{fill:#18383b;paint-order:stroke;stroke:#fff2c9;stroke-width:3.5px;opacity:.92;transform:translateY(15px);font-size:16px}
+.board3d .tile.active rect,.board3d .tile:focus-visible rect,.board3d .tile:hover rect{stroke:#fff4a8;fill:#ffd28148!important}
+.board3d .dice{opacity:1}
+.richman-3d-mode{display:inline-flex;align-items:center;gap:.32em}
+.packs-status{font-size:.82em;color:#bdedcb}
+.board-wrap{overflow:hidden}
+.board-wrap>svg.board,.board-wrap>.richman-canvas{transform:scale(var(--cam-focus,1));transform-origin:var(--cam-point,center)}
+/* The renderer zooms natively; only SVG is scaled for its transparent click layer. */
+.board-wrap.board3d[data-native-focus=true]>.richman-canvas{transform:none}
+.board3d>svg.board>.island-surface{opacity:0}
+.board .island-label{font-size:15px;font-weight:850;text-anchor:middle;paint-order:stroke;stroke:#224b61;stroke-width:4px;fill:#fcf7cd;pointer-events:none}
+.board3d>svg.board>.island-label{opacity:.86}
+.board .bridge.secret-closed{stroke:#c6e1e3;stroke-dasharray:5 12;opacity:.48}
+.board .bridge.secret-open{stroke:#ffdf90;stroke-width:10;stroke-dasharray:4 6}
+.board3d .bridge.secret-open,.board3d .bridge.secret-closed{opacity:0}
+.board .route-arrow{stroke:#fffdd6;stroke-width:6;stroke-dasharray:7 4;paint-order:stroke;opacity:.96;pointer-events:none}
+.board .route-arrow.alternate{stroke:#ffc760}
+.board .route-number{stroke:#173754;stroke-width:5px;paint-order:stroke;fill:#ffe290;font-size:20px;text-anchor:middle;font-weight:900;pointer-events:none}
+@media (max-width:870px){
+ .game-grid{grid-template-columns:minmax(0,1fr)}
+ .game-grid>div,.wallet-token{min-width:0}
+ .wallet-token,.choice-list button{overflow-wrap:anywhere}
+}
+.board .dice .dice-detail{font-size:15px}
+.board .route-token{pointer-events:none}.board .route-token circle{fill:#163b4e;stroke:#ffe57f;stroke-width:2}.board .route-token text{fill:#fff2b1;font-size:16px}
+.board .travel-line{fill:none;stroke:#eef3d8;stroke-width:3;stroke-dasharray:5 7;opacity:.72;pointer-events:none}
+.board .tile .tile-seat{font-size:12px;fill:#fff;paint-order:stroke;stroke:#163647;stroke-width:4px}
+.board3d .tile .tile-seat,.board3d .tile .tile-level{transform:none;font-size:12px}
+.board .robot-trace{fill:none;stroke:#79fff1;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 7;opacity:.97;pointer-events:none}
+.room-connection:not([hidden]){max-width:75rem;margin:0.65rem auto 0;padding:.65rem 1rem;color:#fff1c3;background:#533417;border:1px solid #e6af64;border-radius:.4rem;font-weight:650}
+
+/* Angel Island local stage overlays. Options and transparent SVG hit regions stay above 3D.
+   Decorative ribbons are never hit targets, and no camera crop is allowed during route choice. */
+.angel-city{--angel-paper:#fff0c8;--angel-green:#8df0ce}
+.angel-city .game-grid>div+div>.panel:first-child{border-color:#8bc9b17a;background:linear-gradient(148deg,#28545a,#163c48 57%,#19323e)}
+.angel-board{background:#185879;border-color:#82caba9e;box-shadow:0 9px 28px #071f298a;align-self:start}
+.angel-board.board3d{background:#185879}
+.angel-board.board3d>svg.board .dice{visibility:hidden}
+.angel-board.board3d .tile text{fill:#1c3740;stroke:#fff4d0;stroke-width:3.4px;font-size:15px;opacity:.86}
+.angel-board.board3d .tile .tile-seat,.angel-board.board3d .tile .tile-level{font-size:11px;opacity:1}
+.angel-board .island-label{font-size:13px;stroke-width:3.2px;opacity:.91}
+.angel-board .island-bug{position:absolute;z-index:2;left:clamp(5px,1.6%,14px);top:clamp(5px,2%,14px);pointer-events:none;display:grid;gap:3px;padding:.50em .79em;background:#0f3a4cdd;border:1px solid #b4efcc8a;border-radius:10px;color:#fff4ca;font-size:clamp(.68rem,1.22vw,.96rem);box-shadow:0 3px 14px #071f2977}
+.angel-board .island-bug small{letter-spacing:.05em;font-size:.65em;color:#b4e8d7}
+.angel-board .angel-dice-read{display:none}
+.angel-board.board3d .angel-dice-read:not([hidden]){display:block;z-index:3;position:absolute;right:13px;top:12px;padding:.28em .62em;font-weight:960;font-size:clamp(.83rem,2.15vw,1.44rem);border-radius:.54em;background:#fff0c9;color:#203b45;pointer-events:none;box-shadow:0 .16em .52em #13344073}
+.angel-board .city-fx{border-radius:13px;background:#14374adf;max-width:58%;white-space:normal}
+.angel-city [data-route-option]{display:flex;align-items:center;gap:.55em;text-align:left;flex:1 0 100%;line-height:1.18;background:#24565b;border-color:#88e5c6a0}
+.angel-city [data-route-option="2"],.angel-city [data-route-option="3"]{background:#4f4641;border-color:#ffd684a5}
+.angel-route-index{display:inline-grid;place-items:center;border-radius:5px;min-width:2.1em;aspect-ratio:1;background:#bff8d6;color:#18433f;font-weight:900}
+[data-route-option="2"] .angel-route-index,[data-route-option="3"] .angel-route-index{background:#ffe19a;color:#47351d}
+.angel-branch-help{margin:.42rem 0 .78rem;color:#d5f4e7;font-size:.84rem}
+.angel-board .route-arrow{stroke:#ccfff0;stroke-width:6.3px;filter:drop-shadow(0 1px 1px #163944)}
+.angel-board .route-arrow.alternate{stroke:#ffe294}
+.angel-board .route-number{fill:#dbffeb;font-size:27px;stroke:#153b4a;stroke-width:7.5px}
+.angel-city .finish{margin:.6rem 0 0;background:linear-gradient(120deg,#455b4e,#533f37);border-color:#ffd786}
+.angel-city .finish h2{color:#fff0c2}
+@media(max-width:480px){.angel-board .island-bug small{display:none}.angel-board .city-fx{max-width:54%;font-size:.67rem}.angel-board .island-bug{font-size:.62rem}}
+
+/* Fixed seat palette: dark contrast outline and numeral survive color vision differences. */
+.city-page .wallet-token[data-seat-color]{border-left:4px solid var(--seat)}
+.city-page .wallet-token[data-seat-color] .seat-swatch{margin-right:.22em}
+.seat-swatch{display:inline-grid;place-items:center;min-width:1.31em;height:1.34em;padding:0 .17em;
+ border-radius:.31em;font-weight:950;line-height:1;background:var(--seat);color:#102531;box-shadow:0 0 0 1px #132a35;vertical-align:.02em}
+.city-page .deck[style*="--hand-seat"] button{border-top:2px solid var(--hand-seat)}
+.board .tile-owner-mark{pointer-events:none}
+.board .tile-owner-mark>circle{stroke:#182d37;stroke-width:1.8}
+.board .tile .tile-seat,.board3d .tile .tile-owner-mark .tile-seat{font:950 12.2px system-ui;fill:#152b36;stroke:none;transform:none}
+.board .tile .tile-level{paint-order:stroke;stroke:#163d49;stroke-width:3.8px;fill:#fff2d2;font-size:12px;transform:none}
+.board .flat-seat-mark{font-size:12px;fill:#fff;stroke:#183341;stroke-width:3.6px;paint-order:stroke}
+.angel-board>svg.board{aspect-ratio:1100 / 740;max-height:none}
+.angel-board.board3d .tile[data-property-level] .tile-kind{visibility:hidden}
+.angel-board.board3d .tile .tile-owner-mark{opacity:.98}
+.angel-board.board3d .tile .tile-seat{opacity:1}
+.angel-board .route-number{opacity:1}
+@media(max-width:550px){.richman-3d-mode{display:flex;flex-wrap:wrap;gap:.4rem}.richman-3d-mode [data-cmd=fx-toggle]{margin-left:0}}
+
+/* Browser UI remains vector/CSS regardless of the 3D backing buffer. */
+.board-graphics{display:inline-flex;align-items:center;gap:.38em;margin-inline:.35em;color:#e0f6eb;white-space:nowrap}
+.board-graphics select{width:auto;min-height:35px;padding:.26em .43em;background:#173b47;border-color:#78a599}
+.angel-board .route-number,.angel-board .tile-seat{text-rendering:geometricPrecision;font-variant-numeric:tabular-nums}
+.angel-board .tile .tile-owner-mark>circle{stroke-width:2.0}
+.angel-board .angel-dice-read:not([hidden]){display:block;z-index:3;position:absolute;right:clamp(4px,1.2%,13px);top:clamp(4px,1.9%,12px);padding:.30em .55em;border-radius:.56em;background:#fff0c9;color:#173841;pointer-events:none;text-shadow:none;box-shadow:0 .16em .52em #13344073;font-size:clamp(.65rem,1.7vw,1.03rem);font-weight:880;font-variant-numeric:tabular-nums;white-space:nowrap}
+.angel-board.board3d .angel-dice-read:not([hidden]){font-size:clamp(.70rem,1.7vw,1.11rem)}
+@media(max-width:550px){.board-graphics{margin-inline:0}.board-graphics select{min-height:36px}.angel-board .city-fx:not(:empty){max-width:48%;top:auto;bottom:5px}}
+
+/* Purposefully leave the centre of the target clear: the owner numeral stays visible in 2D. */
+.angel-board .city-fx-ring{width:8%;max-width:76px;border-width:2px;background:none;box-shadow:0 0 0 1px #233744a3;opacity:var(--fx-opacity,.7)}
+.angel-board .city-fx-ring[data-shape=guard]{border-width:3px}
+.angel-board .route-number{paint-order:stroke;stroke-width:6px}
+@media(max-width:550px){.angel-board .city-fx-ring{width:10%;max-width:49px}}
+
+.richman-cue-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.angel-timer-warning{display:flex;align-items:center;gap:.65rem;padding:.65rem .72rem;border:1px solid #8d7555;border-radius:.72rem;margin:.58rem 0;color:#fff0ce;background:#443a35}
+.angel-timer-warning[data-urgent=true]{border-color:#f2bd80;background:#623c38}
+.angel-timer-warning b,.angel-timer-warning div span{display:block}
+.angel-timer-warning div span{color:#ffedce;font-size:.86rem;margin-top:.19rem}
+.angel-timer-symbol{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border:2px solid #f3c788;border-radius:50%;position:relative}
+.angel-timer-symbol::before{content:'';position:absolute;left:41%;top:-5px;width:21%;height:3px;background:#f3c788;border-radius:2px}
+.angel-timer-symbol i{display:block;width:2px;height:7px;background:#f3c788;transform-origin:center bottom;transform:translate(-1px,-3px) rotate(43deg)}
+
+.angel-cast-studio{box-sizing:border-box;width:min(43rem,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid #466f74;border-radius:22px;color:#fff2d8;background:linear-gradient(150deg,#173741,#102833);box-shadow:0 28px 90px #04141bc7;padding:16px;overflow:auto}
+.angel-cast-studio::backdrop{background:#06161dc9}
+.angel-cast-studio header{display:flex;align-items:center;gap:12px}
+.angel-cast-studio h2{font-size:1.4rem;line-height:1.3;margin:0}
+.angel-studio-kicker{font-size:.8rem;letter-spacing:.12em;color:#8edcc9}
+.angel-cast-studio header button{margin-left:auto}
+.angel-cast-studio button{appearance:none;background:#223f4a;border:1px solid #36565f;color:#e3f0ed;border-radius:9px;font:inherit;font-size:.88rem;line-height:1.25;min-height:36px;cursor:pointer;padding:6px 14px}
+.angel-cast-studio button:hover:not(:disabled){border-color:#afd8cd}
+.angel-cast-studio button:disabled{opacity:.43;cursor:default}
+.angel-cast-studio :focus-visible{outline:2px solid #ffe3a4;outline-offset:2px}
+.angel-studio-cast,.angel-studio-actions>div{display:flex;gap:5px}
+.angel-studio-cast{margin:12px 0}
+ .angel-studio-cast button{flex:1;font-size:.94rem;font-weight:650}
+.angel-studio-cast[data-dense=true]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.angel-studio-cast[data-dense=true] button{min-width:0;white-space:nowrap;padding-inline:4px}
+@media(max-width:540px){.angel-studio-cast[data-dense=true]{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:350px){.angel-studio-cast[data-dense=true]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.angel-cast-studio button[aria-pressed=true]{background:#ace8d7;border-color:#ace8d7;color:#123432;font-weight:700}
+.angel-studio-cast button[aria-pressed=true]{background:#ffdc98;border-color:#ffdc98;color:#352818}
+.angel-studio-stage{position:relative;height:clamp(235px,min(49dvh,59vw),398px);overflow:hidden;border-radius:15px;background:radial-gradient(ellipse 55% 82% at 50% 45%,var(--studio-glow,#39758a),transparent 98%),linear-gradient(#152e39,#29505c 73%,#10232d)}
+.angel-studio-stage canvas,.angel-studio-chart{position:absolute;width:100%;height:100%;inset:0;display:block}
+.angel-studio-chart{color:#fff2ce;opacity:.65;pointer-events:none}
+.angel-studio-caption{margin:11px 2px;display:flex;align-items:center;justify-content:space-between;gap:5px;line-height:1.4}
+.angel-studio-caption b{font-size:.98rem;color:#ffdfaa}
+.angel-studio-caption span{font-size:.87rem;color:#a9dfd4}
+.angel-studio-actions{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.angel-studio-actions button{padding-inline:10px;white-space:nowrap}
+.angel-studio-transport{display:flex;align-items:center;gap:12px;margin-top:9px}
+.angel-studio-transport span{color:#b5ded7;font-size:.83rem;font-variant-numeric:tabular-nums;width:3.3em;text-align:right}
+.angel-studio-transport button{flex:none;white-space:nowrap}
+.angel-studio-transport input{flex:1 1 0;min-width:0;accent-color:#ffdc98;height:28px;cursor:pointer;margin:0}
+.angel-studio-hint{font-size:.78rem;color:#a7c1c4;margin:9px 0 0;line-height:1.45}
+@media(max-width:700px){
+ .angel-cast-studio{padding:12px;border-radius:18px}
+ .angel-studio-actions{flex-wrap:wrap;gap:6px}
+ .angel-studio-actions>div{flex-basis:100%;gap:4px}
+ .angel-studio-cast button,.angel-studio-actions button{padding-inline:3px;flex:1 1 auto;min-height:39px;font-size:.84rem}
+ .angel-studio-cast button{font-size:.92rem}
+ .angel-studio-stage{height:clamp(200px,min(38dvh,76vw),345px)}
+}
+@media (max-width:355px){.angel-studio-actions button{font-size:.78rem;padding-inline:2px}.angel-studio-caption b{font-size:.88rem}}
+@media (max-height:590px){.angel-studio-stage{height:185px}.angel-studio-cast{margin:7px 0}}
+
+/* Board-local impact strokes: decorative, below HUD, above canvas. */
+.board-wrap>.angel-impact-overlay{z-index:2;pointer-events:none}
+
+/* Spatial route selection reflects the actual board edge and never replaces its hit target. */
+.angel-route-keys{display:block;color:#abe4d3;font-size:.77rem;margin-top:.31rem}
+.angel-city [data-route-option]:focus{outline:2px solid #fff2a6;outline-offset:2px}
+.angel-board .route-arrow[data-route-selected]{stroke:#fff4ae;stroke-width:8.3px;filter:drop-shadow(0 1px 2px #27464a)}
+.angel-board .route-number[data-route-selected]{fill:#fff59c;stroke-width:8px}
+.angel-board[data-route-focus]:not([data-route-focus=""]) .route-arrow:not([data-route-selected]){opacity:.66}
+
+/* Named Angel Isle challenge encounter, kept inside the non-overlay turn panel. */
+.angel-lord-encounter{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:6px 10px;border:1px solid rgba(172,205,213,.24);border-left:3px solid var(--lord-seat);border-radius:9px;background:rgba(17,38,49,.72);color:#eef7f1}
+.angel-lord-sigil{flex:0 0 30px;height:30px;display:grid;place-items:center;background:#202e40;color:var(--lord-seat);border:1px solid var(--lord-seat);border-radius:8px;line-height:1;font-size:1.23rem}
+.angel-lord-encounter b,.angel-lord-encounter small{display:block;line-height:1.23}
+.angel-lord-encounter b{font-size:.91rem}
+.angel-lord-encounter small{margin-top:2px;color:#c6d4dc;font-size:.72rem}
+
+.angel-lord-encounter .angel-lord-outcome[hidden]{display:none}
+.angel-lord-encounter .angel-lord-outcome{margin-top:5px;padding:4px 6px;border-radius:4px;background:#172731;color:#dfebef}
+.angel-lord-encounter .angel-lord-outcome[data-kind="guard"]{border-left:2px solid #a2f6ff;color:#bdedf4}
+.angel-lord-encounter .angel-lord-outcome[data-kind="hit"]{border-left:2px solid #ff917e;color:#ffcaac}
+
+/* Keep the real victory pose in view on wide screens. Mobile retains the
+   result before the fold, with the same accessible controls and one result. */
+.angel-city .game-grid.angel-finished>.angel-result-side>.finish{margin:0;background:linear-gradient(120deg,#455b4e,#533f37);border-color:#ffd786}
+@media (min-width:871px){
+ .angel-city .game-grid.angel-finished{grid-template-rows:auto minmax(0,1fr)}
+ .angel-finished>.board-wrap{grid-column:1;grid-row:1 / 3}
+ .angel-finished>.angel-result-side{grid-column:2;grid-row:1}
+ .angel-finished>.turn-stack{grid-column:2;grid-row:2}
+}
+@media (max-width:870px){
+ .angel-finished>.angel-result-side{grid-row:1}
+ .angel-finished>.board-wrap{grid-row:2}
+ .angel-finished>.turn-stack{grid-row:3}
+}
+
+/* Same seat swatches as the board; text is the actual status, not a color
+   judgment. Compact two-line ranking-to-rematch handoff for small displays. */
+.finish .rematch-seats{margin:10px 0 12px;padding:8px 10px;background:#162932;border:1px solid #7998948c;border-radius:10px}
+.finish .rematch-note{margin:0;font-size:.84rem;color:#f3dfb7}
+.finish .rematch-seats[data-rematch-panel="ready"] .rematch-note{color:#aee8cc}
+.finish .rematch-seats ul{padding:0;margin:6px 0 0;display:grid;gap:3px;list-style:none}
+.finish .rematch-seats li{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.42em;align-items:center;padding:3px 0}
+.finish .rematch-seats li b{font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f7f1e4}
+.finish .rematch-seats li small{font-size:.77rem;color:#d7e9e5}
+.finish .rematch-seats li[data-ready-state="away"] small{color:#bcc7ca}
+.finish .rematch-seats li[data-ready-state="waiting"] small{color:#efc99e}
+
+/* Orthographic elevation augments property inspection without touching the board viewport. */
+.angel-elevation-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,48%);gap:8px;align-items:center;padding:9px 12px;background:linear-gradient(130deg,#173b45,#15313a)}
+.angel-elevation-card>div{display:grid;min-width:0;gap:3px;line-height:1.35}
+.angel-elevation-card b{color:#fff0cb;overflow-wrap:anywhere;font-size:1rem}
+.angel-elevation-card span{font-size:.78rem;color:#d2e7df;overflow-wrap:anywhere}
+.angel-elevation-card span.angel-elevation-kicker{color:#91d7ca;letter-spacing:.05em;font-size:.72rem}
+.angel-elevation-seat{display:flex;align-items:center;gap:6px;margin-top:3px}
+.angel-elevation-seat::before{content:"";width:.54rem;height:.54rem;border-radius:2px;background:var(--estate-seat);flex:none;box-shadow:0 0 0 1px #ffffff37}
+.angel-land-elevation{width:100%;height:auto;display:block;max-height:130px;border-radius:8px;background:#183e49}
+
+.angel-next-step{position:relative;margin:.55rem 0 .70rem;padding:.55rem .68rem;background:#193b46;border:1px solid #6fa59d;border-radius:10px;color:#f4f2d9}
+.angel-step-kicker{font-size:.68rem;letter-spacing:.11em;color:#91d7ca}
+.angel-step-title{font-weight:850;line-height:1.3;color:#ffedc2;margin:.1rem 0 .16rem}
+.angel-step-note,.angel-next-step p{font-size:.83rem;margin:.14rem 0;color:#e7f1eb;line-height:1.42}
+.angel-next-step .angel-step-note{color:#f8e1ac;font-weight:650}
+.angel-route-readout{margin-top:.44rem;padding:.34rem .45rem;border-radius:5px;background:#153139;color:#afe5d7;font-size:.76rem;line-height:1.4;min-height:2.85em}
+.angel-route-readout[data-preview]{color:#302518;background:#ffde9a;font-weight:750}
+.angel-board>.board .tile[data-decision-origin]>.tile-hit{stroke:#fff7d2;stroke-width:4.2;stroke-dasharray:none}
+.angel-board>.board .tile[data-route-preview-tile]>.tile-hit{stroke:#ffefb0;stroke-width:5.1;stroke-dasharray:none}
+
+.angel-board .city-fx[data-payment-kind]{padding:.35em .64em;align-items:center}
+.angel-cash-details{display:grid;gap:1px;line-height:1.25;min-width:0}
+.angel-cash-details>strong{font-weight:850}
+.angel-cash-parts{font-size:.82em;color:#d8eee8;font-weight:600;overflow-wrap:anywhere}
+.angel-cash-parts .cash-seat::before{content:"";display:inline-block;vertical-align:.08em;width:.52em;height:.52em;border-radius:.05em;background:var(--cash-seat);margin-right:.27em}
+/* The short spell cue uses the authoritative source seat color, not the card ink. */
+.angel-board .city-fx[data-card-kind] i{border-inline-start:3px solid var(--cast-owner);padding-inline-start:.31em}
+
+/* Only appears in inspected crowded plots, never an input over the board. */
+.angel-plot-visitors{padding:.38rem .46rem;margin:.42rem 0 .59rem;border:1px solid #69878766;border-radius:.52rem;background:#173a44;color:#e0eee3;font-size:.86rem}
+.angel-plot-visitors>div:not(.angel-visitors-title){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.27rem;margin-top:.38rem}
+.angel-plot-visitors button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.16rem .3rem;min-width:0;text-align:left;min-height:38px;padding:.26rem .34rem;line-height:1.17;background:#1d4953}
+.angel-plot-visitors button>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.angel-plot-visitors button small{font-size:.65rem;grid-column:2;color:#cbdcda}
+.angel-plot-visitors button[aria-pressed=true]{outline:1px solid var(--seat);background:#295863}
+.angel-visitor-ping{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.angel-visitor-ping[hidden]{display:none}
+.angel-visitor-ping>*{position:absolute;pointer-events:none}
+.angel-visitor-ping b{z-index:1;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:.78rem;color:#132631;background:var(--visitor);border:2px solid #202e33;box-shadow:0 0 0 1px #dfecd2}
+.angel-visitor-ping i{height:2px;transform-origin:left center;background:var(--visitor);box-shadow:0 0 0 1px #202e33;background-clip:content-box}
+.angel-board:not(.board3d) svg .pawn[data-visitor-flat] circle{stroke:#fff5d2;stroke-width:4;paint-order:stroke}
+
+.angel-visitors-title{display:flex;justify-content:space-between;align-items:center;gap:.45rem}
+.angel-visitors-title>[data-visitor-map]{display:none}
+@media(max-width:680px){.angel-visitors-title>[data-visitor-map]{display:inline-block;min-height:27px;padding:.25rem .46rem;font-size:.69rem}}
+/* The seat stripe remains the only ownership hue; status sigils have their own calm tones. */
+.angel-boon-wallet{display:flex;flex-wrap:wrap;gap:.23rem;margin-top:.29rem}
+.angel-boon-chip{display:inline-flex;max-width:100%;align-items:center;gap:.22rem;background:#142a34;border:1px solid #48646b;border-radius:7px;padding:.08rem .30rem;font-size:.73rem;line-height:1.30}
+.angel-boon-mark{flex:none;width:.88rem;height:.88rem}
+.angel-boon-chip[data-boon-tone=warm],.angel-boon-row[data-boon-tone=warm]{color:#f5dfa7}
+.angel-boon-chip[data-boon-tone=caution],.angel-boon-row[data-boon-tone=caution]{color:#f4c6ae}
+.angel-boon-chip[data-boon-tone=guard],.angel-boon-row[data-boon-tone=guard]{color:#c6eced}
+.angel-boon-notes{margin:.58rem 0;background:#173540;border:1px solid #496069;border-radius:9px;padding:.43rem .54rem}
+.angel-boon-head{display:block;color:#bdd2d0;font-size:.71rem;margin-bottom:.13rem}
+.angel-boon-row{display:flex;align-items:flex-start;gap:.34rem;line-height:1.26}
+.angel-boon-row+.angel-boon-row{margin-top:.32rem}
+.angel-boon-row b{font-size:.78rem;font-weight:650}
+.angel-boon-row small{display:block;font-size:.70rem;color:#c6d5d4;margin-top:.08rem}
+.angel-frame-audit{display:block;margin:.55rem 0;max-width:100%;border:1px solid #527175;border-radius:9px;padding:.46rem .58rem;background:#142e3a;color:#e8f3eb;font-size:.81rem;line-height:1.42}
+.angel-frame-audit[hidden]{display:none}
+.angel-frame-audit[data-result=done]{border-left:3px solid #94c9b8;font-variant-numeric:tabular-nums}
+.angel-frame-audit[data-result=aborted]{border-left:3px solid #eabc84}
+.angel-cast-studio [data-studio-seat-toggle]{margin-left:auto;padding-inline:.50rem;font-size:.77rem}
+.angel-cast-studio [data-studio-seat-toggle][aria-pressed=true]{background:#173e4b;color:#f7ecdd;border-color:#739498;border-left:3px solid var(--studio-seat)}
+.angel-cast-studio [data-studio-seat-toggle]+[data-close-studio]{margin-left:0}
+.angel-cast-studio [data-studio-seat-toggle][hidden]+[data-close-studio]{margin-left:auto}
+@media(max-width:370px){.angel-cast-studio header{gap:5px}.angel-studio-kicker{display:none}}
+
+
+/* Match result: actual seat colors over a quiet brass-and-tide board. */
+.angel-finish-board{background:radial-gradient(ellipse at 96% 0%,#2c4950 0,transparent 52%),#142b37;border-color:#7e9b967f}
+.angel-finish-heading{display:flex;align-items:center;gap:.7rem;min-width:0;margin-bottom:.35rem}
+.angel-finish-heading>div{min-width:0}
+.angel-finish-heading h2{margin:.08rem 0 .13rem;font-size:clamp(1.14rem,1.75vw,1.55rem);overflow-wrap:anywhere;color:#f9e4bd}
+.angel-finish-heading .angel-finish-medal{flex:0 0 auto;filter:drop-shadow(0 2px 2px #0c1d20cc)}
+.angel-finish-board>.angel-finish-caption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem .6rem;margin:.8rem 0 .35rem;font-size:.89rem;font-weight:700;color:#f6ead0}
+.angel-finish-caption small{color:#a7c5c4;font-size:.70rem;font-weight:500;text-align:right}
+.angel-finish-ranking{margin:.2rem 0 .75rem;padding:0;list-style:none;display:grid;gap:.2rem}
+.angel-finish-ranking>li{display:grid;grid-template-columns:1.15rem 1.35rem minmax(1.8rem,1fr) max-content;gap:.35rem;align-items:center;min-width:0;padding:.36rem .44rem;border-radius:7px;background:#0e222d;border:1px solid #3f5961}
+.angel-finish-ranking>li[data-final-state="winner"]{border-color:#b99b68;background:#284048}
+.angel-result-rank{font-size:.76rem;color:#d3dedb;text-align:center;font-variant-numeric:tabular-nums}
+.angel-result-seat{border:1px solid #0b2231;border-radius:4px;min-width:1.28rem;text-align:center;background:var(--result-seat);font-size:.75rem;color:#0b1820;font-weight:800}
+.angel-result-person{min-width:0;font-size:.84rem;line-height:1.12;color:#f1e9dc}
+.angel-result-person b{overflow-wrap:anywhere;display:block}
+.angel-result-person small{display:block;color:#b5cbc7;font-size:.68rem;margin-top:.12rem;white-space:nowrap}
+.angel-finish-ranking [data-final-state="winner"] .angel-result-person small{color:#efd8a3}
+.angel-result-assets{font-size:.88rem;color:#fbefdf;font-variant-numeric:tabular-nums}
+
+/* The plotted route is a receipt below the live controls, never a board overlay. */
+.pier-slip{display:flex;align-items:center;gap:8px;box-sizing:border-box;margin:10px 0;padding:4px 10px;background:#f9efce;color:#183e47;border:1px solid #ffe2a5;border-radius:10px;pointer-events:none;min-width:0}
+.pier-copy{flex:1;min-width:0}
+.pier-copy small{display:flex;align-items:center;gap:6px;font-size:.76rem;letter-spacing:.06em;font-weight:800;color:#2d6260}
+.pier-copy small b{display:inline-grid;place-items:center;background:var(--seat);color:#113342;width:19px;height:19px;border-radius:50%;border:1px solid #173d4a}
+.pier-copy strong{display:block;margin-top:4px;font-size:.82rem;line-height:1.38;overflow-wrap:anywhere}
+.pier-slip svg{display:block;width:39%;flex:none;border-left:1px dashed #8d9b7c;padding-left:5px}
+@media (prefers-reduced-motion:no-preference){
+ .pier-slip[data-pier-draw=true] .pier-ink{stroke-dasharray:1 1;animation:pier-draw .52s ease-out both}
+ .pier-slip[data-pier-draw=true] .pier-seal{animation:pier-seal .22s .43s ease-out both}
+}
+@keyframes pier-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pier-seal{from{opacity:.28}to{opacity:1}}
+
+/* Counter ledger: compact paper stripes, not a floating dialog or overlay. */
+.angel-shop-shelf{margin:.58rem 0;color:#f9ebca;min-width:0}
+.angel-shop-header{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:0 .02rem}
+.angel-shop-header>b{font-size:.95rem;color:#fff1d1}
+.angel-shop-header>span{font-size:.75rem;color:#a8d1c4;font-variant-numeric:tabular-nums}
+.angel-shop-notice{font-size:.74rem;line-height:1.36;color:#c2d9cf;margin:.22rem 0 .44rem}
+.angel-shop-shelf[data-shop-state="full"] .angel-shop-notice,.angel-shop-shelf[data-shop-state="funds"] .angel-shop-notice{color:#ffda9d}
+.angel-shop-shelf>ul{list-style:none;margin:0;padding:0;display:grid;gap:.28rem}
+.angel-shop-shelf li{display:grid;grid-template-columns:1.65rem minmax(0,1fr) 3.42rem;align-items:center;gap:.42rem;min-width:0;background:#112e36;border:1px solid #365758;border-radius:.4rem;padding:.27rem .28rem .27rem .32rem}
+.angel-shop-mark{width:1.62rem;aspect-ratio:1;display:grid;place-items:center;font-size:.81rem;background:#284448;border:1px solid #70807a;border-radius:.3rem;color:#e5c598}
+.angel-shop-copy{min-width:0;display:grid;gap:.05rem}
+.angel-shop-copy>b{font-size:.85rem;line-height:1.15;color:#fff0cc}
+.angel-shop-copy>small{font-size:.74rem;line-height:1.32;color:#b5d6cd;overflow-wrap:anywhere}
+.angel-shop-shelf li>button,.angel-shop-quote{display:grid;place-items:center;align-content:center;padding:0 .14rem!important;line-height:1.10;text-align:center;min-height:2.75rem;width:100%;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.angel-shop-shelf li>button{color:#fff0c3;background:#3e4c40;border:1px solid #b5a578;border-radius:.27rem}
+.angel-shop-shelf li>button:hover:not(:disabled){background:#55654a}
+.angel-shop-shelf li>button:focus-visible{outline:2px solid #fff2b6;outline-offset:2px}
+.angel-shop-shelf li strong{font-size:.82rem}
+.angel-shop-shelf li>button>small,.angel-shop-quote>small{font-size:.67rem}
+.angel-shop-quote{color:#a9b9b2}
+.angel-shop-exit{display:flex;justify-content:flex-end;margin-top:.48rem}
+.angel-shop-exit>button{min-height:2.75rem;color:#c5dcd3;background:#1f3d45;border-color:#618782;font-size:.8rem}
+
+.angel-shop-shelf:not([data-shop-state="available"]) .angel-shop-exit{margin:.28rem 0 .43rem}
+
+/* No board art or controls are visible until a WebGL frame is submitted.
+   Visibility preserves measurement for the hidden canvas, not a fallback. */
+.board-wrap:not(.board3d)>svg.board{visibility:hidden}
+[data-game-3d][inert]{visibility:hidden;pointer-events:none;height:0;overflow:hidden;padding-block:0}
+.board .tile-hit{fill:transparent}
+.scene-gate{width:min(33rem,calc(100% - 32px));margin:clamp(20px,8vh,85px) auto 14px;padding:clamp(18px,5vw,31px);box-sizing:border-box;color:#fff1d1;background:linear-gradient(155deg,#27515a,#143341 70%);border:1px solid #79c6b9;border-radius:21px;box-shadow:0 14px 42px #082331a6}
+.scene-gate[hidden],.scene-gate [hidden]{display:none!important}
+.scene-gate h2{margin:7px 0 12px;font-size:1.56rem}
+.scene-gate p,.scene-gate small{margin:0 0 12px;color:#c5e4dd;line-height:1.6;overflow-wrap:anywhere}
+.scene-gate small{display:block;color:#ffd3b2}
+.scene-gate button{min-height:44px}
+
+
+/* Supplemental side-parcel tap. Original walk target is above this hit layer
+   and remains unchanged, including all route selection and native keyboard IDs. */
+.side-board.board3d .side-plot-input>rect{fill:transparent;stroke:transparent;pointer-events:all;cursor:pointer;touch-action:manipulation}
+.side-board.board3d .side-plot-input.is-inspected>rect{stroke:none}
+.side-board.board3d [data-side-lot-label],.side-board.board3d [data-side-lot-label] *{pointer-events:none}
+
+
+/* Tiny identical district address plates. They're SVG annotations on the
+   existing 3D HUD, never a hit region and never a face, path or pawn substitute. */
+.side-board.board3d .plot-address-pair,.side-board.board3d .plot-address-pair *{pointer-events:none}
+.side-board .plot-address-pair{opacity:.82}
+.side-board .plot-address-pair .plot-street-pin>rect{fill:#28464a;stroke:#e1cfad;stroke-width:1.2}
+.side-board .plot-address-pair .plot-street-pin>text{font:850 16px system-ui;font-variant-numeric:tabular-nums;fill:#fff3d7;stroke:none;text-anchor:middle}
+.side-board .plot-address-pair>.plot-rim>rect{fill:#745f49}
+.side-board .plot-address-pair>line{stroke:#fff0b3;stroke-width:2.5;stroke-linecap:round;opacity:0}
+.side-board .plot-address-pair[data-pair-over],.side-board .plot-address-pair[data-pair-selected]{opacity:1}
+.side-board .plot-address-pair[data-pair-over] .plot-street-pin>rect,.side-board .plot-address-pair[data-pair-selected] .plot-street-pin>rect{fill:#1e4147;stroke:#ffdf8c;stroke-width:2.3}
+.side-board .plot-address-pair[data-pair-over]>line,.side-board .plot-address-pair[data-pair-selected]>line{opacity:1}
+@media(max-width:500px){
+ .side-board .plot-address-pair .plot-street-pin>text{font-size:21px}
+ .side-board .plot-address-pair .plot-street-pin>rect{stroke-width:1.8;rx:3}
+}
+
+
+/* Fog Harbor keeps its native palette, with the same board projection and hit layer. */
+:is(.port-board,.ridge-board,.snow-board,.mountain-board,.gear-board,.dune-board,.lantern-board,.atlas-board).board3d{background:#27577b}
+:is(.port-board,.ridge-board,.snow-board,.mountain-board,.gear-board,.dune-board,.lantern-board,.atlas-board)>svg.board{aspect-ratio:1100 / 740;max-height:none}
+:is(.port-board,.ridge-board,.snow-board,.mountain-board,.gear-board,.dune-board,.lantern-board,.atlas-board).board3d .tile[data-property-level] .tile-kind{visibility:hidden}
+:is(.port-board,.ridge-board,.snow-board,.mountain-board,.gear-board,.dune-board,.lantern-board,.atlas-board).board3d .tile[data-property-level][data-obstacle] .tile-kind{visibility:visible}
+:is(.port-board,.ridge-board,.snow-board,.mountain-board,.gear-board,.dune-board,.lantern-board,.atlas-board) .tile .tile-owner-mark{opacity:.99}
+:is(.port-board,.ridge-board,.snow-board,.mountain-board,.gear-board,.dune-board,.lantern-board,.atlas-board) .route-arrow{stroke:#c9f0ef;stroke-width:5.7px}
+:is(.port-board,.ridge-board,.snow-board,.mountain-board,.gear-board,.dune-board,.lantern-board,.atlas-board) .route-arrow.alternate{stroke:#f0cc91}
+:is(.port-board,.ridge-board,.snow-board,.mountain-board,.gear-board,.dune-board,.lantern-board,.atlas-board) .route-number{fill:#d9f2e6;font-size:24px;stroke:#1f4556;stroke-width:6px}
+
+.ridge-board.board3d{background:#255b81}
+
+.snow-board.board3d{background:#426e87}
+
+.mountain-board.board3d{background:#375f61}
+
+.gear-board.board3d{background:#435668}
+
+.dune-board.board3d{background:#997d65}
+.dune-board .dune-wind-marker circle{fill:#654c41;stroke:#fff0c9;stroke-width:2.5}
+.dune-board .dune-wind-marker text{fill:#fff4dd;font-weight:850;font-family:system-ui}
+
+.lantern-board.board3d{background:#766b83}
+.lantern-board.lantern-night.board3d{background:#353750}
+.lantern-board .travel-line{stroke:#e4c3a8;stroke-width:3.3px;stroke-dasharray:5 8;opacity:.52}
+.lantern-board.lantern-night .travel-line{stroke:#d0bbc9;opacity:.46}
+.lantern-board.lantern-night .route-arrow{stroke:#ebdfb4;stroke-width:5.7px}

@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雾港赛季 · 特效试映室</title>
+<style>
+:root{color-scheme:dark;background:#101b3a;color:#fff0d1;font-family:system-ui,"Microsoft YaHei",sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:1300px;margin:auto;padding:18px clamp(12px,4vw,48px) 60px}a{color:#9cebe5}
+h1{font-size:clamp(38px,7vw,72px);margin:.12em 0;color:#fff4da}small{letter-spacing:.17em;color:#8cdaff}
+p{color:#b5cbe4}.opts{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}
+button{background:#203163;color:#fff1cd;border:1px solid #7385b7;border-radius:9px;font:inherit;padding:.55em .78em;cursor:pointer}
+button.selected,button:focus-visible{outline:2px solid #f8d182;background:#513067}
+#stage{height:clamp(310px,51vw,680px);position:relative;overflow:hidden;border:1px solid #7088cb;border-radius:23px;background:radial-gradient(ellipse at center,#334672,#12233d 72%)}
+#stage canvas{display:block;width:100%;height:100%}
+#caption{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:.5em .8em;background:#0e1c37da;border:2px solid var(--glow,#7ef5e3);border-radius:16px;font-weight:800;white-space:nowrap}
+#progress{width:min(580px,100%);accent-color:#ffd784}.line{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px}.line input[type=range]{width:min(480px,60vw);accent-color:#ffd784}
+</style></head>
+<body><main><a href="../index.html">← 返回游戏</a>　<a href="./asset-preview.html">3D 资产馆</a><header><small>雾港赛季 / 原创视觉开发</small><h1>特效试映室</h1><p>这里用与实战相同的模型和渲染组件做分镜预览；拖动进度条能逐帧看出手、飞行、命中和收束。</p></header>
+<div id="choices" class="opts"></div><div id="stage" aria-label="3D 特效演示"><div id="caption" role="status">正在加载模型资源…</div></div>
+<div class="line"><button type="button" id="replay">重播</button><input id="position" aria-label="特效播放位置" type="range" min="0" max="100" value="0"><label><input id="lite" type="checkbox"> 轻量动效</label><button type="button" id="block" aria-pressed="false">切换：护盾挡下</button></div>
+<script type="module" src="./fx-preview.mjs"></script></main></body></html>

@@ -1,1 +1,84 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#edf0e3"><meta name="boardgame-build" content="home-richman-original-20261109"><title>大富翁 · 桌游大全</title><link rel="stylesheet" href="./style.css"><script type="module" src="/room-hub-client.mjs"></script><script type="module" src="/site-menu-v28.mjs?v=50"></script></head><body><header class="sitebar"><a href="/" class="back">← 大厅</a><a class="brand" href="/richman">大富翁<span>好友改编版</span></a><div class="top-actions"><button id="rules-open" class="quiet">玩法</button><button id="invite" class="quiet" hidden>邀请好友</button><button id="leave" class="quiet" hidden>退出房间</button></div></header><main id="app"></main><div id="toast" role="status" aria-live="polite"></div><dialog id="rules"><div class="dialog-heading"><h2>玩法与原创规则</h2><button class="quiet" id="rules-close">关闭</button></div><div id="rules-content"></div></dialog><script type="module" src="./client.mjs?v=56"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#112b38">
+<title>大富翁 · 雾港赛季</title>
+<link rel="stylesheet" href="./next/board3d.css">
+<link rel="stylesheet" href="./next/arcade.css">
+<link rel="stylesheet" href="./next/look-fx.css">
+<link rel="stylesheet" href="./next/startup.css">
+</head>
+<body>
+<main id="app">
+ <div class="startup" data-load-screen>
+ <section class="loading-card" aria-labelledby="load-title">
+  <aside class="loading-plate" aria-hidden="true">
+   <svg viewBox="0 0 493 514" preserveAspectRatio="xMidYMid slice" class="loading-illustration">
+    <defs>
+     <linearGradient id="boot-sea" x2="0" y2="1"><stop stop-color="#143d55"/><stop offset="1" stop-color="#0b6877"/></linearGradient>
+     <linearGradient id="boot-land" x2=".1" y2="1"><stop stop-color="#5c906f"/><stop offset="1" stop-color="#235348"/></linearGradient>
+     <linearGradient id="boot-tide" x2="0" y2="1"><stop stop-color="#ffebaa" stop-opacity=".1"/><stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/></linearGradient>
+     <pattern id="boot-topo" width="30" height="29" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b4f0d7" opacity=".2"/></pattern>
+    </defs>
+    <rect width="493" height="514" fill="url(#boot-sea)"/>
+    <rect width="493" height="514" fill="url(#boot-topo)"/>
+    <g fill="none" stroke="#76cec1" stroke-width="1.4" stroke-linecap="round" opacity=".44">
+     <path d="M-42 178Q91 186 112 149T241 91T376 101T525 83"/>
+     <path d="M-64 211Q62 219 102 174T246 113T359 132T564 113"/>
+     <path d="M-44 374Q36 356 122 385T288 422T445 391T534 397"/>
+     <path d="M-38 392Q41 376 120 401T280 449T446 410T535 417"/>
+     <path d="M-45 411Q42 394 120 421T276 468T448 430T543 442"/>
+    </g>
+    <path fill="#104455" d="M-10 309C52 220 114 228 137 200C191 138 275 125 338 158C400 167 444 145 490 190V334C461 351 405 370 361 366C326 361 306 349 280 366C224 414 155 389 118 374C45 347 33 398-12 390Z"/>
+    <path fill="url(#boot-land)" d="M-10 311C52 206 115 218 138 190C193 127 272 119 338 150C400 157 450 140 497 183V319C453 349 401 352 360 354C330 355 306 335 279 354C220 397 155 377 118 358C47 342 30 381-12 377Z"/>
+    <path d="M-10 311C52 206 115 218 138 190C193 127 272 119 338 150C400 157 450 140 497 183" fill="none" stroke="#91c6a1" stroke-width="3"/>
+    <path d="M44 337Q86 335 115 310C139 289 170 292 205 305Q237 319 269 281C304 244 345 276 391 248Q444 219 479 248" fill="none" stroke="#162737" stroke-opacity=".65" stroke-width="22" stroke-linecap="round"/>
+    <path d="M44 333Q87 331 115 306C139 285 170 288 205 301Q237 315 269 277C304 240 345 272 391 244Q444 215 479 244" fill="none" stroke="#cb9d64" stroke-width="12" stroke-linecap="round"/>
+    <path d="M44 333Q87 331 115 306C139 285 170 288 205 301Q237 315 269 277C304 240 345 272 391 244Q444 215 479 244" fill="none" stroke="#ffe8bd" stroke-width="2.2" stroke-dasharray="4 8" opacity=".75"/>
+    <g stroke="#172f42" stroke-width="4">
+     <circle cx="86" cy="327" r="10" fill="#72ceda"/><circle cx="168" cy="291" r="10" fill="#e99b82"/><circle cx="278" cy="268" r="10" fill="#dcb171"/>
+     <circle cx="384" cy="247" r="10" fill="#b8addc"/>
+    </g>
+    <g transform="translate(284 169)" stroke-linejoin="round">
+     <path d="M-30 78Q-18 69 19 68L34 80Q27 88-19 91Z" fill="#173c43" opacity=".56"/>
+     <path d="M-20 77H21L14 69H-16Z" fill="#b7a787"/><path d="M-14 71H16L11 18H-8Z" fill="#e5ceb0"/>
+     <path d="M-10 35H13L12 28H-10Z" fill="#d38a6a"/><path d="M-8 17H11V-1H-8Z" fill="#ffde9a"/>
+     <path d="M-13 16H15M-14 0H17" stroke="#26596a" stroke-width="5" stroke-linecap="round"/>
+     <path d="M-16-2L2-17L17-2Z" fill="#397877"/><path d="M0-17L2-22L5-17M-3 68V56H5V68" fill="#285461"/>
+     <path d="M16 7L115 52L119 16L16 4Z" fill="url(#boot-tide)"/>
+    </g>
+    <g transform="translate(108 238)" class="loading-sea-wheel">
+     <path d="M-20 53H26V18L4 4L-20 18Z" fill="#e7cca2"/><path d="M-25 20L4 0L32 21L27 25L-25 23Z" fill="#a76f58"/>
+     <path d="M-5 53V35Q5 26 11 35V53Z" fill="#3c615f"/>
+     <g transform="translate(7 12)"><g class="loading-sails">
+      <path d="M0 4V-35H5V4ZM0-1H37V4H0ZM-5-4H0V35H-5ZM-37-4H0V1H-37Z" fill="#cfa875"/>
+      <path d="M-9-33H1V-8H-9ZM9-6H33V3H9ZM-1 8H9V33H-1ZM-33-3H-9V6H-33Z" fill="#f8ebd0"/><circle r="5.5" fill="#775742"/>
+     </g></g>
+    </g>
+    <g fill="#ade1cf" opacity=".79" font-family="monospace" font-size="10" letter-spacing="2.5">
+      <text x="38" y="85">TIDE GATE  01</text><text x="38" y="102">COASTAL STUDY / 44°</text><text x="39" y="447">BAY OF LANTERNS</text>
+    </g>
+    <path d="M22 55H8V475H22M467 55H481V475H467" fill="none" stroke="#a9d3c4" opacity=".33"/>
+   </svg>
+   <div class="loading-plate-caption"><span>天使岛 · 潮门群岛</span><small>原创场景示意</small></div>
+  </aside>
+  <div class="loading-ui">
+   <span class="loading-kicker">桌游大全 <span>·</span> 地产经营</span>
+   <h1 id="load-title">雾港赛季</h1>
+   <p class="loading-copy">先备好牌桌，再进大厅建房。正式开局由房主决定。</p>
+   <div class="loading-progress-head"><b id="load-stage">正在布置牌桌</b><strong id="load-tally" aria-hidden="true">0 / 4</strong></div>
+   <progress id="load-progress" value="0" max="4" aria-label="游戏必需资源">0%</progress>
+   <p class="loading-status" id="load-status" role="status">准备读取必需资源…</p>
+   <ul id="load-packs" aria-label="必需资源"></ul>
+   <div class="loading-optional" data-state="idle" id="load-model"><span class="loading-option-dot" aria-hidden="true"></span><div><b>必需 · 3D 模型与动作</b><span id="load-3d" aria-live="polite">正在准备…</span></div></div>
+   <div class="loading-actions"><button id="load-retry" type="button" hidden>重新加载 3D</button></div>
+   <div class="loading-steps" aria-hidden="true"><b>01 加载</b><span>02 建房</span><span>03 开局</span></div>
+   <nav class="loading-links" aria-label="其他入口"><a href="/">返回桌游大厅</a><a href="./next/asset-preview.html">3D 资产馆</a></nav>
+  </div>
+ </section></div>
+</main>
+<noscript><p>请开启 JavaScript 后进入游戏。</p></noscript>
+<script type="module" src="./next/loader.mjs"></script>
+</body></html>

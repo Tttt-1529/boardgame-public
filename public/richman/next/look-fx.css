@@ -1,0 +1,21 @@
+.city-fx{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;pointer-events:none;
+  display:flex;align-items:center;gap:.45rem;white-space:nowrap;border:2px solid var(--fx,#8fe6cb);
+  border-radius:18px;background:#102443e9;color:#fff5d8;padding:.44em .78em;box-shadow:0 6px 22px #11233b65;
+  font-size:clamp(.70rem,1.65vw,.94rem);font-weight:800}
+.city-fx:empty{display:none}.city-fx i{font-style:normal;color:var(--fx);font-size:1.25em;line-height:1}
+.city-fx-ring{position:absolute;z-index:2;width:14%;aspect-ratio:1;border:3px solid var(--fx);border-radius:50%;pointer-events:none;
+ transform:translate(-50%,-50%) scale(var(--fx-k,1));opacity:var(--fx-opacity,.7);box-shadow:0 0 16px var(--fx);
+ color:#fff3bc;text-shadow:0 2px 4px #14273a;background:#172c4040;display:grid;place-items:center;
+ font-size:clamp(.9rem,3vw,1.7rem);font-weight:900}
+.city-fx-ring[hidden],.board3d .city-fx-ring{display:none}.city-fx-ring[data-shape=target]{border-style:dashed}
+.city-fx-ring[data-shape=guard]{border-style:double;border-width:6px}.city-fx-ring[data-shape=trap],.city-fx-ring[data-shape=shock]{border-radius:12%}
+.city-fx-ring[data-shape=shot]{border-radius:50% 50% 23% 50%}.city-fx-ring[data-shape=turn]{border-style:dotted}
+.board-wrap{position:relative}
+.city-page .deck button{background:linear-gradient(135deg,#213e69,#36517a 56%,#30506c);border:1px solid #6aa4d6;font-weight:760;color:#fff4d5;position:relative;overflow:hidden}
+.city-page .deck button:nth-child(2n){background:linear-gradient(130deg,#403d78,#68518f)}.city-page .deck button:nth-child(3n){background:linear-gradient(135deg,#174f58,#2e7874)}
+.city-page .deck button>b{color:#fff0bf}.city-page .deck button.selected{background:linear-gradient(131deg,#9e426b,#ac5b73);box-shadow:inset 0 0 0 2px #ffe882}
+.city-page .wallet-token.active{background:linear-gradient(130deg,#315575,#3c3f71);border-color:#ffe296}
+.city-page [data-cmd=fx-toggle]{margin-left:.45em}
+@media(prefers-reduced-motion:reduce){.city-fx,.city-fx-ring{animation:none;transition:none}.city-fx-ring{box-shadow:none}}
+
+[data-motion=low] .dice,[data-motion=low] .city-fx,[data-motion=low] .city-fx-ring{animation:none;transition:none;filter:none}.city-fx[data-fx=launch]{border-radius:8px 19px 8px 19px}

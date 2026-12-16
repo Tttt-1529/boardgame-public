@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame,act,tick} from '../public/richman/next/engine.mjs';
+import {boardFor} from '../public/richman/next/catalog.mjs';
+import {cues} from '../public/richman/next/effect-style.mjs';
+import {angelCashReceipt,angelReceiptLabels} from '../public/richman/next/angel-cash-receipt.mjs';
+import {angelAudioCues,angelCashAudioAt,angelSoundMark,makeAngelSoundGate} from '../public/richman/next/angel-audio-client.mjs';
+import {ANGEL_CONSTRUCTION_CONTACT} from '../public/richman/next/angel-transaction.mjs';
+const seats=[{id:'a',name:'操作席',avatar:0},{id:'b',name:'第二席',avatar:1}];
+function game(){
+ const g=createGame({seats,mapId:'angel',mode:'free',seed:11,now:0});
+ g.spirits=[];g.players[0].position=2;g.players[0].nextRoll=1;g.players[0].hand=['audit'];
+ g.players[1].position=3;g.properties[3]={owner:'b',building:'house',level:1};
+ return g;
+}
+test('server audit goes defender to caster and rent goes the other way',()=>{
+ let g=game(),m=boardFor(g);
+ const before=g.players.map(p=>p.cash);
+ g=act(g,'a',{type:'card',index:0,target:'b'},100);
+ let observed=cues(g,600)[0],r=angelCashReceipt(g,observed,m);
+ assert.equal(r.kind,'audit');assert.equal(r.amount,before[1]-g.players[1].cash);
+ assert.equal(r.amount,g.players[0].cash-before[0]);
+ assert.deepEqual([r.from.id,r.to.id,r.from.color,r.to.color],['b','a','#FF7769','#56C9FF']);
+ assert.match(angelReceiptLabels(r,String).text,/查账卡转账.*第二席.*操作席/);assert.doesNotMatch(angelReceiptLabels(r,String).text,/租金/);
+ assert.equal(angelCashReceipt(g,{...observed,amount:0},m),null);
+ assert.equal(angelCashReceipt(g,{...observed,variant:'blocked'},m),null);
+ assert.equal(angelCashReceipt(g,{...observed,id:'stale'},m),null);
+ g=tick(g,g.motion.end+1);
+ const prior=g.players.map(p=>p.cash);
+ g=act(g,'a',{type:'roll'},6000);g=tick(g,g.motion.end+1);g=tick(g,g.motion.end+1);
+ observed=cues(g,g.motion.start+400)[0];r=angelCashReceipt(g,observed,m);
+ assert.equal(r.kind,'rent');assert.deepEqual([r.from.id,r.to.id],['a','b']);
+ assert.equal(r.amount,prior[0]-g.players[0].cash);
+ assert.equal(r.amount,g.players[1].cash-prior[1]);
+});
+test('stale money does not relabel play; each authoritative sound once',()=>{
+ const m=boardFor(game()),g={...game(),motion:{serial:5,kind:'walk'}};
+ const reward={id:'5-0',key:'reward',actor:'b',tile:0,amount:650,phase:.46};
+ assert.equal(angelCashReceipt(g,reward,m).title,'经过起点补给');
+ assert.equal(angelCashReceipt(g,{...reward,id:'4-0'},m),null);
+ assert.equal(angelCashReceipt(g,{...reward,actor:'missing'},m),null);
+ const gate=makeAngelSoundGate(),lay={id:17,key:'build',amount:415,phase:ANGEL_CONSTRUCTION_CONTACT};
+ assert.equal(angelSoundMark({...lay,phase:lay.phase-.001},99).ready,false);
+ assert.equal(gate.emit([lay],100)[0].kind,'build');
+ assert.equal(gate.emit([lay],110).length,0);
+ assert.equal(gate.emit([reward],133)[0].kind,'reward');
+ assert.equal(angelSoundMark({id:22,key:'debit',amount:0,phase:.52},133),null);
+ assert.equal(angelSoundMark({id:23,key:'debit',amount:100,variant:'blocked',phase:.52},133),null);
+});
+test('payment catch is bounded to same authority and walk rewards cannot sound before arrival',()=>{
+ const g={motion:{kind:'settle',serial:19,start:1000,end:2000,actor:'a',fx:{key:'debit',amount:375}}};
+ assert.equal(angelCashAudioAt(g.motion),1380);
+ assert.deepEqual(angelAudioCues(g,1379,[]),[]);
+ assert.equal(angelAudioCues(g,1400,[])[0].id,19);
+ assert.deepEqual(angelAudioCues(g,1846,[]),[]);
+ assert.deepEqual(angelAudioCues({motion:{...g.motion,fx:{...g.motion.fx,variant:'blocked'}}},1400,[]),[]);
+ const walk={motion:{kind:'walk',serial:20,start:1000,end:1400,cadence:400,actor:'b',stepsFX:[{key:'reward',amount:650,step:1}]}};
+ const early=[{key:'reward',id:'20-0',actor:'b',amount:650,phase:.56},{key:'spark',id:'other'}];
+ assert.deepEqual(angelAudioCues(walk,1399,early),[early[1]]);
+ assert.equal(angelAudioCues(walk,1402,[])[0].actor,'b');
+ assert.equal(angelAudioCues(walk,1991,[]).length,0);
+});

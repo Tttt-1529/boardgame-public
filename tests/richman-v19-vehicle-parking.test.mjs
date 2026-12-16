@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sampleAngelPark} from '../public/richman/next/angel-vehicle-parking.mjs';
+import {createGame,act,tick,legalActions} from '../public/richman/next/engine.mjs';
+import {boardFor} from '../public/richman/next/catalog.mjs';
+const p={id:'p',avatar:0,position:31,vehicle:3,preferredDice:2},t=[...Array(32)].map(()=>({type:'property'})),map={tiles:t};
+test('arrival requires observed authoritative tail or stable reconnect; animation never owns route permission or dice',()=>{
+ const walk={kind:'walk',actor:'p',serial:7,start:1000,end:2000,path:[27,31]},v={p,game:{actor:'p',motion:walk,remaining:0},map,visual:{sawWalk:true,observedEnd:2000},now:1950};
+ const copy=structuredClone(v);
+ assert.equal(sampleAngelPark(v).phase,'alight');
+ assert.deepEqual(v,copy);
+ const parked={...v,game:{actor:'p',pending:{kind:'estate'},stage:'await'}};
+ assert.equal(sampleAngelPark({...parked,now:2010}).phase,'alight');
+ assert.equal(sampleAngelPark({...parked,now:2300}).phase,'parked');
+ assert.equal(sampleAngelPark({...parked,visual:{},now:2010}).phase,'parked');
+ assert.equal(sampleAngelPark({...parked,reduced:true,now:2010}).phase,'parked');
+ const route=sampleAngelPark({...parked,game:{actor:'p',pending:{kind:'route'}},now:2050});
+ assert.equal(route.phase,'riding');assert.deepEqual([route.coachSide,route.standSide],[0,0]);
+ assert.equal(p.vehicle,3);assert.equal(p.preferredDice,2);
+});
+test('four physiques release hands then plant feet in different lead timing; remount has a hard 170ms visual cap',()=>{
+ const stage={p,game:{actor:'p',pending:{kind:'estate'}},now:2072,map,visual:{sawWalk:true,observedEnd:2000}};
+ const samples=[0,1,2,3].map(avatar=>sampleAngelPark({...stage,p:{...p,avatar}}));
+ assert.equal(new Set(samples.map(x=>x.arc)).size,4);
+ assert.notEqual(samples[0].first,samples[1].first);
+ assert.ok(samples.every(s=>s.coachSide<0&&s.standSide>0&&s.grip<.6));
+ const m={actor:'p',kind:'walk',serial:9,start:2500,end:3250};
+ assert.equal(sampleAngelPark({...stage,now:2560,game:{actor:'p',motion:m},visual:{departSerial:9}}).phase,'return');
+ assert.equal(sampleAngelPark({...stage,now:2669,game:{actor:'p',motion:m},visual:{departSerial:9}}).phase,'return');
+ assert.equal(sampleAngelPark({...stage,now:2671,game:{actor:'p',motion:m},visual:{departSerial:9}}).phase,'riding');
+});
+test('real bike card and valid purchase reaches playable property without discarding the prior vehicle',()=>{
+ const seats=[{id:'p',name:'岚舟',avatar:0},{id:'q',name:'绒团',avatar:1}];
+ let g=createGame({seats,mapId:'angel',mode:'free',seed:53,now:1000,settings:{campaign:true,cards:0}});
+ g.players[0].hand=['bike'];g.players[0].nextRoll=4;
+ const action=pick=>legalActions(g,'p').find(pick);
+ const step=pick=>{const a=action(pick);assert.ok(a);g=act(g,'p',a,g.deadline-1);if(g.motion)g=tick(g,g.motion.end);};
+ step(a=>a.type==='card');
+ assert.equal(g.players[0].vehicle,2);step(a=>a.type==='roll');
+ step(a=>a.type==='direction'&&a.target===1);
+ assert.equal(g.players[0].position,4);
+ assert.equal(sampleAngelPark({p:g.players[0],game:g,map:boardFor(g),now:g.deadline-1}).phase,'parked');
+ step(a=>a.type==='buy');
+ assert.equal(g.properties[4].owner,'p');assert.equal(g.players[0].vehicle,2);assert.equal(g.players[0].preferredDice,2);
+});

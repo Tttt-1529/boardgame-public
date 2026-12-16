@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 资产馆 · 雾港赛季</title><style>
+:root{color-scheme:dark;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#102d38;color:#fff1d7;--mint:#a7e3bc;--line:#9acaab60}*{box-sizing:border-box}
+body{margin:0}main{max-width:1280px;margin:auto;padding:20px clamp(14px,4vw,48px) 50px}
+a{color:var(--mint)}header{border-bottom:1px solid var(--line);padding:12px 0 18px}h1{font-size:clamp(32px,6vw,56px);margin:5px 0 0}header p{color:#bedece}small{letter-spacing:.12em;color:#a7e3bc}
+#layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-top:15px}.panel{border:1px solid var(--line);border-radius:18px;padding:15px;background:#1a3c47}
+#view{border-radius:14px;overflow:hidden;height:clamp(270px,50vw,550px);position:relative;background:#bedbbd}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+button,select{font:inherit;border:1px solid var(--line);border-radius:8px;background:#214a53;color:#fff2d5;padding:.5em .75em;cursor:pointer}
+button:hover,button:focus-visible{border-color:#f9cc7d}button.selected{background:#ffdb8a;color:#263733}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:.55em 0}.spec{background:#16303b;border-radius:8px;padding:10px;color:#bce3cb;line-height:1.55}.tag{font-size:.8em}.name{font-size:1.32em;color:#ffe0a1;margin:.4em 0}.viewhint{color:#b8d9c7;font-size:.85em}.notice{color:#ffe0a6;min-height:1.4em}
+@media(max-width:850px){#layout{grid-template-columns:1fr}} </style></head>
+<body><main><header><a href="../index.html">← 返回游戏</a>　<a href="./fx-preview.html">去特效试映室 →</a><br><small>雾港赛季 / ASSET WORKSHOP</small><h1>3D 资产馆</h1><p>所有模型均为原创，可拖动观察，人物和神仙可切换动作。</p></header>
+<div id="layout"><section class="panel"><div id="view"></div><p class="viewhint">拖动旋转 · 滚轮缩放 · 模型缩放不改变游戏的实际单位。</p><p id="status" class="notice" role="status">加载模型清单…</p><button id="retry" hidden>重试加载</button></section>
+<aside class="panel"><div id="catalog"></div><div id="current"></div><div id="clips" class="chips"></div></aside></div>
+</main><script type="module" src="./asset-preview.mjs"></script></body></html>

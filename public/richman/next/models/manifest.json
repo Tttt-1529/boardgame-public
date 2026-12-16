@@ -1,0 +1,998 @@
+{
+  "schema": 1,
+  "id": "harbor-foundations-v1.3",
+  "axis": "Y-up glTF, front +Z, 1 metre, ground pivot at origin",
+  "license": "Original assets for this boardgame project; see project handoff notes. Three.js library is separately MIT licensed.",
+  "models": [
+    {
+      "id": "char-courier",
+      "label": "岚舟 · 长腿邮差",
+      "category": "character",
+      "url": "char-courier.glb",
+      "bytes": 286356,
+      "sha256": "f713380e9e58f83081ccc835c13062e2c564ad75643e986a18cbe18cb1e2331e",
+      "triangles": 8668,
+      "nodes": 50,
+      "clips": [
+        "Step",
+        "Cast",
+        "Flinch",
+        "Celebrate",
+        "Idle"
+      ],
+      "spec": {
+        "articulation": "original keyed rigid parts",
+        "movement": "stride",
+        "sockets": [
+          "socket_hand_L",
+          "socket_hand_R",
+          "socket_back",
+          "socket_item",
+          "socket_ground",
+          "socket_head",
+          "socket_effect"
+        ],
+        "snap_origin": "feet-ground"
+      },
+      "collection": "char-courier · 岚舟 · 长腿邮差"
+    },
+    {
+      "id": "char-fox",
+      "label": "绒团 · 弹跳向导",
+      "category": "character",
+      "url": "char-fox.glb",
+      "bytes": 253492,
+      "sha256": "d573a3d668f7cf37b2aeb60487f628b2e8c9f8d704d29651e158f5779bb0f1f1",
+      "triangles": 8068,
+      "nodes": 47,
+      "clips": [
+        "Step",
+        "Cast",
+        "Flinch",
+        "Celebrate",
+        "Idle"
+      ],
+      "spec": {
+        "articulation": "original keyed rigid parts",
+        "movement": "hop",
+        "sockets": [
+          "socket_hand_L",
+          "socket_hand_R",
+          "socket_back",
+          "socket_item",
+          "socket_ground",
+          "socket_head",
+          "socket_effect"
+        ],
+        "snap_origin": "feet-ground"
+      },
+      "collection": "char-fox · 绒团 · 弹跳向导"
+    },
+    {
+      "id": "char-pilot",
+      "label": "阿墨 · 涡轮机械师",
+      "category": "character",
+      "url": "char-pilot.glb",
+      "bytes": 268916,
+      "sha256": "58e778f34bb3b056d2ac58a900d6fbb56634d4f714f3c381ec05732a3dff67cb",
+      "triangles": 6012,
+      "nodes": 58,
+      "clips": [
+        "Step",
+        "Cast",
+        "Flinch",
+        "Celebrate",
+        "Idle"
+      ],
+      "spec": {
+        "articulation": "original keyed rigid parts",
+        "movement": "glide",
+        "sockets": [
+          "socket_hand_L",
+          "socket_hand_R",
+          "socket_back",
+          "socket_item",
+          "socket_ground",
+          "socket_head",
+          "socket_effect"
+        ],
+        "snap_origin": "feet-ground"
+      },
+      "collection": "char-pilot · 阿墨 · 涡轮机械师"
+    },
+    {
+      "id": "char-garden",
+      "label": "蒲公英 · 旋伞园艺师",
+      "category": "character",
+      "url": "char-garden.glb",
+      "bytes": 427644,
+      "sha256": "98520a6cde492fa7efd3c99be06a766e1e9e04449930167fa2b2d9da1338814d",
+      "triangles": 15780,
+      "nodes": 66,
+      "clips": [
+        "Step",
+        "Cast",
+        "Flinch",
+        "Celebrate",
+        "Idle"
+      ],
+      "spec": {
+        "articulation": "original keyed rigid parts",
+        "movement": "float",
+        "sockets": [
+          "socket_hand_L",
+          "socket_hand_R",
+          "socket_back",
+          "socket_item",
+          "socket_ground",
+          "socket_head",
+          "socket_effect"
+        ],
+        "snap_origin": "feet-ground"
+      },
+      "collection": "char-garden · 蒲公英 · 旋伞园艺师"
+    },
+    {
+      "id": "spirit-sun",
+      "label": "晴铃 · 日轮之神",
+      "category": "spirit",
+      "url": "spirit-sun.glb",
+      "bytes": 134304,
+      "sha256": "bc77b3573f34a7a41ed2b454b654c3f3e589929fecf8319ed9d8e08c00239386",
+      "triangles": 4424,
+      "nodes": 27,
+      "clips": [
+        "Hover",
+        "Bless"
+      ],
+      "spec": {
+        "articulation": "original legend silhouettes",
+        "sockets": [
+          "socket_ground",
+          "socket_attachment",
+          "socket_aura",
+          "socket_head"
+        ],
+        "snap_origin": "ground-projection"
+      },
+      "collection": "spirit-sun · 晴铃 · 日轮之神"
+    },
+    {
+      "id": "spirit-fog",
+      "label": "雾伞 · 雨夜之神",
+      "category": "spirit",
+      "url": "spirit-fog.glb",
+      "bytes": 175500,
+      "sha256": "9a036343a7e45a4156496d2ae9aa386f32f46e366dabe862b689e9f5e65bba39",
+      "triangles": 6476,
+      "nodes": 29,
+      "clips": [
+        "Hover",
+        "Bless"
+      ],
+      "spec": {
+        "articulation": "original legend silhouettes",
+        "sockets": [
+          "socket_ground",
+          "socket_attachment",
+          "socket_aura",
+          "socket_head"
+        ],
+        "snap_origin": "ground-projection"
+      },
+      "collection": "spirit-fog · 雾伞 · 雨夜之神"
+    },
+    {
+      "id": "spirit-sprout",
+      "label": "芽芽 · 掌叶之神",
+      "category": "spirit",
+      "url": "spirit-sprout.glb",
+      "bytes": 162916,
+      "sha256": "f6c05ab861ad8896e7ec92aee7f5c074a884b5a034730ded8053fdc77bc1b0f2",
+      "triangles": 5936,
+      "nodes": 23,
+      "clips": [
+        "Hover",
+        "Bless"
+      ],
+      "spec": {
+        "articulation": "original legend silhouettes",
+        "sockets": [
+          "socket_ground",
+          "socket_attachment",
+          "socket_aura",
+          "socket_head"
+        ],
+        "snap_origin": "ground-projection"
+      },
+      "collection": "spirit-sprout · 芽芽 · 掌叶之神"
+    },
+    {
+      "id": "landmark-wing-gate",
+      "label": "双翼潮门",
+      "category": "map",
+      "url": "landmark-wing-gate.glb",
+      "bytes": 106044,
+      "sha256": "f001399e2b27ca2df2f1538fa7c433994e89407023d4034888ed3caf3427dbcd",
+      "triangles": 3760,
+      "nodes": 13,
+      "clips": [],
+      "spec": {
+        "family": "landmark",
+        "snap_origin": "centre-ground",
+        "footprint_m": [
+          1.9,
+          1.53
+        ]
+      },
+      "collection": "landmark-wing-gate · 双翼潮门"
+    },
+    {
+      "id": "landmark-island-windmill",
+      "label": "海风彩帆风塔",
+      "category": "map",
+      "url": "landmark-island-windmill.glb",
+      "bytes": 55108,
+      "sha256": "f553bd057e6223e40b262772922f8185a227e5dcd749f4eb7bd097804b09eddf",
+      "triangles": 1020,
+      "nodes": 14,
+      "clips": [],
+      "spec": {
+        "family": "landmark",
+        "snap_origin": "centre-ground",
+        "footprint_m": [
+          1.9,
+          1.53
+        ]
+      },
+      "collection": "landmark-island-windmill · 海风彩帆风塔"
+    },
+    {
+      "id": "landmark-pearl-shrine",
+      "label": "浮珠神殿",
+      "category": "map",
+      "url": "landmark-pearl-shrine.glb",
+      "bytes": 102368,
+      "sha256": "b43409f38590c9748ac78970a6bca860ddae6b952220779efb39bb6aee6dacd1",
+      "triangles": 3444,
+      "nodes": 13,
+      "clips": [],
+      "spec": {
+        "family": "landmark",
+        "snap_origin": "centre-ground",
+        "footprint_m": [
+          1.9,
+          1.53
+        ]
+      },
+      "collection": "landmark-pearl-shrine · 浮珠神殿"
+    },
+    {
+      "id": "landmark-palm",
+      "label": "风弯椰林",
+      "category": "map",
+      "url": "landmark-palm.glb",
+      "bytes": 106656,
+      "sha256": "602a00ce424cd31f804cd7586d39916a7a5ec7d2b98261f8455dd5a07cb96079",
+      "triangles": 3492,
+      "nodes": 17,
+      "clips": [],
+      "spec": {
+        "family": "landmark",
+        "snap_origin": "centre-ground",
+        "footprint_m": [
+          1.9,
+          1.53
+        ]
+      },
+      "collection": "landmark-palm · 风弯椰林"
+    },
+    {
+      "id": "landmark-island-rock",
+      "label": "蚀刻砂岩",
+      "category": "map",
+      "url": "landmark-island-rock.glb",
+      "bytes": 61788,
+      "sha256": "fda6fe4e58a9dabe4ae661f0cfa2a6c03249fec1317d6b6469afa71296b39a96",
+      "triangles": 1900,
+      "nodes": 11,
+      "clips": [],
+      "spec": {
+        "family": "landmark",
+        "snap_origin": "centre-ground",
+        "footprint_m": [
+          1.9,
+          1.53
+        ]
+      },
+      "collection": "landmark-island-rock · 蚀刻砂岩"
+    },
+    {
+      "id": "build-house",
+      "label": "暖瓦住宅",
+      "category": "map",
+      "url": "build-house.glb",
+      "bytes": 220280,
+      "sha256": "3c635d48d1e319b6e0a4b853eac4ff3668e50a20e307b61ab84b96c4959f8498",
+      "triangles": 4400,
+      "nodes": 39,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.35
+        ],
+        "family": "construction",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "build-house · 暖瓦住宅"
+    },
+    {
+      "id": "build-tower",
+      "label": "租赁公寓",
+      "category": "map",
+      "url": "build-tower.glb",
+      "bytes": 243076,
+      "sha256": "2dd4cba8d638ee1321a41f8de83092b4672b4efccf32665aa65221416b3e559e",
+      "triangles": 4680,
+      "nodes": 45,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.35
+        ],
+        "family": "construction",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "build-tower · 租赁公寓"
+    },
+    {
+      "id": "build-mall",
+      "label": "橙帆商场",
+      "category": "map",
+      "url": "build-mall.glb",
+      "bytes": 242872,
+      "sha256": "34cde94c2243d680423dca1953ebcd1b7da02e605710e081d72963af3f5949f2",
+      "triangles": 5036,
+      "nodes": 44,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.35
+        ],
+        "family": "construction",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "build-mall · 橙帆商场"
+    },
+    {
+      "id": "build-bank",
+      "label": "海街银行",
+      "category": "map",
+      "url": "build-bank.glb",
+      "bytes": 117312,
+      "sha256": "eff9484aa8421e31dc7c8e24464ece746404e1a250d98fd25d9018397b056a81",
+      "triangles": 2260,
+      "nodes": 23,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.35
+        ],
+        "family": "construction",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "build-bank · 海街银行"
+    },
+    {
+      "id": "build-shop",
+      "label": "卡牌商店",
+      "category": "map",
+      "url": "build-shop.glb",
+      "bytes": 207788,
+      "sha256": "85c40732be8614f512abdfa49d53002c942c4798e5169bc380f0751ab2634e18",
+      "triangles": 4176,
+      "nodes": 39,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.35
+        ],
+        "family": "construction",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "build-shop · 卡牌商店"
+    },
+    {
+      "id": "build-lotto",
+      "label": "彩壳售票所",
+      "category": "map",
+      "url": "build-lotto.glb",
+      "bytes": 170244,
+      "sha256": "0a9467e957074bebd3570b0c9d7bff3b6a2d28d32271fae0e4d50fed26f527a5",
+      "triangles": 3292,
+      "nodes": 32,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.35
+        ],
+        "family": "construction",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "build-lotto · 彩壳售票所"
+    },
+    {
+      "id": "build-news",
+      "label": "灯塔新闻亭",
+      "category": "map",
+      "url": "build-news.glb",
+      "bytes": 145988,
+      "sha256": "e35e295626b6f66bf89230b5a6674ed87181ff9082626b4515243e579c1da170",
+      "triangles": 2624,
+      "nodes": 29,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.35
+        ],
+        "family": "construction",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "build-news · 灯塔新闻亭"
+    },
+    {
+      "id": "build-magic",
+      "label": "星砂魔法屋",
+      "category": "map",
+      "url": "build-magic.glb",
+      "bytes": 134024,
+      "sha256": "846ac0a2404a059bd6bfe6845c14a0fe11d6f5788b0fec7a23619e2234b36c08",
+      "triangles": 2768,
+      "nodes": 25,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.35
+        ],
+        "family": "construction",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "build-magic · 星砂魔法屋"
+    },
+    {
+      "id": "tile-plot",
+      "label": "普通地产格",
+      "category": "map",
+      "url": "tile-plot.glb",
+      "bytes": 79020,
+      "sha256": "9f02903ac1648d2b721d5a90f955d9b52bdd988668af74af74f0234e29b231f5",
+      "triangles": 1548,
+      "nodes": 18,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "tile",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "tile-plot · 普通地产格"
+    },
+    {
+      "id": "tile-large",
+      "label": "大型地产格",
+      "category": "map",
+      "url": "tile-large.glb",
+      "bytes": 79292,
+      "sha256": "2e62771e4529743ad9745d60ace497079160d2815d89f50b72ed5e666569cd05",
+      "triangles": 1548,
+      "nodes": 18,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "tile",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "tile-large · 大型地产格"
+    },
+    {
+      "id": "tile-park",
+      "label": "街心公园",
+      "category": "map",
+      "url": "tile-park.glb",
+      "bytes": 125092,
+      "sha256": "cc6a34612637993df3ff6df31f00ae87ef87f00edc98277e16a74fe99096eabe",
+      "triangles": 3320,
+      "nodes": 25,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "tile",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "tile-park · 街心公园"
+    },
+    {
+      "id": "tile-start",
+      "label": "出发拱门",
+      "category": "map",
+      "url": "tile-start.glb",
+      "bytes": 97088,
+      "sha256": "b095b0ab50bb2e7e83a7c9631c66c5a39e34047f52c0f48230c815c88e2709b8",
+      "triangles": 1716,
+      "nodes": 20,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "tile",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "tile-start · 出发拱门"
+    },
+    {
+      "id": "tile-switch",
+      "label": "岔路机关",
+      "category": "map",
+      "url": "tile-switch.glb",
+      "bytes": 48128,
+      "sha256": "fac1687eeb7754d9ebe5fd562f3019b7e95d739094ed0cdfceca90342c7f78c0",
+      "triangles": 920,
+      "nodes": 12,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "tile",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "tile-switch · 岔路机关"
+    },
+    {
+      "id": "tile-supply",
+      "label": "热斗补给格",
+      "category": "map",
+      "url": "tile-supply.glb",
+      "bytes": 63208,
+      "sha256": "d37281e5c279054251e931153251e176559fde953c91a17d1dae97f8411ab86f",
+      "triangles": 1116,
+      "nodes": 14,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "tile",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "tile-supply · 热斗补给格"
+    },
+    {
+      "id": "tile-hazard",
+      "label": "热斗冲击格",
+      "category": "map",
+      "url": "tile-hazard.glb",
+      "bytes": 48964,
+      "sha256": "165f6b58ebc826228bf0cda87d78bd0ace08580620c93078e2687e7a9754406b",
+      "triangles": 860,
+      "nodes": 13,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "tile",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "tile-hazard · 热斗冲击格"
+    },
+    {
+      "id": "landmark-lighthouse",
+      "label": "港口灯塔",
+      "category": "map",
+      "url": "landmark-lighthouse.glb",
+      "bytes": 99376,
+      "sha256": "b179774c9ca9f0a8642bdd9cfa5593ce088c3a56625429c8b042deb1df753ea6",
+      "triangles": 3308,
+      "nodes": 21,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "landmark",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "landmark-lighthouse · 港口灯塔"
+    },
+    {
+      "id": "landmark-station",
+      "label": "水城车站",
+      "category": "map",
+      "url": "landmark-station.glb",
+      "bytes": 94128,
+      "sha256": "302635779b5451d16018b9526a73a4b7e63572cacb0e27fe5b07635315b6510b",
+      "triangles": 1704,
+      "nodes": 18,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          2.2,
+          1.95
+        ],
+        "family": "landmark",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "landmark-station · 水城车站"
+    },
+    {
+      "id": "landmark-bridge",
+      "label": "双拱渡桥",
+      "category": "map",
+      "url": "landmark-bridge.glb",
+      "bytes": 95596,
+      "sha256": "9586f5e9c4f365fc9be8b3d9bc61f46779d384b9f0f055b772fb13b538f8f728",
+      "triangles": 2408,
+      "nodes": 21,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          2.2,
+          1.95
+        ],
+        "family": "landmark",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "landmark-bridge · 双拱渡桥"
+    },
+    {
+      "id": "landmark-pine",
+      "label": "三株坡林",
+      "category": "map",
+      "url": "landmark-pine.glb",
+      "bytes": 112708,
+      "sha256": "02f267d4cc12555663c39bacb5460ef4b87a7914487e92ed61d78f1c23581098",
+      "triangles": 3432,
+      "nodes": 21,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.9,
+          1.62
+        ],
+        "family": "landmark",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "landmark-pine · 三株坡林"
+    },
+    {
+      "id": "landmark-cart",
+      "label": "港湾甜点推车",
+      "category": "map",
+      "url": "landmark-cart.glb",
+      "bytes": 99940,
+      "sha256": "764cff8deed8e7ed02459aa3103d301a92999ef61e58e81175dafeb2d32eb788",
+      "triangles": 2040,
+      "nodes": 21,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.57,
+          1.1
+        ],
+        "family": "decor",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "landmark-cart · 港湾甜点推车"
+    },
+    {
+      "id": "landmark-flowerbed",
+      "label": "彩虹街角花圃",
+      "category": "map",
+      "url": "landmark-flowerbed.glb",
+      "bytes": 354396,
+      "sha256": "b23be22cd81e590283588957c75c493e7df9d327c9f8dbc7910bf43b0fb498da",
+      "triangles": 11500,
+      "nodes": 94,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.57,
+          1.1
+        ],
+        "family": "decor",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "landmark-flowerbed · 彩虹街角花圃"
+    },
+    {
+      "id": "landmark-buoy",
+      "label": "岛湾信标浮标",
+      "category": "map",
+      "url": "landmark-buoy.glb",
+      "bytes": 39276,
+      "sha256": "e1e683091fe426b7ad5c93935f76a70f5649a2fe260be9337ad4639367506e15",
+      "triangles": 1252,
+      "nodes": 7,
+      "clips": [],
+      "spec": {
+        "footprint_m": [
+          1.57,
+          1.1
+        ],
+        "family": "decor",
+        "snap_origin": "centre-ground"
+      },
+      "collection": "landmark-buoy · 岛湾信标浮标"
+    },
+    {
+      "id": "prop-die",
+      "label": "彩釉骰子",
+      "category": "prop",
+      "url": "prop-die.glb",
+      "bytes": 112760,
+      "sha256": "c2cfdd59f4e5d031b49e51fe30d66d31c44fcd5c04e2daadf191f3fa4bbda145",
+      "triangles": 3636,
+      "nodes": 24,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-die · 彩釉骰子"
+    },
+    {
+      "id": "prop-remote",
+      "label": "定点遥控器",
+      "category": "prop",
+      "url": "prop-remote.glb",
+      "bytes": 37080,
+      "sha256": "53735444ffdbb1d126049cd6283b684d842f51e1952e8389ccf484ad9255b496",
+      "triangles": 688,
+      "nodes": 11,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-remote · 定点遥控器"
+    },
+    {
+      "id": "prop-hammer",
+      "label": "施工糖果锤",
+      "category": "prop",
+      "url": "prop-hammer.glb",
+      "bytes": 65704,
+      "sha256": "d6f95b33b8e12f8914ca05982bbf3a0de3b4ba6dc158e3ceb9929d0cd8857ebb",
+      "triangles": 2296,
+      "nodes": 11,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-hammer · 施工糖果锤"
+    },
+    {
+      "id": "prop-compass",
+      "label": "调头罗盘",
+      "category": "prop",
+      "url": "prop-compass.glb",
+      "bytes": 18008,
+      "sha256": "6d9ba43016929d3e08468bcba61d5617a0a4d886b5bb5ea0cb6e96b9a7e784ac",
+      "triangles": 320,
+      "nodes": 7,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-compass · 调头罗盘"
+    },
+    {
+      "id": "prop-shield",
+      "label": "青瓷护盾",
+      "category": "prop",
+      "url": "prop-shield.glb",
+      "bytes": 48000,
+      "sha256": "1fec333508167e43187daf5deabcfa73a4f1ceb0e9e2032bb041bd5c8dbc8978",
+      "triangles": 1440,
+      "nodes": 10,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-shield · 青瓷护盾"
+    },
+    {
+      "id": "prop-burst",
+      "label": "冲击玩具弹",
+      "category": "prop",
+      "url": "prop-burst.glb",
+      "bytes": 60696,
+      "sha256": "8d8bf180f18c912938a52440154b7feee381f1187cab26bf373d53112140feb3",
+      "triangles": 1912,
+      "nodes": 13,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-burst · 冲击玩具弹"
+    },
+    {
+      "id": "prop-trap",
+      "label": "弹簧陷阱垫",
+      "category": "prop",
+      "url": "prop-trap.glb",
+      "bytes": 67556,
+      "sha256": "21ac40ec148908fcfb411352a8c145b3b6e97cbd94f29aa9cc0a992e26190d5a",
+      "triangles": 1488,
+      "nodes": 17,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-trap · 弹簧陷阱垫"
+    },
+    {
+      "id": "prop-charm",
+      "label": "好运流苏坠",
+      "category": "prop",
+      "url": "prop-charm.glb",
+      "bytes": 44960,
+      "sha256": "21535c145b30291291b66d3556a492fbecc66723293a170142dfba501004a756",
+      "triangles": 1348,
+      "nodes": 12,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-charm · 好运流苏坠"
+    },
+    {
+      "id": "prop-coin",
+      "label": "港币筹码",
+      "category": "prop",
+      "url": "prop-coin.glb",
+      "bytes": 43160,
+      "sha256": "c304936d28758842da13f01a109badf0eeb13a5e3a9bff7b1b4e24974a2ea0fb",
+      "triangles": 1492,
+      "nodes": 9,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-coin · 港币筹码"
+    },
+    {
+      "id": "prop-card",
+      "label": "通用法术卡",
+      "category": "prop",
+      "url": "prop-card.glb",
+      "bytes": 19888,
+      "sha256": "da6a70b8442b87b896838918dc1af902485c8757834e0a3e8c4acbcd616c31ab",
+      "triangles": 328,
+      "nodes": 8,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-card · 通用法术卡"
+    },
+    {
+      "id": "prop-ticket",
+      "label": "城市兑奖券",
+      "category": "prop",
+      "url": "prop-ticket.glb",
+      "bytes": 20464,
+      "sha256": "d491e6d55d26892e6f0333cd193ae2517cb317aa54b32ea0d73317ff5cfe93b7",
+      "triangles": 328,
+      "nodes": 8,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-ticket · 城市兑奖券"
+    },
+    {
+      "id": "prop-gift",
+      "label": "补给礼盒",
+      "category": "prop",
+      "url": "prop-gift.glb",
+      "bytes": 43256,
+      "sha256": "b8b2114856514c68dbf966da89b1e552449d9bac4d50d8e34273cfe058086ea9",
+      "triangles": 1200,
+      "nodes": 8,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-gift · 补给礼盒"
+    },
+    {
+      "id": "prop-trophy",
+      "label": "赛季奖杯",
+      "category": "prop",
+      "url": "prop-trophy.glb",
+      "bytes": 50056,
+      "sha256": "ce14507f4fe1bb0cb8843ee489952f923bb60b02653740c1ddf29f81a6c186f2",
+      "triangles": 1524,
+      "nodes": 12,
+      "clips": [],
+      "spec": {
+        "family": "props-and-rewards",
+        "origin": "centre-ground",
+        "sockets": [
+          "socket_preview"
+        ]
+      },
+      "collection": "prop-trophy · 赛季奖杯"
+    }
+  ]
+}

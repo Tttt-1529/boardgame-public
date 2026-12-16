@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740">
+<defs>
+ <linearGradient id="sea" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#163945"/><stop offset="1" stop-color="#26746f"/></linearGradient>
+ <linearGradient id="isle" x2="1" y2="1"><stop stop-color="#91c78d"/><stop offset="1" stop-color="#427f62"/></linearGradient>
+ <pattern id="wave" width="38" height="31" patternUnits="userSpaceOnUse"><path d="M0 13q9-7 18 0t20 0" fill="none" stroke="#d2e9b7" opacity=".13" stroke-width="2"/></pattern>
+</defs>
+<rect width="1100" height="740" fill="url(#sea)"/><rect width="1100" height="740" fill="url(#wave)"/>
+<circle cx="888" cy="150" r="97" fill="#ffc87a" opacity=".24"/>
+<path d="M60 438Q89 207 255 177T482 90Q607 37 828 133Q1051 197 1040 409Q1007 614 831 628Q727 685 600 653Q497 646 354 681Q166 673 101 557Z" fill="#0e3b40" stroke="#335b57" stroke-width="20"/>
+<path d="M70 428Q95 209 256 177T482 90Q607 42 828 133Q1048 199 1029 401Q1006 598 824 614Q727 674 598 642Q497 636 354 670Q163 662 106 550Z" fill="url(#isle)" stroke="#b3d5a2" stroke-width="4"/>
+<path d="M285 535Q339 384 482 365Q656 333 739 237Q805 354 897 369Q840 498 681 507Q502 500 364 582Z" fill="#327355" opacity=".65"/>
+<path d="M286 536Q344 389 495 382Q661 359 741 258Q789 352 891 373Q801 472 685 487Q508 472 368 564Z" fill="#335e55" opacity=".25"/>
+<path d="M502 165l-58 91h35l-48 64h150l-46-64h28zM615 249l-39 58h20l-37 52h114l-35-52h23zM416 266l-37 53h20l-29 41h103l-31-41h16z" fill="#d6e4b7" opacity=".35"/>
+<g fill="#ffd18f" stroke="#6b554c" stroke-width="2"><path d="M570 427v-66l32-23 29 23v65z"/><path d="M632 449v-49l22-16 22 16v49z"/><path d="M503 456v-33l23-16 25 16v34z"/></g>
+<g fill="#fff1ba"><rect x="588" y="375" width="10" height="15"/><rect x="605" y="375" width="10" height="15"/><rect x="646" y="411" width="12" height="12"/><rect x="520" y="431" width="11" height="11"/></g>
+<g fill="#f5d59a" opacity=".78"><path d="M964 572l41 13-11 9-39-13z"/><path d="M145 618l59 8-18 12-53-10z"/><path d="M934 98l53 9-11 10-48-9z"/></g>
+</svg>

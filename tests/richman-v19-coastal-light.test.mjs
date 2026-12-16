@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../public/sports/vendor/three.module.min.js';
+import {ANGEL_COASTAL_LIGHT,OLD_ANGEL_LIGHT,applyAngelCoastalLight,islandSpiritContact} from '../public/richman/next/angel-coastal-light.mjs';
+test('the isolated warm key and cool rim are set on only the three existing light objects, exact swatches untouched',()=>{
+ const scene=new T.Scene(),key=new T.DirectionalLight(),rim=new T.DirectionalLight(),hemisphere=new T.HemisphereLight();
+ scene.add(key,rim,hemisphere);
+ const face=new T.Mesh(new T.SphereGeometry(1,8,6),new T.MeshStandardMaterial({color:'#da9e65'}));
+ const swatch=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({color:'#56C9FF',toneMapped:false}));scene.add(face,swatch);
+ const fake={setClearColor(x){this.clear=x;}};
+ const faceBefore=face.material.color.getHexString(),order=scene.children.slice();
+ applyAngelCoastalLight({renderer:fake,key,rim,hemisphere});
+ assert.equal(hemisphere.intensity,ANGEL_COASTAL_LIGHT.ambient);
+ assert.ok(hemisphere.intensity<OLD_ANGEL_LIGHT.ambient);
+ assert.ok(key.intensity>OLD_ANGEL_LIGHT.keyPower&&rim.intensity<=OLD_ANGEL_LIGHT.rimPower);
+ assert.equal(fake.toneMappingExposure,ANGEL_COASTAL_LIGHT.exposure);
+ assert.deepEqual(scene.children,order);
+ assert.equal(key.castShadow,false);assert.equal(rim.castShadow,false);
+ assert.equal(face.material.color.getHexString(),faceBefore);
+ assert.equal(swatch.material.color.getHexString(),'56c9ff');
+ assert.equal(swatch.material.toneMapped,false);
+});
+test('floating spirit contact reuses existing atlas, keeps midpoint on floor and is skipped in performance mode',()=>{
+ const out=[{}],point={x:-3,y:.7,z:.83};
+ assert.equal(islandSpiritContact(point,out,{quality:'speed'}),out);assert.equal(out.length,1);
+ islandSpiritContact(point,out,{cameo:true});
+ assert.equal(out.length,2);
+ assert.ok(Math.abs(out[1].y-.71)<1e-9&&out[1].opacity<.5);
+ assert.equal(out[1].x,-3);assert.equal(out[1].z,.83);
+ islandSpiritContact({x:NaN,y:0,z:0},out);assert.equal(out.length,2);
+});

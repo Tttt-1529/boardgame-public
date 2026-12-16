@@ -1,0 +1,12 @@
+import {atlasEnabled} from './side-board-scope.mjs';
+import {atlasSidePlots,atlasWalkPad} from './atlas-terraces.mjs';
+import {lanternSidePlots,lanternWalkPad} from './lantern-side-plots.mjs';
+import {duneSidePlots,duneWalkPad} from './dune-side-plots.mjs';
+import {gearSidePlots,gearWalkPad} from './gear-side-plots.mjs';
+import {mountainSidePlots,mountainWalkPad} from './mountain-side-plots.mjs';
+import {angelSidePlots,angelWalkPad} from './angel-side-plots.mjs';
+import {harborSidePlots,harborWalkPad} from './harbor-side-plots.mjs';
+import {ridgeSidePlots,ridgeWalkPad} from './ridge-side-plots.mjs';
+import {snowSidePlots,snowWalkPad} from './snow-side-plots.mjs';
+export const sideBoardLayout=(id,map)=>id==='angel'?angelSidePlots(map):id==='harbor'?harborSidePlots(map):id==='ridge'?ridgeSidePlots(map):id==='snow'?snowSidePlots(map):id==='mountain'?mountainSidePlots(map):id==='mechanic'?gearSidePlots(map):id==='desert'?duneSidePlots(map):id==='sleepless'?lanternSidePlots(map):atlasEnabled(id)&&map?.theme===id?atlasSidePlots(map):null;
+export const sideRoadPad=(id,t)=>id==='harbor'?harborWalkPad(t):id==='ridge'?ridgeWalkPad(t):id==='snow'?snowWalkPad(t):id==='mountain'?mountainWalkPad(t):id==='mechanic'?gearWalkPad(t):id==='desert'?duneWalkPad(t):id==='sleepless'?lanternWalkPad(t):atlasEnabled(id)?atlasWalkPad(t,id):angelWalkPad(t);

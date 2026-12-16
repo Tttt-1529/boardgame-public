@@ -1,0 +1,7 @@
+.rm-arcade{background:linear-gradient(135deg,#162d43,#26345b);border:1px solid #71968e;border-radius:12px;padding:12px;color:#f6eacb;margin-top:10px}
+.rm-arcade h4{margin:0;color:#ffdc84}.rm-arcade p{margin:.5em 0;font-size:.82rem}
+.rm-arcade-order,.rm-arcade-track{display:flex;gap:.35em;flex-wrap:wrap}
+.rm-arcade-token,.rm-arcade-track b{border:1px solid currentColor;border-radius:.5em;padding:.32em .47em;font-style:normal;color:#bcdfe8}
+.rm-arcade-mint,.rm-arcade-mint span{color:#84f5bf}.rm-arcade-gold,.rm-arcade-gold span,.rm-arcade-track .is-coin{color:#ffe069}
+.rm-arcade-iris,.rm-arcade-iris span{color:#d6c9ff}.rm-arcade-coral,.rm-arcade-pink{color:#ffb0bf}.rm-arcade-blue{color:#a8dbff}
+.rm-arcade-track b{width:2.25em;text-align:center}.rm-arcade-track .is-coin{background:#67512d}

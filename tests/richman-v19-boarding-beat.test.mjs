@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sampleAngelBoardingBeat as beat,composeAngelBoardingRider as rider,composeAngelBoardingVehicle as coach,ANGEL_BOARDING_PHASES as phases} from '../public/richman/next/angel-boarding-beat.mjs';
+import {sampleAngelVehicle} from '../public/richman/next/angel-vehicles.mjs';
+const p={id:'host',vehicle:2},start=2300,end=3260,m={serial:18,actor:'host',kind:'effect',card:'bike',start,end};
+const when=q=>start+(end-start)*q;
+const pick=(q,opts={})=>beat({player:p,motion:m,now:when(q),scope:'room1',...opts});
+const near=(a,b,t=1e-4)=>assert.ok(Math.abs(a-b)<t,a+' vs '+b);
+test('staging selects four ordered beats from the exact 960 ms authoritative interval',()=>{
+ assert.deepEqual([.04,.20,.55,.80,1].map(x=>pick(x).phase),['plant','mount','grip','settle','parked']);
+ const a=pick(.30);for(const [key,p] of Object.entries(phases))near(a.points[key],when(p));
+ assert.equal(pick(0).showCoach,false);assert.equal(pick(.30).coachScale,1);assert.ok(a.arc>0);
+ assert.ok(pick(.14).coachX>.60&&pick(.40).coachX<pick(.14).coachX);
+ assert.equal(pick(.70).coachX,0);assert.equal(pick(1).coachX+pick(1).coachZ,0);
+ assert.equal(pick(.20).grip,0);assert.equal(pick(.80).grip,1);assert.equal(pick(.90).seat,1);
+ assert.equal(pick(1).active,false);assert.equal(pick(1).key,null);assert.equal(pick(1).steer,0);
+});
+test('standing rider enters from existing mount-local floor, finishes at exact seated fit',()=>{
+ const cfg={standing:[0,-.93,0],seated:[0,-.55,.06],standScale:1.03,seatScale:.67};
+ const a=rider(pick(0),cfg),b=rider(pick(.39),cfg),c=rider(pick(1),cfg);
+ assert.deepEqual(a.position,cfg.standing);assert.deepEqual(c.position,cfg.seated);
+ assert.equal(a.scale,cfg.standScale);assert.equal(c.scale,cfg.seatScale);
+ assert.ok(b.position[0]<0&&b.position[1]>cfg.standing[1]);
+ assert.equal(a.gripWeight,0);assert.equal(c.gripWeight,1);
+ const before=rider(pick(.999999),cfg),after=rider(pick(1),cfg);
+ before.position.forEach((x,i)=>near(x,after.position[i]));near(before.pitch,after.pitch);
+});
+test('late join, reduced mode, stale/legacy saves and duplicate renders never generate a new replay',()=>{
+ const live=pick(.4);
+ assert.deepEqual(live,pick(.4));
+ assert.deepEqual(pick(.4,{reduced:true}),pick(1));
+ assert.deepEqual(pick(.4,{motion:null}),pick(1));
+ assert.deepEqual(pick(.4,{motion:{...m,actor:'guest'}}),pick(1));
+ assert.deepEqual(pick(.4,{motion:{...m,kind:'walk'}}),pick(1));
+ assert.deepEqual(pick(.4,{motion:{...m,end:NaN}}),pick(1));
+ assert.notEqual(pick(.4,{scope:'room2'}).key,live.key);
+ assert.equal(pick(.4,{player:{...p,bankrupt:true}}).phase,'unequipped');
+ assert.equal(pick(.4,{player:{...p,vehicle:1}}).phase,'unequipped');
+ const upgraded=pick(.4,{player:{...p,vehicle:3},motion:{...m,card:'car',serial:19}});
+ assert.equal(upgraded.kind,'car');assert.notEqual(upgraded.key,live.key);
+ assert.deepEqual(pick(.4,{player:{...p,vehicle:3}}),pick(1,{player:{...p,vehicle:3}}));
+});
+test('coach blend never changes authoritative travel or spin; ends straight and settled',()=>{
+ const source=sampleAngelVehicle('bike',{q:.40,phase:'idle'},{distance:4.5});
+ const staged=coach(pick(.65),source);
+ assert.equal(staged.distance,source.distance);assert.equal(staged.roll,source.roll);
+ assert.deepEqual(staged.wheels.map(w=>w.angle),source.wheels.map(w=>w.angle));
+ assert.equal(staged.wheels[0].steer,0);assert.ok(staged.wheels[1].steer>0);
+ assert.equal(coach(pick(1),source),source);
+ const car=sampleAngelVehicle('car',{q:.40,phase:'idle'},{distance:3});assert.equal(coach(pick(.65),car),car);
+});

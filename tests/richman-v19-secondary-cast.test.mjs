@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import * as T from '../public/sports/vendor/three.module.min.js';
+import {GLTFLoader} from '../public/magical-athlete/presentation-v49/GLTFLoader.js';
+import {batchRigidModel} from '../public/richman/next/rig-static-batch.mjs';
+import {ANGEL_ALIAS_CAST,ANGEL_COSTUME_CAST,ANGEL_EXTENSION_CAST,applyAngelAliasCostume} from '../public/richman/next/angel-alias-costume.mjs';
+import {applyAngelSeatCostume} from '../public/richman/next/angel-seat-costume.mjs';
+import {SEAT_LOOK} from '../public/richman/next/ownership.mjs';
+globalThis.self??=globalThis;
+const rigSuffix={10:'002',7:'003',8:'001'};
+test('second cast wave has three exact rig bindings, different contours, no palette or original sockets displaced',async()=>{
+ assert.deepEqual(ANGEL_COSTUME_CAST.slice(0,4),ANGEL_ALIAS_CAST);
+ assert.deepEqual(ANGEL_EXTENSION_CAST.map(x=>x.avatar),[10,7,8]);
+ const styles=new Set(),scales=new Set(),silhouettes=new Set();
+ for(const [i,role] of ANGEL_EXTENSION_CAST.entries()){
+  const bytes=await readFile(new URL('../public/richman/next/angel-cast/'+role.id+'.glb',import.meta.url));
+  const {scene,animations}=await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer,'');
+  batchRigidModel(T,scene,animations);
+  const head=scene.getObjectByName('pivot_head'+rigSuffix[role.avatar]),torso=scene.getObjectByName('pivot_performance'+rigSuffix[role.avatar]);
+  const eye=head.children.filter(x=>x.name.startsWith('actuated_eye_'));
+  const basal=[head,torso,...eye].map(x=>[x.uuid,x.position.clone(),x.quaternion.clone()]);
+  assert.equal(eye.length,2);assert.ok(eye.every(x=>x.visible));
+  const seats=applyAngelSeatCostume(T,scene,{avatar:[2,3,1][i],seatIndex:i,color:SEAT_LOOK[i].color});
+  const w=applyAngelAliasCostume(T,scene,role.avatar);
+  assert.equal(w.head.parent,head);assert.equal(w.body.parent,torso);assert.equal(w.style,role.style);
+  assert.ok(eye.every((e,k)=>e.visible&&e.quaternion.equals(basal[2+k][2])));
+  assert.equal(scene.getObjectByName('angel_seat_wearable').userData.color,SEAT_LOOK[i].color.toLowerCase());
+  const b=new T.Box3().setFromObject(w.head,true),size=b.getSize(new T.Vector3());
+  assert.ok(b.min.y-head.getWorldPosition(new T.Vector3()).y>.18);
+  assert.ok(w.draws>=4&&w.draws<=11);
+  if(role.avatar===7)assert.ok(new T.Box3().setFromObject(w.body,true).max.y<head.getWorldPosition(new T.Vector3()).y-.23);
+  const mesh=(o)=>o.children.filter(y=>y.isMesh&&y.visible).length,n=mesh(w.head)+mesh(w.body);
+  w.setQuality('speed');assert.ok(mesh(w.head)>0&&mesh(w.body)>0&&mesh(w.head)+mesh(w.body)<n);
+  w.dispose();seats();assert.ok(!w.head.parent&&!w.body.parent);
+  assert.ok(eye.every(e=>e.visible));
+  styles.add(w.style);scales.add(role.scale.join(','));silhouettes.add(size.toArray().map(v=>v.toFixed(2)).join(','));
+ }
+ for(const s of [styles,scales,silhouettes])assert.equal(s.size,3);
+});

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天使岛｜神仙展台</title>
+<link rel="stylesheet" href="./spirit-stage.css">
+</head>
+<body>
+<header class="shell mast"><a href="../index.html">← 雾港赛季</a><span>天使岛 · 造型与动作</span></header>
+<main class="shell">
+<section class="title"><small>原创美术 / 神仙展台</small><h1>走近看神仙怎么动</h1><p>同一件对局里用的 3D 模型，换成可停下来看的近景。预览不改变任何房间状态。</p></section>
+<div class="grid">
+ <section class="display" aria-label="模型展台">
+  <div class="stage" data-stage><div class="badge"><span>实时模型</span><strong data-title></strong></div><p data-unavailable hidden>3D 展台暂时不可用。请检查浏览器的硬件加速设置，刷新页面重试。</p></div>
+  <div class="transport"><button data-play type="button">从头播放</button><label><span>动作进度</span><input data-timeline type="range" min="0" max="1000" step="1" value="350"></label><output data-progress>35%</output></div>
+  <p class="phase" data-phase></p>
+ </section>
+ <aside class="menu" aria-label="角色与镜头">
+  <small>角色</small><div class="choices"><button type="button" data-form="wealth" aria-pressed="true"><b>财神</b><span>铜翼帽 · 铜囊</span></button><button type="button" data-form="poor" aria-pressed="false"><b>穷神</b><span>布帽 · 补帆袍</span></button></div>
+  <p class="desc" data-desc></p>
+  <small>视角</small><div class="angles" role="group" aria-label="调整展台视角"><button type="button" data-view="front" aria-pressed="false">正面</button><button type="button" data-view="near" aria-pressed="true">低视</button><button type="button" data-view="quarter" aria-pressed="false">转一侧</button></div>
+  <p class="aside-note">试拖进度条停在36%和60%，看道具、手腕与眉眼。减少动态效果时仍可手动定格。</p>
+ </aside>
+</div>
+</main>
+<script type="module" src="./spirit-stage.mjs"></script>
+</body>
+</html>
