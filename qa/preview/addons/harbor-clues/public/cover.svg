@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="港湾灯塔">
+<defs>
+  <linearGradient id="air" x2="0" y2="1"><stop stop-color="#112a32"/><stop offset="1" stop-color="#446c68"/></linearGradient>
+  <linearGradient id="beam"><stop stop-color="#f3daa1" stop-opacity=".7"/><stop offset="1" stop-color="#f3daa1" stop-opacity=".02"/></linearGradient>
+  <pattern id="lines" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M0 20h21" stroke="#e1cd9c" stroke-opacity=".13"/></pattern>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M1 0v8" stroke="#a1845b" stroke-width="2" opacity=".38"/></pattern>
+</defs>
+<path fill="url(#air)" d="M0 0h800v500H0z"/><path fill="url(#lines)" d="M0 0h800v500H0z"/>
+<circle cx="561" cy="129" r="70" fill="#dfc38e" opacity=".2"/><circle cx="561" cy="129" r="57" fill="#e8cb92"/><circle cx="561" cy="129" r="46" fill="none" stroke="#e9d5ad" stroke-width="2"/>
+<g fill="#dfcdad" stroke="#dfcdad" stroke-width="1.5"><path d="M78 115h10m-5-5v10m291-59h12m-6-6v12m305 86h14m-7-7v14"/><circle cx="81" cy="183" r="2"/><circle cx="642" cy="47" r="3"/><circle cx="208" cy="72" r="2"/><circle cx="296" cy="117" r="3"/><circle cx="724" cy="81" r="2"/></g>
+<path d="m0 264 76-19 54 11 89-24 52 23 85 11 91-40 93-5 95 28 165-30v281H0Z" fill="#3b625d"/><path d="m0 290 81-35 76 13 80-17 80 42 90 11 107-42 119 11 167-19v246H0Z" fill="#22494e"/>
+<path d="M259 196 782 125v128l-523-45z" fill="url(#beam)"/>
+<path d="m0 294 80-17 29-28 91-12 69 37 80 51-68 41-102 26-82 39L0 446Z" fill="#79755c"/><path d="m0 306 84-29 63 9 30-18 65 9 107 48-118 16-21 35-113 55L0 446Z" fill="#a28e64"/><path d="m0 309 81-22 49 22-21 36-100 20-9 17z" fill="#c2ae7b"/><path d="m149 298 82-16 101 42-101 17-29 31-65 14 41-58z" fill="url(#hatch)"/>
+<path d="m198 291 20-80h49l16 80z" fill="#e0ca98" stroke="#1d3036" stroke-width="4"/><path d="M212 234h60l5 21h-70z" fill="#b36c51"/><path d="M214 211v-28h57v28z" fill="#ebc47d" stroke="#102f35" stroke-width="5"/><path d="m209 184 34-25 35 25z" fill="#a55443" stroke="#102f35" stroke-width="4"/><path d="M242 154v9m1 21v27m-16-27v27m32-27v27m-24 80v-19c0-12 17-12 17 0v19" fill="none" stroke="#26393a" stroke-width="4"/>
+<path d="M395 313c49-13 100-13 160 0s100 12 162 0M539 348q56 9 116 0t118 0M169 393q33-9 84-5m137 19q43-11 92-3m116 25q51-10 134 5M0 463q93 6 160-6t186-5m128 21q80-13 184-1" fill="none" stroke="#74a39a" stroke-width="3" stroke-linecap="round" opacity=".61"/>
+<path d="m540 381 102-1-17 13-73 3z" fill="#bc9368"/><path d="m590 374 1-49 36 51z" fill="#e1cda3"/><path d="m581 334-26 40h26z" fill="#cd8368"/>
+<path d="M0 1h800v498H0z" fill="none" stroke="#203a3f" stroke-width="10"/>
+</svg>

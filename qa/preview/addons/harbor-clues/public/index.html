@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>灯塔失物簿 · Juniper Beacon: Misplaced Keepsakes</title><link rel="icon" href="/cover.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="site"><div class="ribbon wrap"><a class="brand" href="/" aria-label="灯塔失物簿主页">灯塔 <i></i> 失物簿</a><span>独立试玩 · 本机好友房</span><button type="button" id="audio" aria-pressed="false">音效：关</button></div></header>
+<main class="wrap">
+<section id="landing" aria-labelledby="title">
+  <article class="entrance">
+    <div class="intro">
+      <p class="type">管理处 · 合作推理 · 2–4 人</p>
+      <h1 id="title">灯塔失物簿</h1>
+      <p>大雾散去，失物柜的标签全被吹乱。每个人手里都有一小段证词；只有拼在一起，才能把失物放回对的柜子。</p>
+      <button class="primary" type="button" id="open" disabled>打开案簿</button>
+      <p id="load-status" role="status">正在读取游戏入口。如一直没有就绪，可刷新页面重试。</p>
+    </div>
+    <img id="cover" src="/cover.svg" alt="圆月、岬角灯塔与深色海面；一束灯光扫过港湾">
+  </article>
+  <section class="steps" aria-label="游玩步骤">
+    <article><span>01 · 初查</span><h2>读自己手里的证词</h2><p>没人单独看见完整图景。</p></article>
+    <article><span>02 · 合证</span><h2>把线索贴在证据墙上</h2><p>先选物件，再点要放的格子。</p></article>
+    <article><span>03 · 封簿</span><h2>所有人确认同一版答案</h2><p>最多三次复核；错了只公布对了几格。</p></article>
+  </section>
+</section>
+<section id="rooms" hidden aria-labelledby="rooms-title">
+  <div class="section-main"><div><p class="type">管理处 / 好友房</p><h1 id="rooms-title" tabindex="-1">领一本案簿</h1></div><button type="button" id="cover-back">回封面</button></div>
+  <div class="room-grid">
+    <form id="newroom"><h2>创建好友房</h2>
+      <label>你的昵称<input name="name" maxlength="18" required autocomplete="nickname"></label>
+      <label>席位人数<select name="capacity"><option value="2">2 人</option><option value="3" selected>3 人</option><option value="4">4 人</option></select></label>
+      <label>案簿难度<select name="difficulty"><option value="harbor">港湾 · 5 格</option><option value="fog">浓雾 · 6 格</option></select></label>
+      <button class="primary">创建房间</button>
+    </form>
+    <form id="joinroom"><h2>加入好友房</h2>
+      <label>你的昵称<input name="name" maxlength="18" required autocomplete="nickname"></label>
+      <label>六位邀请码<input name="code" minlength="6" maxlength="6" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <button class="primary">加入房间</button>
+      <p>找回原席请用下方“本机案卷”，不需要重复加入。</p>
+    </form>
+  </div>
+  <section id="history" aria-label="本机案卷"></section>
+</section>
+<section id="desk" hidden aria-label="好友房和案簿"></section>
+<p id="notice" class="notice" role="status" aria-live="polite"></p>
+</main>
+<footer class="wrap">灯塔管事处 · 原创案簿、封面与声章 · 无公开服务器</footer>
+<script type="module" src="/app.mjs"></script>
+</body>
+</html>
