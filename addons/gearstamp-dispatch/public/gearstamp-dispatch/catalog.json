@@ -1,0 +1,11 @@
+{
+ "id":"gearstamp-dispatch",
+ "title":"齿印巡厂",
+ "english":"Gearstamp Dispatch",
+ "players":[2,2],
+ "design":"original-programmed-cart-path-and-rotating-belts",
+ "presentation":"native-2d",
+ "entry":"/gearstamp-dispatch/",
+ "assets":["cover.svg","felt.svg","emblem.svg"],
+ "notAnOfficialAdaptation":true
+}

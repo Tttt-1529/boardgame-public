@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img">
+<title>晨光工厂的两辆巡检车</title><desc>青铜与橙色作业车经过标线、轮换传送带和巡检戳，窗外映出一列齿轮。</desc>
+<defs>
+ <linearGradient id="room" x2="1" y2="1"><stop stop-color="#212d43"/><stop offset=".7" stop-color="#405b68"/><stop offset="1" stop-color="#a6a77d"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#e3d8ac"/><stop offset="1" stop-color="#89b7b2"/></linearGradient>
+ <linearGradient id="floor" x2=".9" y2="1"><stop stop-color="#5c7b75"/><stop offset="1" stop-color="#304f63"/></linearGradient>
+ <pattern id="grid" width="74" height="74" patternUnits="userSpaceOnUse"><path d="M0 0h74v74H0Z" fill="#476875" stroke="#adc1ac" stroke-width="2"/><circle cx="8" cy="8" r="2" fill="#839b93"/><circle cx="65" cy="66" r="2" fill="#839b93"/></pattern>
+ <pattern id="warning" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 0h22v22H0Z" fill="#263f55"/><path d="M0 0h11v22H0Z" fill="#e3b572"/></pattern>
+ <g id="gear"><circle r="40" fill="#466171" stroke="#bed0b5" stroke-width="1.4"/><g fill="#466171" stroke="#bed0b5" stroke-width="1">
+  <path d="M-8-51H8v16H-8Zm0 86H8v16H-8ZM35-8h16V8H35ZM-51-8h16V8h-16Z"/><path d="M-8-51H8v16H-8Zm0 86H8v16H-8ZM35-8h16V8H35ZM-51-8h16V8h-16Z" transform="rotate(45)"/>
+ </g><circle r="18" fill="#c2c7a6" stroke="#3d5568" stroke-width="3"/><circle r="6" fill="#607d82"/></g>
+ <g id="cart">
+  <ellipse cx="0" cy="37" rx="64" ry="20" fill="#142b3a" opacity=".5"/>
+  <path d="M-54 19q-1-17 14-18h82q18 4 15 19l-7 19q-8 6-20 6h-73q-10-3-11-26Z" fill="#263b4e" stroke="#cfceb1" stroke-width="3"/>
+  <path d="M-36 27v14m17-12v13m17-13v13m17-13v13m17-15v13" stroke="#628491" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-46-18q-1-20 26-23h43q23 5 24 20v33q-1 18-21 19h-49q-22-2-23-19Z" fill="currentColor" stroke="#203e4c" stroke-width="2.6"/>
+  <path d="M-44-16q7 9 24 10h44q18-1 22-11m-67 5q0-7 6-7h33q7 1 7 8v19q-1 9-10 9h-29q-7 0-7-8Z" fill="#cbe5cc" stroke="#2b5861" stroke-width="2.2"/>
+  <path d="M-25-39v-19m0 0h13" fill="none" stroke="#e1cca3" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="-8" cy="-3" r="4.5" fill="#315460"/><circle cx="13" cy="-3" r="4.5" fill="#315460"/>
+  <path d="m-4 8 7 3 7-3" stroke="#315460" stroke-width="2" fill="none" stroke-linecap="round"/>
+ </g>
+</defs>
+<rect width="1280" height="720" fill="url(#room)"/>
+<path d="M618 66h567v261H618Z" fill="url(#glass)" stroke="#ecdb9d" stroke-width="5"/><path d="M762 67v260m145-260v260m144-260v260M618 185h567" stroke="#466576" stroke-width="6"/>
+<path d="M1200 326h-603m-72 40h755M485 38h795" fill="none" stroke="#4f6b71" stroke-width="12"/>
+<use href="#gear" x="779" y="132" opacity=".47"/><use href="#gear" x="840" y="189" opacity=".53"/><use href="#gear" x="946" y="249" opacity=".36"/><use href="#gear" x="1099" y="205" opacity=".46"/>
+<path d="M0 468 621 354h659v366H0Z" fill="url(#floor)"/>
+<path d="M523 517q339-152 666-119l91 95-339 227H111Z" fill="#263f52" opacity=".85"/>
+<g transform="translate(555 382) matrix(.94 .19 -.82 .65 182 -36)">
+ <rect x="-10" y="-10" width="550" height="433" rx="19" fill="#405b69" stroke="#c5c2a1" stroke-width="4"/>
+ <rect x="9" y="8" width="510" height="400" rx="11" fill="url(#grid)"/>
+ <path d="M28 156h207v69H28Z" fill="url(#warning)" stroke="#d4bd8b" stroke-width="2"/><path d="M188 156h163v69H188Z" fill="url(#warning)" stroke="#d4bd8b" stroke-width="2"/>
+ <path d="M269 302h231v67H269Z" fill="url(#warning)" stroke="#d4bd8b" stroke-width="2"/>
+ <path d="M58 191h128m-15-14 20 14-20 14m133 126h137m-121-15-19 15 19 15" stroke="#fff4c8" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M371 48h76v74h-76Zm-295 248h72v74H76Z" fill="#8da59b" stroke="#f1ddaa" stroke-width="4"/>
+ <path d="m408 54 8 24 25 5-21 15 4 20-22-12-18 12 3-21-18-15 23-4Z" fill="#e1c680"/>
+</g>
+<use href="#cart" transform="translate(905 450) rotate(-9) scale(.86)" color="#70c2be"/><use href="#cart" transform="translate(1059 521) rotate(9) scale(1.08)" color="#ebaa76"/>
+<path d="M543 533l-38 33m52-17-37 32m545-218 18-22m3 25 16-24" stroke="#e6c28b" stroke-width="4" stroke-linecap="round"/>
+<path d="M168 647q106-39 202-35t282-28m237 79q151-36 268-35" fill="none" stroke="#aec7ad" stroke-width="2.7" opacity=".54"/>
+</svg>
