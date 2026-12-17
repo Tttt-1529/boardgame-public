@@ -3,10 +3,11 @@ import {createHash} from 'node:crypto';
 import {copyFile,link,lstat,mkdir,readFile,readdir,rm,unlink,writeFile} from 'node:fs/promises';
 import {join,resolve,sep} from 'node:path';
 import {parseArgs} from 'node:util';
+import {pairedCatalog} from '../home-overlays/paired/config.mjs';
 
 const root=resolve(import.meta.dirname,'..'),fixture=join(root,'home-overlays/mistbanks');
 const addon=join(root,'addons/mistbanks');
-const {values}=parseArgs({options:{baseline:{type:'string'},out:{type:'string'},'link-fixture':{type:'boolean'},lantern:{type:'boolean'}}});
+const {values}=parseArgs({options:{baseline:{type:'string'},out:{type:'string'},'link-fixture':{type:'boolean'},lantern:{type:'boolean'},...Object.fromEntries(pairedCatalog.map(e=>[e.flag,{type:'boolean'}]))}});
 assert(values.baseline&&values.out,'用法：node scripts/build-home-mistbanks.mjs --baseline dist-home --out <新目录>');
 const source=resolve(values.baseline),out=resolve(values.out);
 assert(out!==source&&!out.startsWith(source+sep),'输出不可覆盖原构建');
@@ -36,12 +37,15 @@ const lanternSource={
  'server/lantern-relay-api.mjs':'00fd310f7e75f674e92a147629e7179fdeb13c3723b871da7650e36872dcf77a',
  'server/lantern-relay-local.mjs':'da33769ebdfef3f29c86fa3ed5bd3cbc8304a8d1ad262dceaf529c3bd3b71d01',
 };
-const ids=['mistbanks',...(values.lantern?[lantern]:[])];
+const paired=pairedCatalog.filter(e=>values[e.flag]);
+const ids=['mistbanks',...(values.lantern?[lantern]:[]),...paired.map(e=>e.id)];
+const allAddonIds=['mistbanks',lantern,'loomshift-weavers','kitecrest-banners'];
 const entries=[
  {id:'mistbanks',name:'雾汐渡线',category:'strategy',href:'/mistbanks/',players:'2 人',online:true,terms:'Mistbanks 雾汐 过河 铺闸 转闸',description:'先渡到对岸。移动、铺闸与转闸，每手都要给对方留一条路。',cover:'/mistbanks/cover.svg'},
- ...(values.lantern?[{id:lantern,name:'灯信归港',category:'deduction',href:'/lantern-relay/',players:'2 人',online:true,terms:'灯信 灯塔 合作 线索 Fogbound Signalkeepers',description:'看得到搭档的牌，却看不到自己的正面。用有限的灯讯，合作点亮四座塔。',cover:'/lantern-relay/cover.svg'}]:[])
+ ...(values.lantern?[{id:lantern,name:'灯信归港',category:'deduction',href:'/lantern-relay/',players:'2 人',online:true,terms:'灯信 灯塔 合作 线索 Fogbound Signalkeepers',description:'看得到搭档的牌，却看不到自己的正面。用有限的灯讯，合作点亮四座塔。',cover:'/lantern-relay/cover.svg'}]:[]),
+ ...paired.map(x=>({id:x.id,name:x.name,category:'strategy',href:'/'+x.id+'/',players:'2 人',online:true,terms:x.terms,description:x.flag==='loomshift'?'挑色、接边，在移动织梭时争取满行满列。':'沿五条赛道排出牌阵，争抢中心双分，并用一次换列改变胜势。',cover:'/'+x.id+'/cover.svg'}))
 ];
-const byPrefix={MB:'mistbanks',...(values.lantern?{LR:lantern}:{})};
+const byPrefix={MB:'mistbanks',...(values.lantern?{LR:lantern}:{}),...Object.fromEntries(paired.map(x=>[x.tag,x.id]))};
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const checked=async(root,items)=>Object.fromEntries(await Promise.all(Object.entries(items).map(async ([path,want])=>{
  const data=await readFile(join(root,path));
@@ -73,15 +77,21 @@ add(server,runtime);
 const hubPath='runtime/room-hub.mjs';
 let hub='import {addonNumbers} from "./home-mistbanks-numbers.mjs";\n'+old[hubPath].toString();
 hub=sub(hub,'choose=randomInt,lifetime','choose=randomInt,lifetime,homeAddons');
-hub=sub(hub," const store=g=>",` const numbers=new Map(await Promise.all([...homeAddons].map(async ([id,a])=>[id,await addonNumbers(a)])));
+hub=sub(hub," const store=g=>",` const numbers=new Map(await Promise.all(${JSON.stringify(allAddonIds)}.map(async id=>[
+  id,await addonNumbers(homeAddons.get(id)??{id,privatePath:path.join(dataDir,'home-addons',id),read:async()=>null})
+ ])));
+ const knownNumbers=new Map([...numbers].filter(([id])=>homeAddons.has(id)));
  const occupied=async n=>state.rooms[n]||await stores.regular.read(n)||await stores.social.read(n)||await stores.richman.read(n)||await stores.sports?.read(n)||await stores.magical?.read(n);
  const allocate=async()=>{let number;for(let digits=6;digits<=9&&!number;digits++){const low=10**(digits-1),span=9*low;for(let i=0;i<64;i++){const n=String(low+choose(span));if(![...numbers.values()].some(dir=>dir.has(n))&&!await occupied(n)){number=n;break;}}}fail(number,'可用房号已满，请稍后再试',503);return number;};
- const mintAddon=(id,code)=>locked('hub-index',()=>numbers.get(id).ensure(code,allocate,occupied));
+ const mintAddon=(id,code)=>locked('hub-index',()=>{
+  const earlier=[...numbers].slice(0,[...numbers.keys()].indexOf(id));
+  return knownNumbers.get(id).ensure(code,allocate,async n=>await occupied(n)||earlier.some(([,other])=>other.has(n)));
+ });
  const store=g=>`);
 const allocStart=hub.indexOf('let number;for',hub.indexOf('async function ensure(')),allocEnd=hub.indexOf('const entry={number,game:g',allocStart);
 assert(allocStart>0&&allocEnd>allocStart);
 hub=hub.slice(0,allocStart)+'const number=await allocate();'+hub.slice(allocEnd);
-hub=sub(hub,"fail(valid(r)&&roomGame(game),'房间不存在或已解散',404);entry=await ensure(game,input);",`if(!r){for(const dir of numbers.values()){const addon=await dir.resolve(input);if(addon)return addon;}}fail(valid(r)&&roomGame(game),'房间不存在或已解散',404);entry=await ensure(game,input);`);
+hub=sub(hub,"fail(valid(r)&&roomGame(game),'房间不存在或已解散',404);entry=await ensure(game,input);",`if(!r){for(const dir of knownNumbers.values()){const addon=await dir.resolve(input);if(addon)return addon;}}fail(valid(r)&&roomGame(game),'房间不存在或已解散',404);entry=await ensure(game,input);`);
 hub=sub(hub,'return{handle,resolve,accountSeat,','return{handle,resolve,accountSeat,mintAddon,addonSeat:async(id,code,token)=>{const seat=await homeAddons.get(id).seat("",code,token);return seat?{...seat,number:await mintAddon(id,code)}:null;},');
 add(hubPath,hub);
 const hubClient='web/room-hub-client.mjs';
@@ -193,7 +203,7 @@ add('runtime/home-addons/mistbanks/server/mistbanks-local.mjs',g['server/mistban
 add('runtime/home-addons/mistbanks/server/mistbanks-api.mjs',sub(g['server/mistbanks-api.mjs'].toString(),".slice(0,18)",".slice(0,24)"));
 const reg=ids.map((id,i)=>{
  const title=entries[i].name;
- const h=i?'handleLanternRelay':'handleMistbanks';
+ const h=id==='mistbanks'?'handleMistbanks':id===lantern?'handleLanternRelay':paired.find(x=>x.id===id).handle;
  const p='./home-addons/'+id+'/server/'+id;
  return {imports:`import {${h} as game${i}} from '${p}-api.mjs'; import {nodeStore as store${i}} from '${p}-local.mjs';`,
   config:`[${JSON.stringify(id)},await createAddonHome(dir,{id:${JSON.stringify(id)},title:${JSON.stringify(title)},handleGame:game${i},openStore:store${i}})]`};
@@ -202,6 +212,10 @@ add('runtime/home-addon-registry.mjs','import {createAddonHome} from "./home-mis
 if(values.lantern){
  const {composeLantern}=await import('../home-overlays/lantern-relay/compose.mjs');
  await composeLantern(await checked(join(root,'addons/lantern-relay'),lanternSource),{add,sub,readFile,join,fixture});
+}
+if(paired.length){
+ const {composePaired}=await import('../home-overlays/paired/compose.mjs');
+ for(const spec of paired)await composePaired(spec,await checked(join(root,'addons',spec.id),spec.source),{add,sub,readFile});
 }
 await mkdir(resolve(out,'..'),{recursive:true});
 await mkdir(out); // reserve a fresh destination; never rewrite an existing candidate
@@ -217,6 +231,6 @@ try{
  }
  for(const f of ['web','runtime'])await duplicate(join(source,f),join(out,f));
  for(const [file,body] of outputs){const dest=join(out,file);await mkdir(resolve(dest,'..'),{recursive:true});if(Object.hasOwn(original,file))await unlink(dest);await writeFile(dest,body,{flag:'wx'});}
- await writeFile(join(out,'mistbanks-overlay.json'),JSON.stringify({baseline:original,addon:{...game,...values.lantern&&lanternSource},candidate:Object.fromEntries([...outputs].map(([k,v])=>[k,sha(v)]))},null,2)+'\n');
+ await writeFile(join(out,'mistbanks-overlay.json'),JSON.stringify({baseline:original,addon:{...game,...values.lantern&&lanternSource,...Object.assign({},...paired.map(x=>x.source))},candidate:Object.fromEntries([...outputs].map(([k,v])=>[k,sha(v)]))},null,2)+'\n');
 }catch(e){await rm(out,{recursive:true,force:true});throw e;}
 console.log('3080 雾汐验收候选：'+out+'；未复制 local-data。');

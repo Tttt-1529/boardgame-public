@@ -5,7 +5,7 @@ import {mkdir,chmod} from 'node:fs/promises';
 const codeRx=/^[A-Z2-9]{6}$/;
 const tokenRx=/^[a-f0-9]{48}$/;
 export async function createAddonHome(dataDir,{id,title,openStore,handleGame}){
- if(!['mistbanks','lantern-relay'].includes(id))throw Error('未知大厅游戏');
+ if(!['mistbanks','lantern-relay','loomshift-weavers','kitecrest-banners'].includes(id))throw Error('未知大厅游戏');
  const prefix='/api/'+id+'/rooms';
  const matcher=new RegExp('^'+prefix+'/([A-Z2-9]{6})(?:/(join|ready|start|act|again))?$');
  const privatePath=join(dataDir,'home-addons',id);
