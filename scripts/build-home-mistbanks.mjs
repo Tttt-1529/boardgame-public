@@ -6,7 +6,7 @@ import {parseArgs} from 'node:util';
 
 const root=resolve(import.meta.dirname,'..'),fixture=join(root,'home-overlays/mistbanks');
 const addon=join(root,'addons/mistbanks');
-const {values}=parseArgs({options:{baseline:{type:'string'},out:{type:'string'},'link-fixture':{type:'boolean'}}});
+const {values}=parseArgs({options:{baseline:{type:'string'},out:{type:'string'},'link-fixture':{type:'boolean'},lantern:{type:'boolean'}}});
 assert(values.baseline&&values.out,'用法：node scripts/build-home-mistbanks.mjs --baseline dist-home --out <新目录>');
 const source=resolve(values.baseline),out=resolve(values.out);
 assert(out!==source&&!out.startsWith(source+sep),'输出不可覆盖原构建');
@@ -26,6 +26,22 @@ const game={
  'server/mistbanks-api.mjs':'5eea6c31d8afd7702f9604839d68a377ac892a6442d82d869851f52742a33604',
  'server/mistbanks-local.mjs':'87e5158898e19f1df00b38a6b66e044fdb755bfb84c3fd0ae584a755dbaf4212',
 };
+const lantern='lantern-relay';
+const lanternSource={
+ 'public/lantern-relay/app.mjs':'17393dbf9a210fb8866412d5577679181f9c118676be17b53566cabc25daebc9',
+ 'public/lantern-relay/engine.mjs':'e698ec8cce39db2b565f1e31617ef29225c9979faae8e2f476814f12abaedc33',
+ 'public/lantern-relay/index.html':'1f08c48ac2dd15753f5eb48934bd90e94b9aa7fccf7064343c44e3b7b6dadba7',
+ 'public/lantern-relay/mark.svg':'51cec0a1df49799863a44239877575d5ac50949eacf75de5b7604d76ab870a19',
+ 'public/lantern-relay/style.css':'7459b8fb96ed765b77432c5cc90b9aa7fa6f1407d716445e06ba144d7ccf9183',
+ 'server/lantern-relay-api.mjs':'00fd310f7e75f674e92a147629e7179fdeb13c3723b871da7650e36872dcf77a',
+ 'server/lantern-relay-local.mjs':'da33769ebdfef3f29c86fa3ed5bd3cbc8304a8d1ad262dceaf529c3bd3b71d01',
+};
+const ids=['mistbanks',...(values.lantern?[lantern]:[])];
+const entries=[
+ {id:'mistbanks',name:'雾汐渡线',category:'strategy',href:'/mistbanks/',players:'2 人',online:true,terms:'Mistbanks 雾汐 过河 铺闸 转闸',description:'先渡到对岸。移动、铺闸与转闸，每手都要给对方留一条路。',cover:'/mistbanks/cover.svg'},
+ ...(values.lantern?[{id:lantern,name:'灯信归港',category:'deduction',href:'/lantern-relay/',players:'2 人',online:true,terms:'灯信 灯塔 合作 线索 Fogbound Signalkeepers',description:'看得到搭档的牌，却看不到自己的正面。用有限的灯讯，合作点亮四座塔。',cover:'/lantern-relay/cover.svg'}]:[])
+];
+const byPrefix={MB:'mistbanks',...(values.lantern?{LR:lantern}:{})};
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const checked=async(root,items)=>Object.fromEntries(await Promise.all(Object.entries(items).map(async ([path,want])=>{
  const data=await readFile(join(root,path));
@@ -39,41 +55,39 @@ const outputs=new Map();
 function add(path,body){assert(!outputs.has(path));outputs.set(path,body);}
 const home='web/platform-v77/home.js';
 let app=old[home].toString();
-const entry={id:'mistbanks',name:'雾汐渡线',category:'strategy',href:'/mistbanks/',players:'2 人',online:true,terms:'Mistbanks 雾汐 过河 铺闸 转闸',description:'先渡到对岸。移动、铺闸与转闸，每手都要给对方留一条路。',cover:'/mistbanks/cover.svg'};
-app=sub(app,'];var li=e=>Za.find',','+JSON.stringify(entry)+'];var li=e=>Za.find');
+app=sub(app,'];var li=e=>Za.find',','+entries.map(x=>JSON.stringify(x)).join(',')+'];var li=e=>Za.find');
 app=sub(app,'style:{backgroundPosition:f.art%4*100/3+"% "+Math.floor(f.art/4)*100/3+"%"}','style:f.cover?{backgroundImage:"url("+f.cover+")",backgroundPosition:"center",backgroundSize:"cover"}:{backgroundPosition:f.art%4*100/3+"% "+Math.floor(f.art/4)*100/3+"%"}');
-app=sub(app,'try{await i1(n)}','try{const code=String(n).trim().toUpperCase();if(/^MB-[A-Z2-9]{6}$/.test(code)){location.assign("/mistbanks/?room="+encodeURIComponent(code.slice(3)));return;}await i1(n)}');
-app=sub(app,'maxLength:10,value:e,onChange:n=>a(n.target.value.toUpperCase())','title:"输入数字房号，也兼容雾汐旧 MB- 邀请码",maxLength:10,value:e,onChange:n=>a(n.target.value.toUpperCase())');
+app=sub(app,'try{await i1(n)}',`try{const code=String(n).trim().toUpperCase(),alias=/^([A-Z]{2})-([A-Z2-9]{6})$/.exec(code),game=alias&&Object.hasOwn(${JSON.stringify(byPrefix)},alias[1])&&${JSON.stringify(byPrefix)}[alias[1]];if(game){location.assign("/"+game+"/?room="+encodeURIComponent(alias[2]));return;}await i1(n)}`);
+app=sub(app,'maxLength:10,value:e,onChange:n=>a(n.target.value.toUpperCase())','title:"输入数字房号或已支持的旧邀请码",maxLength:10,value:e,onChange:n=>a(n.target.value.toUpperCase())');
 add(home,app);
 const server='runtime/server.mjs';
 let runtime=old[server].toString();
-runtime='import {createMistbanksHome} from "./home-mistbanks-route.mjs";\n'+runtime;
-runtime=sub(runtime,'const accounts=createPlayerAccounts(dataDir,{locked});','const mistbanksHome=await createMistbanksHome(dataDir);\n  const accounts=createPlayerAccounts(dataDir,{locked});');
-runtime=sub(runtime,'locked,lifetime:options.roomLifetime??{}});','locked,lifetime:options.roomLifetime??{},mistbanks:mistbanksHome});');
-runtime=sub(runtime,'return accounts.handle(request,roomHub,dispatchRoomRequest,identifyRoomPath(url));',`if(/^\\/api\\/mistbanks\\/rooms(?:\\/|$)/.test(url.pathname)){
-        return accounts.handleMistbanks(request,roomHub,mistbanksHome);
-      }
+runtime='import {openHomeAddons} from "./home-addon-registry.mjs";\n'+runtime;
+runtime=sub(runtime,'const accounts=createPlayerAccounts(dataDir,{locked});','const homeAddons=await openHomeAddons(dataDir);\n  const accounts=createPlayerAccounts(dataDir,{locked,homeAddons});');
+runtime=sub(runtime,'locked,lifetime:options.roomLifetime??{}});','locked,lifetime:options.roomLifetime??{},homeAddons});');
+runtime=sub(runtime,'return accounts.handle(request,roomHub,dispatchRoomRequest,identifyRoomPath(url));',`const addon=homeAddons.get(url.pathname.split('/')[2]);
+      if(addon&&/^\\/api\\/[a-z-]+\\/rooms(?:\\/|$)/.test(url.pathname))return accounts.handleHomeAddon(request,roomHub,addon);
       return accounts.handle(request,roomHub,dispatchRoomRequest,identifyRoomPath(url));`);
-runtime=sub(runtime,'let filename = ["/werewolf"','let filename = /^\\/mistbanks\\/?$/.test(pathname) ? join(webDir,"mistbanks/index.html") : ["/werewolf"');
+runtime=sub(runtime,'let filename = ["/werewolf"','let filename = homeAddons.has(pathname.replace(/^\\/|\\/$/g,"")) ? join(webDir,pathname.replace(/^\\/|\\/$/g,""),"index.html") : ["/werewolf"');
 add(server,runtime);
 const hubPath='runtime/room-hub.mjs';
-let hub='import {mistbanksNumbers} from "./home-mistbanks-numbers.mjs";\n'+old[hubPath].toString();
-hub=sub(hub,'choose=randomInt,lifetime','choose=randomInt,lifetime,mistbanks');
-hub=sub(hub," const store=g=>",` const numbers=mistbanks?await mistbanksNumbers(dataDir,mistbanks):null;
+let hub='import {addonNumbers} from "./home-mistbanks-numbers.mjs";\n'+old[hubPath].toString();
+hub=sub(hub,'choose=randomInt,lifetime','choose=randomInt,lifetime,homeAddons');
+hub=sub(hub," const store=g=>",` const numbers=new Map(await Promise.all([...homeAddons].map(async ([id,a])=>[id,await addonNumbers(a)])));
  const occupied=async n=>state.rooms[n]||await stores.regular.read(n)||await stores.social.read(n)||await stores.richman.read(n)||await stores.sports?.read(n)||await stores.magical?.read(n);
- const allocate=async()=>{let number;for(let digits=6;digits<=9&&!number;digits++){const low=10**(digits-1),span=9*low;for(let i=0;i<64;i++){const n=String(low+choose(span));if(!numbers?.has(n)&&!await occupied(n)){number=n;break;}}}fail(number,'可用房号已满，请稍后再试',503);return number;};
- const mintMistbanks=code=>locked('hub-index',()=>numbers.ensure(code,allocate,occupied));
+ const allocate=async()=>{let number;for(let digits=6;digits<=9&&!number;digits++){const low=10**(digits-1),span=9*low;for(let i=0;i<64;i++){const n=String(low+choose(span));if(![...numbers.values()].some(dir=>dir.has(n))&&!await occupied(n)){number=n;break;}}}fail(number,'可用房号已满，请稍后再试',503);return number;};
+ const mintAddon=(id,code)=>locked('hub-index',()=>numbers.get(id).ensure(code,allocate,occupied));
  const store=g=>`);
 const allocStart=hub.indexOf('let number;for',hub.indexOf('async function ensure(')),allocEnd=hub.indexOf('const entry={number,game:g',allocStart);
 assert(allocStart>0&&allocEnd>allocStart);
 hub=hub.slice(0,allocStart)+'const number=await allocate();'+hub.slice(allocEnd);
-hub=sub(hub,"fail(valid(r)&&roomGame(game),'房间不存在或已解散',404);entry=await ensure(game,input);",`if(!r){const addon=await numbers?.resolve(input);if(addon)return addon;}fail(valid(r)&&roomGame(game),'房间不存在或已解散',404);entry=await ensure(game,input);`);
-hub=sub(hub,'return{handle,resolve,accountSeat,','return{handle,resolve,accountSeat,mintMistbanks,mistbanksSeat:async(code,token)=>{const seat=await mistbanks.seat("",code,token);return seat?{...seat,number:await mintMistbanks(code)}:null;},');
+hub=sub(hub,"fail(valid(r)&&roomGame(game),'房间不存在或已解散',404);entry=await ensure(game,input);",`if(!r){for(const dir of numbers.values()){const addon=await dir.resolve(input);if(addon)return addon;}}fail(valid(r)&&roomGame(game),'房间不存在或已解散',404);entry=await ensure(game,input);`);
+hub=sub(hub,'return{handle,resolve,accountSeat,','return{handle,resolve,accountSeat,mintAddon,addonSeat:async(id,code,token)=>{const seat=await homeAddons.get(id).seat("",code,token);return seat?{...seat,number:await mintAddon(id,code)}:null;},');
 add(hubPath,hub);
 const hubClient='web/room-hub-client.mjs';
 let client=sub(old[hubClient].toString(),'const r=await lookupRoom(input,originalFetch);const saved=',`const r=await lookupRoom(input,originalFetch);
- if(r.game==='mistbanks'){
-  if(stay||!/^[A-Z2-9]{6}$/.test(r.code)||r.path!=='/mistbanks?room='+r.code)throw Error('雾汐渡线路径无效，请从总大厅进入');
+ if(${JSON.stringify(ids)}.includes(r.game)){
+  if(stay||!/^[A-Z2-9]{6}$/.test(r.code)||r.path!=='/'+r.game+'?room='+r.code)throw Error('雾汐渡线路径无效，请从总大厅进入');
   window.top.location.assign(r.path);
   return;
  }
@@ -85,40 +99,46 @@ client=sub(client,' return results.filter(Boolean).sort((a,b)=>b.at-a.at);',` co
   if(!response.ok)return original;
   const data=await response.json();
   // Independently restored addon seats; do not move their credentials into the original room cache.
-  const allowed=(data.seats??[]).filter(s=>s.game==='mistbanks'&&/^[A-Z2-9]{6}$/.test(s.code)&&s.path==='/mistbanks?room='+s.code).map(({token,...rest})=>rest);
+  const allowed=(data.seats??[]).filter(s=> ${JSON.stringify(ids)}.includes(s.game)&&/^[A-Z2-9]{6}$/.test(s.code)&&s.path==='/'+s.game+'?room='+s.code).map(({token,...rest})=>rest);
   return [...original,...allowed];
  }catch{return original;}`);
 add(hubClient,client);
 const acctPath='runtime/player-account.mjs';
 let acct=old[acctPath].toString();
-acct=sub(acct," const findSession=", ` // Separate SQLite file; rollback code never reads or rewrites addon seats.
- const addonDb=new DatabaseSync(join(dataDir,'home-addons','mistbanks','account-seats-v1.sqlite'));
- addonDb.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS addon_seats(player TEXT NOT NULL, code TEXT NOT NULL, token TEXT NOT NULL, changed INTEGER NOT NULL, PRIMARY KEY(player,code))');
- const addonGet=addonDb.prepare('SELECT token FROM addon_seats WHERE player=? AND code=?');
- const addonList=addonDb.prepare('SELECT code,token,changed FROM addon_seats WHERE player=? ORDER BY changed DESC LIMIT 100');
- const addonPut=addonDb.prepare('INSERT INTO addon_seats(player,code,token,changed) VALUES(?,?,?,?) ON CONFLICT(player,code) DO UPDATE SET token=excluded.token,changed=excluded.changed WHERE addon_seats.token<>excluded.token OR excluded.changed-addon_seats.changed>10000');
- const addonRemove=addonDb.prepare('DELETE FROM addon_seats WHERE player=? AND code=? AND token=?');
+acct=sub(acct,'createPlayerAccounts(dataDir,{locked,now=Date.now})','createPlayerAccounts(dataDir,{locked,homeAddons,now=Date.now})');
+acct=sub(acct," const findSession=", ` const ledgers=new Map([...homeAddons].map(([id,addon])=>{
+ const db=new DatabaseSync(join(addon.privatePath,'account-seats-v1.sqlite'));
+ db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS addon_seats(player TEXT NOT NULL, code TEXT NOT NULL, token TEXT NOT NULL, changed INTEGER NOT NULL, PRIMARY KEY(player,code))');
+ return [id,{db,
+  get:db.prepare('SELECT token FROM addon_seats WHERE player=? AND code=?'),
+  list:db.prepare('SELECT code,token,changed FROM addon_seats WHERE player=? ORDER BY changed DESC LIMIT 100'),
+  put:db.prepare('INSERT INTO addon_seats(player,code,token,changed) VALUES(?,?,?,?) ON CONFLICT(player,code) DO UPDATE SET token=excluded.token,changed=excluded.changed WHERE addon_seats.token<>excluded.token OR excluded.changed-addon_seats.changed>10000'),
+  remove:db.prepare('DELETE FROM addon_seats WHERE player=? AND code=? AND token=?')
+ }];}));
  const findSession=`);
-acct=sub(acct,'  return entries.filter(Boolean);',`  const extra=await Promise.all(addonList.all(player).map(async row=>{
-   try{const seat=await hub.mistbanksSeat(row.code,row.token);
-    if(!seat){addonRemove.run(player,row.code,row.token);return null;}
+acct=sub(acct,'  return entries.filter(Boolean);',`  const extra=await Promise.all([...ledgers].flatMap(([id,ledger])=>ledger.list.all(player).map(async row=>{
+   try{const seat=await hub.addonSeat(id,row.code,row.token);
+    if(!seat){ledger.remove.run(player,row.code,row.token);return null;}
     return {...seat,token:row.token,activeAt:row.changed};
-   }catch(error){reportFailure('读取雾汐席位',error);return null;}
-  }));
-  return [...entries,...extra].filter(Boolean).sort((a,b)=>b.activeAt-a.activeAt);`.replace('.sort((a,b)=>b.activeAt-a.activeAt)',''));
-acct=sub(acct,' function protectPage(', ` async function handleMistbanks(request,hub,mistbanks){
+   }catch(error){reportFailure('读取扩展游戏席位',error);return null;}
+  })));
+  return [...entries,...extra].filter(Boolean);`);
+acct=sub(acct,' function protectPage(', ` async function handleHomeAddon(request,hub,addon){
  const player=lookupAccount(request);
  if(!player)return replaced(request);
  return await locked(lock(player.key),async()=>{
   if(!lookupAccount(request))return replaced(request);
-  try{return await mistbanks.handle(request,player,hub.mintMistbanks,
-   code=>addonGet.get(player.key,code)?.token,
-   (_number,code,token)=>addonPut.run(player.key,code,token,now()));
-  }catch(error){reportFailure('处理雾汐房间',error);return reply({error:'雾汐房间暂时不可用，原席保留'},503);}
+  const ledger=ledgers.get(addon.id);
+  const call=()=>addon.handle(request,player,code=>hub.mintAddon(addon.id,code),
+   code=>ledger.get.get(player.key,code)?.token,
+   (_number,code,token)=>ledger.put.run(player.key,code,token,now()));
+  const room=addon.routeCode(request.url);
+  try{return await (room?locked('home-addon:'+addon.id+':'+room,call):call());
+  }catch(error){reportFailure('处理扩展游戏房间',error);return reply({error:'游戏房间暂时不可用，原席保留'},503);}
  });
  }
  function protectPage(`);
-acct=sub(acct,'return {handle,protectPage,close:()=>db.close()};','return {handle,handleMistbanks,protectPage,close:()=>{addonDb.close();db.close();}};');
+acct=sub(acct,'return {handle,protectPage,close:()=>db.close()};','return {handle,handleHomeAddon,protectPage,close:()=>{for(const item of ledgers.values())item.db.close();db.close();}};');
 add(acctPath,acct);
 let ui='import {renderMistbanksWaiting} from "./home-seat.mjs";\n'+g['public/mistbanks/app.mjs'].toString();
 ui=sub(ui,"storage='mistbanks/v1'","storage='mistbanks/v1/'+encodeURIComponent(window.mistbanksHomeProfile)");
@@ -171,6 +191,18 @@ add('runtime/home-mistbanks-route.mjs',await readFile(join(fixture,'home-route.m
 add('runtime/home-addons/mistbanks/public/mistbanks/engine.mjs',g['public/mistbanks/engine.mjs']);
 add('runtime/home-addons/mistbanks/server/mistbanks-local.mjs',g['server/mistbanks-local.mjs']);
 add('runtime/home-addons/mistbanks/server/mistbanks-api.mjs',sub(g['server/mistbanks-api.mjs'].toString(),".slice(0,18)",".slice(0,24)"));
+const reg=ids.map((id,i)=>{
+ const title=entries[i].name;
+ const h=i?'handleLanternRelay':'handleMistbanks';
+ const p='./home-addons/'+id+'/server/'+id;
+ return {imports:`import {${h} as game${i}} from '${p}-api.mjs'; import {nodeStore as store${i}} from '${p}-local.mjs';`,
+  config:`[${JSON.stringify(id)},await createAddonHome(dir,{id:${JSON.stringify(id)},title:${JSON.stringify(title)},handleGame:game${i},openStore:store${i}})]`};
+});
+add('runtime/home-addon-registry.mjs','import {createAddonHome} from "./home-mistbanks-route.mjs";\n'+reg.map(x=>x.imports).join('\n')+'\nexport async function openHomeAddons(dir){return new Map(['+reg.map(x=>x.config).join(',')+']);}\n');
+if(values.lantern){
+ const {composeLantern}=await import('../home-overlays/lantern-relay/compose.mjs');
+ await composeLantern(await checked(join(root,'addons/lantern-relay'),lanternSource),{add,sub,readFile,join,fixture});
+}
 await mkdir(resolve(out,'..'),{recursive:true});
 await mkdir(out); // reserve a fresh destination; never rewrite an existing candidate
 try{
@@ -185,6 +217,6 @@ try{
  }
  for(const f of ['web','runtime'])await duplicate(join(source,f),join(out,f));
  for(const [file,body] of outputs){const dest=join(out,file);await mkdir(resolve(dest,'..'),{recursive:true});if(Object.hasOwn(original,file))await unlink(dest);await writeFile(dest,body,{flag:'wx'});}
- await writeFile(join(out,'mistbanks-overlay.json'),JSON.stringify({baseline:original,addon:game,candidate:Object.fromEntries([...outputs].map(([k,v])=>[k,sha(v)]))},null,2)+'\n');
+ await writeFile(join(out,'mistbanks-overlay.json'),JSON.stringify({baseline:original,addon:{...game,...values.lantern&&lanternSource},candidate:Object.fromEntries([...outputs].map(([k,v])=>[k,sha(v)]))},null,2)+'\n');
 }catch(e){await rm(out,{recursive:true,force:true});throw e;}
 console.log('3080 雾汐验收候选：'+out+'；未复制 local-data。');

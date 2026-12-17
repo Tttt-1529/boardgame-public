@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-label="夜雾海面上的两座灯塔">
+ <defs>
+  <linearGradient id="night" x2="0" y2="1"><stop stop-color="#1a2540"/><stop offset="1" stop-color="#325161"/></linearGradient>
+  <linearGradient id="beam"><stop stop-color="#ffe4a3" stop-opacity=".76"/><stop offset="1" stop-color="#ffe4a3" stop-opacity="0"/></linearGradient>
+  <pattern id="water" width="120" height="40" patternUnits="userSpaceOnUse"><path d="M0 12q30 10 60 0t60 0M30 29q30 10 60 0" fill="none" stroke="#85afb3" stroke-opacity=".27" stroke-width="2"/></pattern>
+ </defs>
+ <path d="M0 0h800v360H0z" fill="url(#night)"/>
+ <circle cx="552" cy="70" r="31" fill="#edca8d" opacity=".89"/>
+ <path d="M0 185q131-70 256 0t255-2q136-49 289 7v170H0z" fill="#223c54"/>
+ <path d="M0 228q115-31 202-6t166 17q210-33 432 1v120H0z" fill="#284f62"/>
+ <path d="M0 234h800v126H0z" fill="url(#water)"/>
+ <path d="M244 120l293-76v147z" fill="url(#beam)"/>
+ <path d="M585 170L278 132v122z" fill="url(#beam)" transform="translate(865 386) scale(-1)"/>
+ <path d="m176 256 15-36 51-12 44 18 37 32zM498 276l36-21 54-7 50 25 22 17z" fill="#151d32"/>
+ <path d="M214 220l13-81h31l14 81z" fill="#c8aaa0"/><path d="M227 139h31v-26h-31z" fill="#f9d790"/><path d="m218 113 24-22 25 22z" fill="#222942"/>
+ <path d="m548 253 9-53h23l11 58z" fill="#a17172"/><path d="M557 200h23v-19h-23z" fill="#efb774"/><path d="m551 181 17-16 19 16z" fill="#243046"/>
+ <path d="M83 86h28M97 72v28M696 120h18M705 111v18M360 54h14M367 47v14" stroke="#f2e0b3" opacity=".78" stroke-width="2"/>
+</svg>

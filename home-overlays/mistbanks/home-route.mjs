@@ -1,23 +1,23 @@
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {mkdir,chmod} from 'node:fs/promises';
-import {handleMistbanks} from './home-addons/mistbanks/server/mistbanks-api.mjs';
-import {nodeStore} from './home-addons/mistbanks/server/mistbanks-local.mjs';
 
 const codeRx=/^[A-Z2-9]{6}$/;
 const tokenRx=/^[a-f0-9]{48}$/;
-const prefix='/api/mistbanks/rooms';
-export async function createMistbanksHome(dataDir){
- const privatePath=join(dataDir,'home-addons','mistbanks');
+export async function createAddonHome(dataDir,{id,title,openStore,handleGame}){
+ if(!['mistbanks','lantern-relay'].includes(id))throw Error('未知大厅游戏');
+ const prefix='/api/'+id+'/rooms';
+ const matcher=new RegExp('^'+prefix+'/([A-Z2-9]{6})(?:/(join|ready|start|act|again))?$');
+ const privatePath=join(dataDir,'home-addons',id);
  await mkdir(privatePath,{recursive:true,mode:0o700});
  if(process.platform!=='win32')await chmod(privatePath,0o700);
- const store=await nodeStore(privatePath);
+ const store=await openStore(privatePath);
  const read=code=>codeRx.test(code)?store.read(code,Date.now()):null;
  const match=(room,token)=>room&&tokenRx.test(token??'')?room.players.findIndex(row=>row.hash===createHash('sha256').update(token).digest('hex')):-1;
- const metadata=(number,code)=>({number,code,game:'mistbanks',path:'/mistbanks?room='+code,name:'雾汐渡线'});
+ const metadata=(number,code)=>({number,code,game:id,path:'/'+id+'?room='+code,name:title});
  const json=(error,status)=>Response.json({error},{status,headers:{'Cache-Control':'no-store'}});
  return {
-  read,
+  id,title,privatePath,read,routeCode:url=>matcher.exec(new URL(url).pathname)?.[1],
   seat:async(number,code,token)=>{
    const room=await read(code),i=match(room,token);
    if(i<0)return null;
@@ -25,7 +25,7 @@ export async function createMistbanksHome(dataDir){
   },
   async handle(request,player,ensure,resume,remember){
    const url=new URL(request.url),path=url.pathname;
-   const m=/^\/api\/mistbanks\/rooms\/([A-Z2-9]{6})(?:\/(join|ready|start|act|again))?$/.exec(path);
+   const m=matcher.exec(path);
    const code=m?.[1],operation=m?.[2];
    const name=player.name;
    const mint=request.method==='POST'&&(path===prefix||operation==='join');
@@ -41,7 +41,7 @@ export async function createMistbanksHome(dataDir){
      const saved=resume(code);
      if(saved&&match(await read(code),saved)>=0){
       const headers=new Headers(request.headers);headers.set('authorization','Bearer '+saved);
-      const response=await handleMistbanks(new Request(new URL(prefix+'/'+code,url),{headers}),store);
+      const response=await handleGame(new Request(new URL(prefix+'/'+code,url),{headers}),store);
       if(!response.ok)return response;
       const data=await response.json(),number=await ensure(code);
       remember(number,code,saved);
@@ -53,7 +53,7 @@ export async function createMistbanksHome(dataDir){
     const room=await read(code),i=match(room,credential);
     if(i>=0&&room.players[i].name!==name)return json('此原座属于不同的大厅账号。',403);
    }
-   const response=await handleMistbanks(request,store);
+   const response=await handleGame(request,store);
    if(!response.ok)return response;
    const data=await response.json();
    const number=await ensure(data.code);

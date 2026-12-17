@@ -1,5 +1,7 @@
 const pane=document.querySelector('#loading-gate'),retry=pane.querySelector('button'),notice=pane.querySelector('[role=status]'),meter=pane.querySelector('progress');
-const assets=['/mistbanks/cover.svg','/mistbanks/mark.svg','/mistbanks/style.css','/mistbanks/app.mjs','/mistbanks/engine.mjs','/mistbanks/home-seat.mjs','/mistbanks/home-seat.css'];
+const id=document.documentElement.dataset.homeAddon||'mistbanks';
+if(!['mistbanks','lantern-relay'].includes(id))throw Error('未知大厅游戏');
+const assets=['cover.svg','mark.svg','style.css','app.mjs','engine.mjs','home-seat.mjs','home-seat.css'].map(file=>'/'+id+'/'+file);
 let loading=false,retryNo=0;
 function decode(blob){
  const img=new Image(),url=URL.createObjectURL(blob);
@@ -7,7 +9,7 @@ function decode(blob){
  return img.decode().finally(()=>URL.revokeObjectURL(url));
 }
 async function enter(){
- if(loading)return; loading=true;retry.hidden=true;meter.value=0;notice.textContent='正在铺开渡口与棋盘……';
+ if(loading)return; loading=true;retry.hidden=true;meter.value=0;notice.textContent=id==='mistbanks'?'正在铺开渡口与棋盘……':'正在点亮港口的灯塔……';
  try{
   const profile=await fetch('/api/player/status',{cache:'no-store',signal:AbortSignal.timeout(10000)});
   if(profile.status===401){location.assign('/player-login.html?next='+encodeURIComponent(location.pathname+location.search));return;}
@@ -26,10 +28,10 @@ async function enter(){
    const session=await fetch('/api/player/session',{cache:'no-store',signal:AbortSignal.timeout(10000)});
    if(!session.ok)throw Error();
    const {seats}=await session.json();
-   window.mistbanksHomeSeat=seats.find(seat=>seat.game==='mistbanks'&&seat.code===requested);
+   window.mistbanksHomeSeat=seats.find(seat=>seat.game===id&&seat.code===requested);
   }
   window.mistbanksHomeProfile=name;
-  await import('/mistbanks/app.mjs'+(retryNo?'?retry='+retryNo:''));
+  await import('/'+id+'/app.mjs'+(retryNo?'?retry='+retryNo:''));
   pane.hidden=true;
  }catch{notice.textContent='主题资源未就绪，暂不开放房间。';retry.hidden=false;}
  finally{loading=false;}
